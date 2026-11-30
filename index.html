@@ -3451,7 +3451,7 @@ const IGT={feed:'Post',carrossel:'Carrossel',reels:'Reels',story:'Story'};
 const IGS={rascunho:['Rascunho',''],agendado:['Agendado','warn'],publicado:['Publicado','ok'],erro:['Erro','bad']};
 const igAcc=id=>S.ig.accounts.find(a=>a.id===id);
 VIEWS.instagram=()=>{const t=S.ui.igTab||'agenda';const on=S.ig.accounts.some(a=>a.status==='on');
-  const banner=on?'':`<div class="hub-note" style="margin-bottom:16px"><b>Falta ligar a Mesa à Meta.</b> O que você montar aqui já fica salvo. Assim que o app da Meta estiver aprovado e o servidor ligado, os posts agendados saem sozinhos e as automações começam a responder.</div>`;
+  const banner=on?'':`<div class="hub-note" style="margin-bottom:16px"><b>Nenhum perfil conectado ainda.</b> O que você montar aqui já fica salvo. Em Perfis, clique em Conectar e entre com o Instagram: a partir daí os posts agendados saem sozinhos e as automações começam a responder.</div>`;
   const tabs=`<div class="toolbar"><div class="seg">${[['agenda','Agenda de posts'],['autos','Automações'],['perfis','Perfis']].map(([k,l])=>`<button class="${t===k?'on':''}" data-act="igtab" data-v="${k}">${l}</button>`).join('')}</div><div class="sp"></div>${t==='agenda'?`<button class="btn primary" data-act="ignewpost">${ic('plus')}Agendar post</button>`:t==='autos'?`<button class="btn primary" data-act="ignewauto">${ic('plus')}Nova automação</button>`:''}</div>`;
   return banner+tabs+(t==='autos'?igAutos():t==='perfis'?igPerfis():igAgenda())};
 function igAgenda(){const off=S.ui.igOff||0;const b=new Date(T0);b.setDate(1);b.setMonth(b.getMonth()+off);const y=b.getFullYear(),m=b.getMonth();
@@ -3471,10 +3471,16 @@ function igPostModal(p){const isNew=!p;p=p||{id:uid(),acc:S.ui.igAcc||S.ig.accou
    `<div class="hub-3">${fld('ig-t','Formato',`<select class="input" id="ig-t" name="tipo">${Object.entries(IGT).map(([k,v])=>`<option value="${k}" ${k===p.tipo?'selected':''}>${v}</option>`).join('')}</select>`)+fld('ig-d','Dia',`<input class="input" id="ig-d" type="date" name="date" value="${p.date}" required>`)+fld('ig-h','Hora',`<input class="input" id="ig-h" type="time" name="time" value="${p.time}" required>`)}</div>`+
    fld('ig-l','Legenda',`<textarea class="input" id="ig-l" name="legenda" rows="7" placeholder="Legenda, hashtags e menções">${esc(p.legenda)}</textarea>`)+
    fld('ig-m','Mídia (um link por linha, na ordem do carrossel)',`<textarea class="input" id="ig-m" name="midia" rows="3" placeholder="Link público da imagem ou do vídeo">${esc(p.midia)}</textarea>`)+
-   `<p class="small muted" style="margin:-6px 0 10px">A música dos Reels a API do Instagram não deixa escolher. Se quiser áudio, ele já vai dentro do vídeo.</p>`+
-   fld('ig-s','Status',`<select class="input" id="ig-s" name="status">${['rascunho','agendado'].map(k=>`<option value="${k}" ${k===p.status?'selected':''}>${IGS[k][0]}</option>`).join('')}</select>`)+
+   `<label class="btn sm" style="margin:-6px 0 14px;cursor:pointer">${ic('upload')}Enviar arquivo<input type="file" id="igUp" accept="image/jpeg,image/png,video/mp4,video/quicktime" multiple hidden></label> <span class="small muted" id="igUpS"></span>`+
+   `<p class="small muted" style="margin:0 0 10px">A música dos Reels a API do Instagram não deixa escolher. Se quiser áudio, ele já vai dentro do vídeo.</p>`+
+   (p.status==='erro'?`<div class="hub-note" style="margin-bottom:12px"><b>Não publicou:</b> ${esc(p.erro||'erro sem detalhe')}. Corrija e salve como Agendado de novo.</div>`:'')+fld('ig-s','Status',`<select class="input" id="ig-s" name="status">${['rascunho','agendado'].map(k=>`<option value="${k}" ${k===p.status?'selected':''}>${IGS[k][0]}</option>`).join('')}</select>`)+
    (isNew?'':`<button type="button" class="btn ghost sm" data-act="igdelpost" data-id="${p.id}" style="color:var(--bad)">${ic('trash')}Excluir post</button>`),
-   isNew?'Agendar':'Salvar',o=>{Object.assign(p,{acc:o.acc,tipo:o.tipo,date:o.date,time:o.time,legenda:o.legenda,midia:o.midia,status:o.status});if(isNew)S.ig.posts.push(p);toast(o.status==='agendado'?'Post agendado':'Rascunho salvo')})}
+   isNew?'Agendar':'Salvar',o=>{Object.assign(p,{acc:o.acc,tipo:o.tipo,date:o.date,time:o.time,legenda:o.legenda,midia:o.midia,status:o.status,erro:'',savedAt:Date.now()});if(isNew)S.ig.posts.push(p);toast(o.status==='agendado'?'Post agendado':'Rascunho salvo')});igUpHook()}
+function igUpHook(){const f=$('#igUp');if(!f)return;f.addEventListener('change',async()=>{const st=$('#igUpS'),ta=$('#ig-m');const ses=(await window.__SB__.auth.getSession()).data.session;if(!ses){toast('Entre de novo na Mesa');return}
+  for(const file of f.files){st.textContent='Enviando '+file.name+'…';const path=`${ses.user.id}/${Date.now()}-${file.name.normalize('NFD').replace(/[^\w.-]+/g,'-')}`;
+    const {error}=await window.__SB__.storage.from('ig-midia').upload(path,file,{contentType:file.type,upsert:false});if(error){st.textContent='Não enviou: '+error.message;return}
+    const url=window.__SB__.storage.from('ig-midia').getPublicUrl(path).data.publicUrl;ta.value=(ta.value.trim()?ta.value.trim()+'\n':'')+url}
+  st.textContent='Pronto. O link já está no campo de mídia.'})}
 function igAutos(){const L=S.ig.autos;
   if(!L.length)return `<div class="card hub-empty"><h3>Nenhuma automação ainda</h3><p class="muted">Funciona como o ManyChat: alguém comenta ou manda uma palavra no Direct, a Mesa responde o comentário em público e manda a mensagem com o link no Direct. Vale para qualquer perfil seu.</p><button class="btn primary" data-act="ignewauto">${ic('plus')}Criar a primeira</button></div>`;
   return `<div class="plan-grid">${L.map(a=>`<div class="card ig-auto ${a.on?'':'paused'}"><div class="row" style="gap:8px"><span class="pill">@${esc((igAcc(a.acc)||{}).handle||'')}</span><span class="pill">${a.gatilho==='dm'?'Direct':'Comentário'}</span><div class="sp" style="flex:1"></div><label class="tgl"><input type="checkbox" data-igon="${a.id}" ${a.on?'checked':''}><i></i></label></div>
@@ -3491,7 +3497,7 @@ function igAutoModal(a){const isNew=!a;a=a||{id:uid(),acc:S.ig.accounts[0]?.id,g
    `<div class="hub-3" style="grid-template-columns:1fr 2fr">${fld('ia-b','Texto do botão',`<input class="input" id="ia-b" name="botao" value="${esc(a.botao)}" placeholder="Ex.: Ver o guia">`)+fld('ia-l','Link do botão',`<input class="input" id="ia-l" name="link" value="${esc(a.link)}" placeholder="https://">`)}</div>`+
    (isNew?'':`<button type="button" class="btn ghost sm" data-act="igdelauto" data-id="${a.id}" style="color:var(--bad)">${ic('trash')}Excluir automação</button>`),
    isNew?'Criar automação':'Salvar',o=>{Object.assign(a,{acc:o.acc,gatilho:o.gatilho,palavras:o.palavras,post:o.post,publicas:o.publicas,dm:o.dm,botao:o.botao,link:o.link});if(isNew)S.ig.autos.push(a);toast(isNew?'Automação criada':'Automação salva')})}
-function igPerfis(){return `<div class="card" style="padding:6px">${S.ig.accounts.map(a=>`<div class="file"><span class="ti" style="--a:#FF7AB6;--b:#C2369B">${ic('ig')}</span><strong style="flex:1">@${esc(a.handle)}</strong><span class="pill ${a.status==='on'?'ok':''}">${a.status==='on'?'Conectado':'Aguardando conexão'}</span><button class="iconbtn" data-act="igdelacc" data-id="${a.id}" aria-label="Remover perfil">${ic('x')}</button></div>`).join('')}</div>
+function igPerfis(){return `<div class="card" style="padding:6px">${S.ig.accounts.map(a=>`<div class="file"><span class="ti" style="--a:#FF7AB6;--b:#C2369B">${ic('ig')}</span><strong style="flex:1">@${esc(a.handle)}</strong>${a.status==='on'?'<span class="pill ok">Conectado</span>':`<button class="btn sm primary" data-act="igconnect">Conectar</button>`}<button class="iconbtn" data-act="igdelacc" data-id="${a.id}" aria-label="Remover perfil">${ic('x')}</button></div>`).join('')}</div>
   <form class="addline" data-mform="igacc" style="margin-top:12px;max-width:420px"><input class="input" name="h" placeholder="@perfil" aria-label="Novo perfil"><button class="btn" type="submit">${ic('plus')}Adicionar perfil</button></form>
   <p class="small muted" style="max-width:62ch;margin-top:14px">Cada perfil precisa ser conta profissional (Criador ou Empresa). Na hora de conectar, você entra com o Instagram e autoriza a Mesa a publicar e responder.</p>`}
 Object.assign(A,{
@@ -3504,6 +3510,24 @@ Object.assign(A,{
   igdelauto:d=>{S.ig.autos=S.ig.autos.filter(a=>a.id!==d.id);closeLayer();save();render();toast('Automação excluída')},
   igdelacc:d=>{const a=igAcc(d.id);if(!confirm(`Remover @${a.handle}? Posts e automações dele também saem.`))return;S.ig.accounts=S.ig.accounts.filter(x=>x.id!==d.id);S.ig.posts=S.ig.posts.filter(p=>p.acc!==d.id);S.ig.autos=S.ig.autos.filter(x=>x.acc!==d.id);save();render()}
 });
+
+/* ---- ligação com o servidor ---- */
+const IGFN='https://wymujobqugqukpigmulr.supabase.co/functions/v1/ig';
+let igSyncAt=0;
+async function igSync(force){if(!window.__SB__||(!force&&Date.now()-igSyncAt<30000))return;igSyncAt=Date.now();
+  try{const [{data:accs},{data:lg}]=await Promise.all([window.__SB__.from('ig_accounts').select('username'),window.__SB__.from('ig_log').select('kind,ref,status,detail,created_at').order('created_at',{ascending:true}).limit(2000)]);
+    let ch=false;const on=new Set((accs||[]).map(a=>a.username.toLowerCase()));
+    S.ig.accounts.forEach(a=>{const v=on.has(a.handle.toLowerCase())?'on':'off';if(a.status!==v){a.status=v;ch=true}});
+    (accs||[]).forEach(a=>{if(!S.ig.accounts.some(x=>x.handle.toLowerCase()===a.username.toLowerCase())){S.ig.accounts.push({id:uid(),handle:a.username,status:'on'});ch=true}});
+    const last={};(lg||[]).filter(l=>l.kind==='post').forEach(l=>last[l.ref]=l);
+    S.ig.posts.forEach(p=>{const l=last[p.id];if(!l||Date.parse(l.created_at)<(p.savedAt||0))return;const v=l.status==='publicado'?'publicado':l.status==='erro'?'erro':p.status;if(p.status!==v||(v==='erro'&&p.erro!==l.detail)){p.status=v;p.erro=v==='erro'?l.detail:'';ch=true}});
+    S.ig.autos.forEach(a=>{const n=(lg||[]).filter(l=>l.kind==='dm'&&l.ref===a.id&&l.status==='enviada').length;if((a.enviadas||0)!==n){a.enviadas=n;ch=true}});
+    if(ch){save();if(['instagram','hoje'].includes(route))render()}}catch(e){console.warn(e)}}
+AFTER.instagram=()=>igSync();
+A.igconnect=async()=>{try{toast('Abrindo o Instagram…');const ses=(await window.__SB__.auth.getSession()).data.session;const r=await fetch(IGFN+'?a=start',{method:'POST',headers:{authorization:'Bearer '+ses.access_token}});const j=await r.json();if(!j.url)throw new Error(j.error||'sem resposta');location.href=j.url}catch(e){toast('Não deu para conectar: '+e.message)}};
+function igBack(){const m=location.hash.match(/^#instagram\?ig=(.*)$/);if(!m)return;const v=decodeURIComponent(m[1]);history.replaceState(null,'',location.pathname+location.search+'#instagram');route='instagram';S.ui.igTab='perfis';
+  if(v.startsWith('ok:'))toast('@'+v.slice(3)+' conectado');else toast('Instagram não conectou: '+v);igSync(true).then(()=>render())}
+igBack();window.addEventListener('hashchange',igBack);
 
 /* ---- blocos da tela Hoje ---- */
 WIDGETS.igsemana={t:'Instagram da semana',d:'Posts agendados nos seus perfis',f:()=>{const ps=S.ig.posts.filter(p=>p.date>=day(0)&&p.date<=day(7)&&p.status!=='publicado').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
