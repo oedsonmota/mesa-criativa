@@ -1271,6 +1271,37 @@ a.pd-row:hover{background:color-mix(in srgb,var(--ink) 3%,transparent)}
 .exemplo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--tile);border-radius:16px;padding:14px 16px;margin-bottom:18px;font-size:14px}
 .exemplo>div{flex:1;min-width:240px}
 #boot{animation:none}
+/* v24 · hub: Propostas, Planejamento 2027, Instagram */
+.hub-empty{text-align:center;padding:40px 24px}.hub-empty h3{margin:0 0 6px}.hub-empty p{max-width:56ch;margin:0 auto 14px}
+.hub-note{background:color-mix(in srgb,var(--accent) 7%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 22%,var(--line));border-radius:var(--r-sm);padding:14px 16px;font-size:13px;line-height:1.5}
+.hub-2col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
+.hub-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.plan-tese{margin-bottom:8px}.plan-tese .k{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:8px}
+.plan-tese textarea{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.25;border:0;padding:0;background:transparent;min-height:0;resize:none}
+.plan-h{display:flex;align-items:baseline;gap:12px;margin:26px 0 12px;flex-wrap:wrap}.plan-h h3{margin:0;font-size:18px}.plan-h .sp{flex:1}
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.plan-f{display:flex;flex-direction:column;gap:8px;padding:14px}.plan-f .input{padding:7px 10px}.plan-f .row .input{font-weight:600;font-size:15px}
+.plan-seg{display:flex;width:100%}.plan-seg button{flex:1;padding:5px 4px;font-size:12px}
+.plan-esc{display:flex;flex-direction:column;gap:6px}
+.plan-deg{display:grid;grid-template-columns:120px 1fr 1.3fr 32px;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:6px 8px}
+.plan-deg .input{padding:7px 10px;border-color:transparent;background:transparent}.plan-deg .input:focus{border-color:var(--line)}.plan-deg .pr .input{font-weight:700}
+.plan-meses{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.plan-m{padding:12px;display:flex;flex-direction:column;gap:6px;min-height:120px}.plan-m b{font-size:13px}.plan-m .input{padding:6px 8px;font-size:12px;border-style:dashed}
+.plan-it{display:flex;align-items:flex-start;gap:4px;font-size:12px;line-height:1.35;background:var(--surface-2);border-radius:8px;padding:6px 4px 6px 8px}.plan-it span{flex:1}.plan-it .iconbtn{width:20px;height:20px;opacity:.5}
+.hub-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.igh{font-size:11px;color:var(--muted);text-transform:uppercase;padding:0 4px}
+.igc{min-height:92px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;min-width:0}
+.igc:hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}.igc.off{background:transparent;border-style:dashed;cursor:default}
+.igc .d{font-size:12px;font-weight:600;color:var(--muted)}.igc.today .d{color:var(--accent)}
+.igchip{border:0;text-align:left;font-size:11px;line-height:1.25;border-radius:6px;padding:4px 6px;background:var(--surface-2);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.igchip.s-agendado{background:color-mix(in srgb,#C2369B 14%,var(--surface))}.igchip.s-publicado{background:var(--ok-soft,#E3F6EA)}.igchip.s-erro{background:var(--bad-soft,#FDE5E2)}
+.ig-auto.paused{opacity:.6}
+.ig-msg{margin-top:12px;background:var(--surface-2);border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:13px;line-height:1.4;white-space:pre-wrap}
+.ig-btn{display:block;margin-top:8px;text-align:center;background:var(--surface);border-radius:8px;padding:6px;font-weight:600;font-size:12px}
+.tgl{position:relative;width:38px;height:22px;display:inline-block}.tgl input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer;z-index:1}
+.tgl i{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:background .2s}.tgl i:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.tgl input:checked+i{background:#34C759}.tgl input:checked+i:after{transform:translateX(16px)}
+@media (max-width:900px){.hub-2col{grid-template-columns:1fr}.plan-meses{grid-template-columns:1fr 1fr}.plan-deg{grid-template-columns:90px 1fr 32px}.plan-deg .input:nth-of-type(3){display:none}.hub-cal{gap:3px}.igc{min-height:64px;padding:4px}}
 </style>
 </head>
 <body>
@@ -1692,7 +1723,7 @@ function wNumeros(){
   const ativos=S.projects.filter(p=>p.stage!=='Entregue');const semana=ativos.filter(p=>diff(p.due)<=7);
   const prox=ativos.slice().sort((a,b)=>a.due.localeCompare(b.due))[0];
   const horas=S.timelog.filter(l=>diff(l.date)>-7).reduce((a,b)=>a+b.hours,0);
-  return `<div class="tiles" style="margin:0"><div class="tile hl"><div class="k">Recebido em ${MESES[T0.getMonth()]}</div><div class="v num">${brl(receb)}</div><div class="d">${brl(areceber)} ainda a receber</div></div>
+  return `<div class="tiles" style="margin:0"><div class="tile hl"><div class="k">Recebido em ${MES27[T0.getMonth()]}</div><div class="v num">${brl(receb)}</div><div class="d">${brl(areceber)} ainda a receber</div></div>
   <div class="tile"><div class="k">Projetos ativos</div><div class="v num">${ativos.length}</div><div class="d">${ativos.filter(p=>diff(p.due)<0).length} atrasado</div></div>
   <div class="tile"><div class="k">Prazos em 7 dias</div><div class="v num">${semana.length}</div><div class="d">próximo: ${prox?esc(prox.title):'nenhum'}</div></div>
   <div class="tile"><div class="k">Horas na semana</div><div class="v num">${horas.toFixed(1).replace('.',',')}h</div><div class="d">registradas no modo foco</div></div></div>`}
@@ -2150,7 +2181,7 @@ VIEWS.financeiro=()=>{
   const ff=S.ui.finFilter;
   const rows=S.fin.filter(f=>ff==='todos'?inM(f.date)||f.status==='pendente':ff==='entradas'?f.type==='in'&&(inM(f.date)||f.status==='pendente'):ff==='saidas'?f.type==='out'&&inM(f.date):f.status==='pendente').sort((a,b)=>a.date.localeCompare(b.date));
   const cats={};cm.filter(f=>f.type==='out').forEach(f=>cats[f.cat]=(cats[f.cat]||0)+f.amount);
-  return `<div class="tiles"><div class="tile hl"><div class="k">Recebido em ${MESES[T0.getMonth()]}</div><div class="v num">${brl(rec)}</div><div class="d">só conta o que caiu na conta</div></div><div class="tile"><div class="k">A receber</div><div class="v num">${brl(arc)}</div><div class="d">${S.fin.filter(f=>f.type==='in'&&f.status==='pendente').length} parcelas abertas</div></div><div class="tile"><div class="k">Despesas do mês</div><div class="v num">${brl(des)}</div><div class="d">${Object.keys(cats).length} categorias</div></div><div class="tile"><div class="k">Sobra do mês até agora</div><div class="v num" style="color:${lucro>=0?'var(--ok)':'var(--bad)'}">${brl(lucro)}</div><div class="d">recebido menos despesas pagas</div></div></div>
+  return `<div class="tiles"><div class="tile hl"><div class="k">Recebido em ${MES27[T0.getMonth()]}</div><div class="v num">${brl(rec)}</div><div class="d">só conta o que caiu na conta</div></div><div class="tile"><div class="k">A receber</div><div class="v num">${brl(arc)}</div><div class="d">${S.fin.filter(f=>f.type==='in'&&f.status==='pendente').length} parcelas abertas</div></div><div class="tile"><div class="k">Despesas do mês</div><div class="v num">${brl(des)}</div><div class="d">${Object.keys(cats).length} categorias</div></div><div class="tile"><div class="k">Sobra do mês até agora</div><div class="v num" style="color:${lucro>=0?'var(--ok)':'var(--bad)'}">${brl(lucro)}</div><div class="d">recebido menos despesas pagas</div></div></div>
   <div class="fin-grid"><section class="card"><div class="card-h"><h3>Últimos 6 meses</h3><div class="sp"></div><div class="legend"><span><i style="background:var(--ink)"></i>Entradas</span><span><i style="background:var(--line)"></i>Saídas</span></div></div>${chart}</section>
   <section class="card"><div class="card-h"><h3>Para onde vai o dinheiro</h3></div><div class="list">${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="li"><div class="grow"><div class="t">${esc(k)}</div><div class="prog" style="margin-top:6px"><i style="width:${v/des*100}%;background:var(--accent)"></i></div></div><span class="num">${brl(v)}</span></div>`).join('')}</div></section></div>
   <section class="card"><div class="toolbar" style="margin-bottom:10px"><h3 style="font-size:15px">Lançamentos</h3><div class="seg">${[['todos','Este mês'],['entradas','Entradas'],['saidas','Saídas'],['pendentes','Pendentes']].map(([k,l])=>`<button class="${ff===k?'on':''}" data-act="finfilter" data-v="${k}">${l}</button>`).join('')}</div><div class="sp"></div><button class="btn sm" data-act="sheets">${ic('upload')}Exportar para Google Sheets</button><button class="btn primary sm" data-act="new" data-k="entry">${ic('plus')}Lançamento</button></div>
@@ -3257,6 +3288,243 @@ function wGmail(){if(!gOn())return connectPrompt('gmail','Conecte o Google para 
 A.gmgo=d=>{location.hash='email';setTimeout(()=>gmOpen(d.id),60)};
 WIDGETS.gmail={t:'E-mails não lidos',d:'Sua caixa de entrada do Gmail',f:wGmail,head:()=>`<a class="btn ghost sm" href="#email">Abrir</a>`};TILE.gmail=['mail','#8E8E93','#8E8E93'];WTILE.gmail='gmail';
 if(!S.ui.v23){S.ui.v23=1;if(!S.ui.layout.some(x=>x.id==='gmail'))S.ui.layout.splice(2,0,{id:'gmail',w:5});save()}
+
+/* ============ v24 · Mesa como hub: Propostas, Planejamento 2027 e Instagram ============ */
+(function(){
+const sp=document.querySelector('svg symbol');if(sp&&!document.getElementById('i-ig'))sp.parentNode.insertAdjacentHTML('beforeend',
+ '<symbol id="i-ig" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.2 6.8h.01"/></symbol>'+
+ '<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></symbol>'+
+ '<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></symbol>')})();
+
+/* ---- menu novo: sai Projetos, Notas e ideias e IA ---- */
+['projetos','notas','assistentes'].forEach(r=>{const i=NAV.findIndex(n=>n[0]===r);if(i>-1)NAV.splice(i,1)});
+{const iC=NAV.findIndex(n=>n[0]==='clientes');NAV.splice(iC+1,0,['propostas','Propostas','send','Negócio'],['planejamento','Planejamento 2027','target','Negócio']);
+ const iF=NAV.findIndex(n=>n[0]==='financeiro');NAV.splice(iF+1,0,['instagram','Instagram','ig','Conteúdo'])}
+Object.assign(TILE,{propostas:['send','#4FD272','#34C759'],planejamento:['target','#FFB340','#FF6A00'],instagram:['ig','#FF7AB6','#C2369B'],igsemana:['ig','#FF7AB6','#C2369B'],propw:['send','#4FD272','#34C759']});
+Object.assign(SUBT,{propostas:'Cole a conversa com o cliente e a proposta sai pronta, no visual da marca certa.',planejamento:'Tese, frentes, escada de produtos e o ano mês a mês.',instagram:'Posts agendados e respostas automáticas dos seus perfis, num lugar só.'});
+
+/* ---- dados ---- */
+S.proposals=S.proposals||[];
+S.ig=S.ig||{accounts:['oedsonmota','edsonmotabranding','attom.studio'].map(h=>({id:uid(),handle:h,status:'off'})),posts:[],autos:[]};
+if(!S.plan27)S.plan27={tese:'',meta:'',
+  frentes:[['Attom','Estúdio de marca para e-commerce (consultoria high ticket)'],['Vitrine Real','Ferramenta para e-commerce, já aprovada pela Shopify'],['Consultoria Edson Mota','Projeto de marca enxuto (estratégia + identidade)'],['GenioDesk','Direção de arte, trabalho fixo'],['Elohim','Cliente, direção de arte'],['Infinity','Cliente, direção de arte'],['@edsonmotabranding e INQUIETOS','Conteúdo e produtos para criativos'],['Mesa Criativa','Ferramenta para criativos, por assinatura']].map(([n,d])=>({id:uid(),n,d,papel:'',obj:''})),
+  escada:[['Alfred','Workshop prático + kit',77],['Mente Inquieta','Mapa mental + duas aulas',147],['Mesa Criativa','Assinatura anual (Fundadores)',197],['Vitrine Real','Assinatura para lojas',0],['Projeto de marca Edson Mota','Estratégia + identidade, a partir de',4500],['Projeto de marca Attom','E-commerce, a partir de',8000]].map(([n,f,p])=>({id:uid(),n,f,p})),
+  meses:Array.from({length:12},(_,i)=>({items:i===0?[{id:uid(),t:'Empresa sai do MEI (passou do teto em 2026)'},{id:uid(),t:'Robert deixa a Elohim (dezembro é o último mês)'}]:[]}))};
+if(!S.ui.v24){S.ui.v24=1;S.ui.layout=(S.ui.layout||[]).filter(x=>!['notas','meusprojetos'].includes(x.id));S.ui.layout.unshift({id:'igsemana',w:7},{id:'propw',w:5});save()}
+
+const MES27=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const PBRAND={
+  edson:{n:'Edson Mota',d:'Consultoria de marca',valor:4500,prazo:'4 a 6 semanas',contato:'@oedsonmota · edsonmota.com'},
+  attom:{n:'Attom',d:'Marca para e-commerce',valor:8000,prazo:'4 a 6 semanas',contato:'@attom.studio'}};
+const ETAPAS='Imersão | 1 semana\nDiagnóstico | 1 semana\nDireção estratégica e visual | 1 semana\nIdentidade visual e verbal | 1 a 2 semanas\nApresentação final | até 1 semana\nFinalização e entrega | alguns dias';
+const PST={rascunho:['Rascunho',''],enviada:['Enviada','warn'],aceita:['Aceita','ok'],recusada:['Recusada','bad']};
+const prop=id=>S.proposals.find(p=>p.id===id);
+const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+
+/* ============ Propostas ============ */
+VIEWS.propostas=()=>{const P=prop(S.ui.propOpen);if(P)return propEditor(P);
+  const L=S.proposals;const rua=L.filter(p=>p.status==='enviada');
+  const tiles=`<div class="tiles"><div class="tile hl"><div class="k">Na rua</div><div class="v num">${rua.length}</div><div class="d">${brl(rua.reduce((a,b)=>a+(+b.valor||0),0))} esperando resposta</div></div><div class="tile"><div class="k">Aceitas</div><div class="v num">${L.filter(p=>p.status==='aceita').length}</div><div class="d">${brl(L.filter(p=>p.status==='aceita').reduce((a,b)=>a+(+b.valor||0),0))} fechados</div></div><div class="tile"><div class="k">Rascunhos</div><div class="v num">${L.filter(p=>p.status==='rascunho').length}</div><div class="d">ainda não enviadas</div></div><div class="tile"><div class="k">Taxa de aceite</div><div class="v num">${(()=>{const a=L.filter(p=>p.status==='aceita').length,r=L.filter(p=>p.status==='recusada').length;return a+r?Math.round(a/(a+r)*100)+'%':'·'})()}</div><div class="d">entre as respondidas</div></div></div>`;
+  const bar=`<div class="toolbar"><div class="row" style="gap:8px"><button class="btn primary" data-act="propnew" data-b="edson">${ic('plus')}Proposta Edson Mota</button><button class="btn" data-act="propnew" data-b="attom">${ic('plus')}Proposta Attom</button></div></div>`;
+  const list=L.length?`<div class="card tblwrap" style="padding:6px"><table class="tbl"><thead><tr><th>Cliente</th><th>Marca</th><th>Status</th><th>Atualizada</th><th class="r">Valor</th></tr></thead><tbody>${L.map(p=>`<tr data-act="propopen" data-id="${p.id}" style="cursor:pointer"><td><strong>${esc(p.cliente||'Sem cliente')}</strong><div class="small muted">${esc(p.titulo||'')}</div></td><td>${PBRAND[p.brand].n}</td><td><span class="pill ${PST[p.status][1]}">${PST[p.status][0]}</span></td><td class="small muted">${br(p.upd)}</td><td class="r num">${p.valor?brl(+p.valor):'·'}</td></tr>`).join('')}</tbody></table></div>`
+   :`<div class="card hub-empty"><h3>Nenhuma proposta ainda</h3><p class="muted">Depois da call, cole a transcrição ou suas anotações. A IA monta a proposta curta (entrega, prazo e valor) e você ajusta antes de mandar.</p></div>`;
+  return tiles+bar+list};
+
+function propEditor(P){const B=PBRAND[P.brand];const cl=S.clients;const hasKey=!!aiKey('claude');
+  const f=(k,l,inner)=>`<div class="field"><label for="pp-${k}">${l}</label>${inner}</div>`;
+  const inp=(k,l,ph='',type='text')=>f(k,l,`<input class="input" id="pp-${k}" data-pp="${k}" type="${type}" value="${esc(P[k]??'')}" placeholder="${esc(ph)}">`);
+  const ta=(k,l,rows=4,ph='')=>f(k,l,`<textarea class="input" id="pp-${k}" data-pp="${k}" rows="${rows}" placeholder="${esc(ph)}">${esc(P[k]??'')}</textarea>`);
+  return `<div class="toolbar"><div class="row" style="gap:8px"><button class="btn ghost" data-act="propback">${ic('left')}Propostas</button><span class="pill ${PST[P.status][1]}">${PST[P.status][0]}</span><span class="pill">${B.n} · ${B.d}</span></div><div class="sp"></div>
+   <button class="btn" data-act="propview" data-id="${P.id}">${ic('doc')}Ver e baixar PDF</button><button class="btn" data-act="propmail" data-id="${P.id}">${ic('mail')}Copiar texto do e-mail</button>
+   <select class="input" data-pp="status" style="width:auto;padding:7px 12px" aria-label="Status">${Object.entries(PST).map(([k,v])=>`<option value="${k}" ${P.status===k?'selected':''}>${v[0]}</option>`).join('')}</select></div>
+  <div class="hub-2col">
+   <div class="card"><h3 style="margin-top:0">1. A conversa</h3>
+    ${f('cli','Cliente',`<select class="input" id="pp-cli" data-pp="clientId"><option value="">Novo cliente (digite abaixo)</option>${cl.map(c=>`<option value="${c.id}" ${P.clientId===c.id?'selected':''}>${esc(c.company)}</option>`).join('')}</select>`)}
+    ${P.clientId?'':inp('cliente','Nome da empresa','Ex.: Loja tal')}
+    ${inp('contato','Quem decide','Nome de quem vai receber a proposta')}
+    ${ta('conversa','Transcrição da call ou suas anotações',10,'Cole aqui o que foi falado: o projeto, a dor, como ele trabalha hoje, prazo, orçamento...')}
+    ${hasKey?`<button class="btn primary" data-act="propai" data-id="${P.id}" ${P.loading?'disabled':''}>${ic('spark')}${P.loading?'Escrevendo a proposta...':'Montar proposta com a IA'}</button>`
+     :`<div class="hub-note"><b>Para a IA montar a proposta</b>, cole a sua chave da API do Claude (platform.claude.com > API keys). Ela fica só neste navegador.<form class="row" data-mform="aikey" style="gap:8px;margin-top:10px"><input class="input" name="k" placeholder="sk-ant-..." autocomplete="off" spellcheck="false" style="flex:1"><button class="btn primary">Conectar</button></form><span class="small muted">Sem a chave, você preenche os campos ao lado à mão.</span></div>`}
+   </div>
+   <div class="card"><h3 style="margin-top:0">2. A proposta</h3>
+    ${inp('titulo','Título','Ex.: Marca que acompanha o preço que vocês cobram')}
+    ${ta('contexto','O que eu ouvi',4,'O problema do negócio, nas palavras do cliente')}
+    ${ta('objetivo','O que o projeto resolve',3)}
+    ${ta('entregas','Entregas (uma por linha)',5)}
+    ${ta('etapas','Etapas (nome | duração)',6)}
+    <div class="hub-3">${inp('prazo','Prazo',B.prazo)}${inp('valor','Valor (R$)',String(B.valor),'number')}${inp('validade','Validade','Ex.: 15 dias')}</div>
+    ${inp('pagamento','Pagamento','Ex.: 50% na assinatura e 50% na entrega')}
+    ${ta('obs','Observação final (opcional)',2)}
+    <button class="btn ghost sm" data-act="propdel" data-id="${P.id}" style="color:var(--bad)">${ic('trash')}Excluir proposta</button>
+   </div></div>`}
+
+function propSync(P){P.upd=day(0);const c=P.clientId&&client(P.clientId);if(c){P.cliente=c.company;if(!P.contato)P.contato=c.name}
+  if(c&&P.valor)c.value=+P.valor;
+  if(c){if(P.status==='enviada'&&!['Fechado','Perdido'].includes(c.funil)){c.funil='Proposta enviada';if(!c.followup)c.followup=day(3)}if(P.status==='aceita')c.funil='Fechado';if(P.status==='recusada')c.funil='Perdido'}}
+function propEnsureClient(P){if(P.clientId||!P.cliente)return;const c={id:uid(),company:P.cliente,name:P.contato||'',email:'',phone:'',funil:'Conversa',value:+P.valor||0,origin:P.brand==='attom'?'Attom':'Consultoria'};S.clients.push(c);P.clientId=c.id}
+
+async function propAI(P){const key=aiKey('claude');if(!key){toast('Conecte a chave do Claude primeiro');return}
+  if(!(P.conversa||'').trim()){toast('Cole a conversa com o cliente primeiro');return}
+  const B=PBRAND[P.brand];P.loading=true;render();
+  const system=`Você escreve propostas comerciais curtas e diretas para ${P.brand==='attom'?'o Attom, estúdio de marca especializado em e-commerce (não é agência)':'Edson Mota, consultor de posicionamento e identidade de marca'}. O Edson faz a primeira reunião só ouvindo (projeto, dor, processo) e depois manda por e-mail uma proposta curta: entrega, prazo e valor.
+Regras de texto: português do Brasil, linguagem de gente, sem floreio, sem frase de efeito, sem travessão, sem prometer que o cliente vai vender mais (a marca resolve percepção, o que facilita a venda), sem falar mal de como o cliente leva o negócio, sem a palavra "briefing" (use "imersão"), sem "keyword". Não invente fatos que não estão na conversa. ${P.brand==='attom'?'Fale com quem cuida da marca no e-commerce (gerente de marketing, diretor ou CEO).':'Fale com o dono do negócio.'}
+O projeto padrão é estratégia de marca + identidade visual e verbal, em 6 etapas: Imersão, Diagnóstico, Direção estratégica e visual, Identidade visual e verbal, Apresentação final, Finalização e entrega. Prazo padrão ${B.prazo}. Ajuste entregas e etapas só se a conversa pedir.
+Responda SOMENTE com JSON válido, sem texto antes ou depois, com as chaves: titulo (frase curta sobre o problema do negócio), contexto (2 a 4 frases: o que você ouviu), objetivo (1 a 3 frases: o que o projeto resolve para o negócio), entregas (lista de strings), etapas (lista de strings no formato "Nome | duração"), prazo (string), observacao (string curta ou vazia), cliente (nome da empresa se aparecer na conversa, senão vazio), contato (nome de quem decide se aparecer, senão vazio).`;
+  try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:2000,system,messages:[{role:'user',content:'Conversa com o cliente:\n\n'+P.conversa.slice(0,60000)}]})});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error&&j.error.message||('erro '+r.status));
+    const txt=(j.content||[]).map(c=>c.text||'').join('');const o=JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1));
+    P.titulo=o.titulo||P.titulo;P.contexto=o.contexto||'';P.objetivo=o.objetivo||'';P.entregas=(o.entregas||[]).join('\n');P.etapas=(o.etapas||[]).join('\n')||ETAPAS;P.prazo=o.prazo||P.prazo;P.obs=o.observacao||'';
+    if(!P.clientId&&!P.cliente&&o.cliente)P.cliente=o.cliente;if(!P.contato&&o.contato)P.contato=o.contato;toast('Proposta montada. Revise antes de mandar.')}
+  catch(e){toast('A IA não respondeu: '+e.message)}
+  P.loading=false;propSync(P);save();render()}
+
+function propDoc(P){const B=PBRAND[P.brand];const at=P.brand==='attom';
+  const C=at?{bg:'#FFFFFF',ink:'#0B0B0B',mut:'#62625E',line:'#D6D6D2',ac:'#1133FF',soft:'#E8ECFF',cover:'#1133FF',coverInk:'#FFFFFF'}:{bg:'#EFEDE8',ink:'#1E0A0C',mut:'#6B6461',line:'#D8D3CC',ac:'#6E1420',soft:'#E4DFD8',cover:'#1E0A0C',coverInk:'#EFEDE8'};
+  const logo=at?`<span class="lg">attom<sup>®</sup></span>`:`<span class="lg">Edson Mota</span>`;
+  const dt=new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
+  const et=lines(P.etapas).map(l=>l.split('|').map(x=>x.trim()));
+  const sec=(n,t,b)=>b?`<section><div class="n">${n}</div><div><h2>${t}</h2>${b}</div></section>`:'';
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Proposta ${esc(P.cliente||'')} · ${B.n}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>@page{size:A4;margin:0}*{box-sizing:border-box}html,body{margin:0;background:${C.bg};color:${C.ink};font:400 15px/1.55 Geist,-apple-system,Helvetica,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;min-height:297mm;margin:0 auto;padding:22mm 20mm;position:relative;background:${C.bg};page-break-after:always}
+.cover{background:${C.cover};color:${C.coverInk};display:flex;flex-direction:column;justify-content:space-between}
+.lg{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;font-size:22px;letter-spacing:-.02em}.lg sup{font-size:.7em;margin-left:1px}
+.cover h1{font-size:52px;line-height:1.02;letter-spacing:-.035em;font-weight:600;margin:0;max-width:15ch;text-wrap:balance}
+.cover .k{font-size:12px;text-transform:uppercase;letter-spacing:.12em;opacity:.7;margin-bottom:18px}
+.cover .meta{display:flex;justify-content:space-between;font-size:13px;opacity:.8;border-top:1px solid currentColor;padding-top:14px}
+section{display:grid;grid-template-columns:44px 1fr;gap:18px;padding:22px 0;border-top:1px solid ${C.line};break-inside:avoid}
+section .n{font-size:12px;color:${C.ac};font-weight:600;padding-top:5px}
+h2{font-size:24px;letter-spacing:-.02em;font-weight:600;margin:0 0 10px}p{margin:0 0 8px;max-width:62ch;text-wrap:pretty}
+ul{margin:0;padding:0;list-style:none}li{padding:9px 0;border-bottom:1px solid ${C.line}}li:last-child{border:0}
+.et{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:baseline}.et b{font-weight:600}.et i{font-style:normal;color:${C.mut};font-size:13px}.et span{color:${C.ac};font-weight:600;font-size:13px}
+.inv{background:${C.soft};border-radius:${at?'14px':'4px'};padding:22px 24px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.inv .k{font-size:12px;color:${C.mut};text-transform:uppercase;letter-spacing:.08em}.inv .v{font-size:30px;font-weight:600;letter-spacing:-.03em}.inv .s{font-size:16px;font-weight:500}
+.cta{margin-top:26px;background:${C.ac};color:#fff;border-radius:${at?'999px':'4px'};padding:16px 24px;display:flex;justify-content:space-between;align-items:center;gap:20px;font-weight:500}.cta span:last-child{white-space:nowrap}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:${C.mut};margin-bottom:18px}
+.bar{position:fixed;top:14px;right:14px;display:flex;gap:8px;z-index:9}.bar button{font:600 13px Geist,sans-serif;border:0;border-radius:999px;padding:10px 16px;background:${C.ac};color:#fff;cursor:pointer}.bar button.g{background:#fff;color:#111;border:1px solid #ddd}
+@media print{.bar{display:none}.page{margin:0}}@media screen{body{background:#cfcfcf}.page{margin:20px auto;box-shadow:0 10px 40px rgba(0,0,0,.15)}}</style></head><body>
+<div class="bar"><button onclick="print()">Salvar como PDF</button><button class="g" onclick="close()">Fechar</button></div>
+<div class="page cover"><div style="display:flex;justify-content:space-between;align-items:center">${logo}<span style="font-size:13px;opacity:.8">${B.d}</span></div>
+<div><div class="k">Proposta para ${esc(P.cliente||'')}</div><h1>${esc(P.titulo||'Proposta de projeto de marca')}</h1></div>
+<div class="meta"><span>${esc(P.contato?'Para '+P.contato:'')}</span><span>${dt}</span></div></div>
+<div class="page"><div class="top">${logo}<span>${esc(P.cliente||'')}</span></div>
+${sec('01','O que eu ouvi',lines(P.contexto).map(x=>`<p>${esc(x)}</p>`).join(''))}
+${sec('02','O que o projeto resolve',lines(P.objetivo).map(x=>`<p>${esc(x)}</p>`).join(''))}
+${sec('03','O que você recebe',lines(P.entregas).length?`<ul>${lines(P.entregas).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'')}
+${sec('04','Como o projeto anda',et.length?`<ul>${et.map((e,i)=>`<li class="et"><span>${String(i+1).padStart(2,'0')}</span><b>${esc(e[0])}</b><i>${esc(e[1]||'')}</i></li>`).join('')}</ul>`:'')}
+${sec('05','Investimento',`<div class="inv"><div><div class="k">Valor</div><div class="v">${P.valor?brl(+P.valor):'a combinar'}</div></div><div><div class="k">Prazo</div><div class="s">${esc(P.prazo||B.prazo)}</div></div>${P.pagamento?`<div><div class="k">Pagamento</div><div class="s">${esc(P.pagamento)}</div></div>`:''}${P.validade?`<div><div class="k">Validade da proposta</div><div class="s">${esc(P.validade)}</div></div>`:''}</div>${P.obs?`<p style="margin-top:14px">${esc(P.obs)}</p>`:''}<div class="cta"><span>Fazendo sentido, é só responder este e-mail que eu envio o contrato.</span><span>${B.contato}</span></div>`)}
+</div></body></html>`}
+
+function propMail(P){const B=PBRAND[P.brand];const nome=(P.contato||'').split(' ')[0];
+  return `Oi${nome?', '+nome:''}! Tudo bem?\n\nObrigado pela conversa. Segue a proposta em PDF, com o que eu entendi do momento de vocês, as entregas, o prazo e o valor.\n\nResumo:\n${lines(P.entregas).slice(0,5).map(x=>'• '+x).join('\n')}\nPrazo: ${P.prazo||B.prazo}\nInvestimento: ${P.valor?brl(+P.valor):'a combinar'}\n\nQualquer dúvida, me chama por aqui.\n\n${P.brand==='attom'?'Edson\nAttom®':'Edson Mota'}`}
+
+Object.assign(A,{
+  propnew:d=>{const P={id:uid(),brand:d.b,status:'rascunho',clientId:'',cliente:'',contato:'',conversa:'',titulo:'',contexto:'',objetivo:'',entregas:'',etapas:ETAPAS,prazo:PBRAND[d.b].prazo,valor:PBRAND[d.b].valor,pagamento:'',validade:'',obs:'',upd:day(0)};S.proposals.unshift(P);S.ui.propOpen=P.id;save();location.hash='propostas';render()},
+  propopen:d=>{S.ui.propOpen=d.id;render()},propback:()=>{S.ui.propOpen=null;render()},
+  propai:d=>{const P=prop(d.id);if(P&&!P.loading)propAI(P)},
+  propview:d=>{const P=prop(d.id);propEnsureClient(P);propSync(P);save();const w=window.open('','_blank');if(!w){toast('O navegador bloqueou a janela. Libere pop-ups da Mesa.');return}w.document.open();w.document.write(propDoc(P));w.document.close()},
+  propmail:d=>{const P=prop(d.id);const t=propMail(P);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Texto do e-mail copiado')).catch(()=>{layer(`<div class="overlay" data-act="closelayer"><div class="modal"><div class="modal-h"><h3>Texto do e-mail</h3><button class="iconbtn" data-act="closelayer" aria-label="Fechar">${ic('x')}</button></div><div class="modal-b"><textarea class="input" rows="14">${esc(t)}</textarea></div></div></div>`)})},
+  propdel:d=>{if(!confirm('Excluir esta proposta?'))return;S.proposals=S.proposals.filter(p=>p.id!==d.id);S.ui.propOpen=null;save();render();toast('Proposta excluída')}
+});
+
+/* ============ Planejamento 2027 ============ */
+const PAPEIS=['','Caixa','Crescimento','Aposta','Pausar'];
+VIEWS.planejamento=()=>{const P=S.plan27;const pl=(path,v,ph,rows)=>rows?`<textarea class="input" data-pl="${path}" rows="${rows}" placeholder="${esc(ph)}">${esc(v||'')}</textarea>`:`<input class="input" data-pl="${path}" value="${esc(v??'')}" placeholder="${esc(ph)}">`;
+  return `<div class="card plan-tese"><div class="k">Tese de 2027</div>${pl('tese',P.tese,'Em uma frase: o que 2027 precisa ser para você',2)}<div class="row" style="gap:10px;margin-top:10px"><span class="small muted" style="white-space:nowrap">Meta do ano</span>${pl('meta',P.meta,'Ex.: faturamento, número de projetos, assinantes')}</div></div>
+  <div class="plan-h"><h3>Frentes</h3><span class="small muted">Onde você coloca tempo. Marque o papel de cada uma no ano.</span><div class="sp"></div><button class="btn sm" data-act="pladd" data-k="frentes">${ic('plus')}Frente</button></div>
+  <div class="plan-grid">${P.frentes.map((f,i)=>`<div class="card plan-f"><div class="row" style="gap:8px">${pl(`frentes.${i}.n`,f.n,'Nome')}<button class="iconbtn" data-act="pldel" data-k="frentes" data-i="${i}" aria-label="Remover">${ic('x')}</button></div>${pl(`frentes.${i}.d`,f.d,'O que é',2)}
+    <div class="seg plan-seg">${PAPEIS.slice(1).map(p=>`<button class="${f.papel===p?'on':''}" data-act="plpapel" data-i="${i}" data-v="${p}">${p}</button>`).join('')}</div>${pl(`frentes.${i}.obj`,f.obj,'Objetivo em 2027',2)}</div>`).join('')}</div>
+  <div class="plan-h"><h3>Escada de produtos</h3><span class="small muted">Do mais barato ao mais caro. A pessoa sobe um degrau por vez.</span><div class="sp"></div><button class="btn sm" data-act="pladd" data-k="escada">${ic('plus')}Degrau</button></div>
+  <div class="plan-esc">${P.escada.slice().sort((a,b)=>(+a.p||0)-(+b.p||0)).map(e=>{const i=P.escada.indexOf(e);return `<div class="plan-deg"><div class="pr">${pl(`escada.${i}.p`,e.p,'R$')}</div>${pl(`escada.${i}.n`,e.n,'Produto')}${pl(`escada.${i}.f`,e.f,'Formato')}<button class="iconbtn" data-act="pldel" data-k="escada" data-i="${i}" aria-label="Remover">${ic('x')}</button></div>`}).join('')}</div>
+  <div class="plan-h"><h3>2027 mês a mês</h3><span class="small muted">Lançamentos, datas e decisões. Enter adiciona.</span></div>
+  <div class="plan-meses">${P.meses.map((m,mi)=>`<div class="card plan-m"><b>${MES27[mi]}</b>${m.items.map((it,ii)=>`<div class="plan-it"><span>${esc(it.t)}</span><button class="iconbtn" data-act="plitdel" data-m="${mi}" data-i="${ii}" aria-label="Remover">${ic('x')}</button></div>`).join('')}<form data-mform="plit" data-m="${mi}"><input class="input" name="t" placeholder="+ adicionar" aria-label="Adicionar em ${MES27[mi]}"></form></div>`).join('')}</div>`};
+Object.assign(A,{
+  pladd:d=>{const P=S.plan27;if(d.k==='frentes')P.frentes.push({id:uid(),n:'',d:'',papel:'',obj:''});else P.escada.push({id:uid(),n:'',f:'',p:''});save();render()},
+  pldel:d=>{S.plan27[d.k].splice(+d.i,1);save();render()},
+  plpapel:d=>{const f=S.plan27.frentes[+d.i];f.papel=f.papel===d.v?'':d.v;save();render()},
+  plitdel:d=>{S.plan27.meses[+d.m].items.splice(+d.i,1);save();render()}
+});
+
+/* ============ Instagram ============ */
+const IGT={feed:'Post',carrossel:'Carrossel',reels:'Reels',story:'Story'};
+const IGS={rascunho:['Rascunho',''],agendado:['Agendado','warn'],publicado:['Publicado','ok'],erro:['Erro','bad']};
+const igAcc=id=>S.ig.accounts.find(a=>a.id===id);
+VIEWS.instagram=()=>{const t=S.ui.igTab||'agenda';const on=S.ig.accounts.some(a=>a.status==='on');
+  const banner=on?'':`<div class="hub-note" style="margin-bottom:16px"><b>Falta ligar a Mesa à Meta.</b> O que você montar aqui já fica salvo. Assim que o app da Meta estiver aprovado e o servidor ligado, os posts agendados saem sozinhos e as automações começam a responder.</div>`;
+  const tabs=`<div class="toolbar"><div class="seg">${[['agenda','Agenda de posts'],['autos','Automações'],['perfis','Perfis']].map(([k,l])=>`<button class="${t===k?'on':''}" data-act="igtab" data-v="${k}">${l}</button>`).join('')}</div><div class="sp"></div>${t==='agenda'?`<button class="btn primary" data-act="ignewpost">${ic('plus')}Agendar post</button>`:t==='autos'?`<button class="btn primary" data-act="ignewauto">${ic('plus')}Nova automação</button>`:''}</div>`;
+  return banner+tabs+(t==='autos'?igAutos():t==='perfis'?igPerfis():igAgenda())};
+function igAgenda(){const off=S.ui.igOff||0;const b=new Date(T0);b.setDate(1);b.setMonth(b.getMonth()+off);const y=b.getFullYear(),m=b.getMonth();
+  const first=(new Date(y,m,1).getDay()+6)%7;const nd=new Date(y,m+1,0).getDate();const ym=`${y}-${String(m+1).padStart(2,'0')}`;
+  const filt=S.ui.igAcc||'';const posts=S.ig.posts.filter(p=>!filt||p.acc===filt);
+  let cells='';for(let i=0;i<first;i++)cells+='<div class="igc off"></div>';
+  for(let d=1;d<=nd;d++){const ds=`${ym}-${String(d).padStart(2,'0')}`;const ps=posts.filter(p=>p.date===ds).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+    cells+=`<div class="igc ${ds===day(0)?'today':''}" data-act="ignewpost" data-date="${ds}"><span class="d">${d}</span>${ps.map(p=>`<button class="igchip s-${p.status}" data-act="igopenpost" data-id="${p.id}">${esc(p.time||'')} @${esc((igAcc(p.acc)||{}).handle||'')} · ${IGT[p.tipo]}</button>`).join('')}</div>`}
+  const prox=posts.filter(p=>p.date>=day(0)&&p.status!=='publicado').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).slice(0,8);
+  return `<div class="row" style="gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="iconbtn" data-act="igoff" data-v="-1" aria-label="Mês anterior">${ic('left')}</button><h2 style="font-size:20px;margin:0;min-width:170px">${MES27[m]} ${y}</h2><button class="iconbtn" data-act="igoff" data-v="1" aria-label="Próximo mês">${ic('right')}</button><div class="sp" style="flex:1"></div>
+    <div class="seg"><button class="${filt?'':'on'}" data-act="igacc" data-v="">Todos</button>${S.ig.accounts.map(a=>`<button class="${filt===a.id?'on':''}" data-act="igacc" data-v="${a.id}">@${esc(a.handle)}</button>`).join('')}</div></div>
+   <div class="hub-cal">${['seg','ter','qua','qui','sex','sáb','dom'].map(x=>`<div class="igh">${x}</div>`).join('')}${cells}</div>
+   <div class="plan-h"><h3>Próximos</h3></div>${prox.length?`<div class="card" style="padding:6px">${prox.map(p=>`<div class="file" data-act="igopenpost" data-id="${p.id}" style="cursor:pointer"><span class="pill ${IGS[p.status][1]}">${IGS[p.status][0]}</span><span class="small" style="min-width:110px">${br(p.date)} ${esc(p.time||'')}</span><span class="small muted">@${esc((igAcc(p.acc)||{}).handle||'')} · ${IGT[p.tipo]}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc((p.legenda||'').split('\n')[0])}</span></div>`).join('')}</div>`:'<div class="empty">Nada agendado. Clique num dia do calendário para agendar.</div>'}`}
+function igPostModal(p){const isNew=!p;p=p||{id:uid(),acc:S.ui.igAcc||S.ig.accounts[0]?.id,tipo:'feed',date:S.ui.igNewDate||day(1),time:'12:00',legenda:'',midia:'',status:'agendado'};
+  modal(isNew?'Agendar post':'Editar post',
+   fld('ig-a','Perfil',`<select class="input" id="ig-a" name="acc">${S.ig.accounts.map(a=>`<option value="${a.id}" ${a.id===p.acc?'selected':''}>@${esc(a.handle)}</option>`).join('')}</select>`)+
+   `<div class="hub-3">${fld('ig-t','Formato',`<select class="input" id="ig-t" name="tipo">${Object.entries(IGT).map(([k,v])=>`<option value="${k}" ${k===p.tipo?'selected':''}>${v}</option>`).join('')}</select>`)+fld('ig-d','Dia',`<input class="input" id="ig-d" type="date" name="date" value="${p.date}" required>`)+fld('ig-h','Hora',`<input class="input" id="ig-h" type="time" name="time" value="${p.time}" required>`)}</div>`+
+   fld('ig-l','Legenda',`<textarea class="input" id="ig-l" name="legenda" rows="7" placeholder="Legenda, hashtags e menções">${esc(p.legenda)}</textarea>`)+
+   fld('ig-m','Mídia (um link por linha, na ordem do carrossel)',`<textarea class="input" id="ig-m" name="midia" rows="3" placeholder="Link público da imagem ou do vídeo">${esc(p.midia)}</textarea>`)+
+   `<p class="small muted" style="margin:-6px 0 10px">A música dos Reels a API do Instagram não deixa escolher. Se quiser áudio, ele já vai dentro do vídeo.</p>`+
+   fld('ig-s','Status',`<select class="input" id="ig-s" name="status">${['rascunho','agendado'].map(k=>`<option value="${k}" ${k===p.status?'selected':''}>${IGS[k][0]}</option>`).join('')}</select>`)+
+   (isNew?'':`<button type="button" class="btn ghost sm" data-act="igdelpost" data-id="${p.id}" style="color:var(--bad)">${ic('trash')}Excluir post</button>`),
+   isNew?'Agendar':'Salvar',o=>{Object.assign(p,{acc:o.acc,tipo:o.tipo,date:o.date,time:o.time,legenda:o.legenda,midia:o.midia,status:o.status});if(isNew)S.ig.posts.push(p);toast(o.status==='agendado'?'Post agendado':'Rascunho salvo')})}
+function igAutos(){const L=S.ig.autos;
+  if(!L.length)return `<div class="card hub-empty"><h3>Nenhuma automação ainda</h3><p class="muted">Funciona como o ManyChat: alguém comenta ou manda uma palavra no Direct, a Mesa responde o comentário em público e manda a mensagem com o link no Direct. Vale para qualquer perfil seu.</p><button class="btn primary" data-act="ignewauto">${ic('plus')}Criar a primeira</button></div>`;
+  return `<div class="plan-grid">${L.map(a=>`<div class="card ig-auto ${a.on?'':'paused'}"><div class="row" style="gap:8px"><span class="pill">@${esc((igAcc(a.acc)||{}).handle||'')}</span><span class="pill">${a.gatilho==='dm'?'Direct':'Comentário'}</span><div class="sp" style="flex:1"></div><label class="tgl"><input type="checkbox" data-igon="${a.id}" ${a.on?'checked':''}><i></i></label></div>
+    <h3 style="margin:12px 0 4px">${a.palavras.split(',').map(x=>esc(x.trim().toUpperCase())).join(' · ')}</h3><div class="small muted">${a.post?'Só no post: '+esc(a.post):a.gatilho==='dm'?'Quando mandarem no Direct':'Em qualquer post'}</div>
+    <div class="ig-msg">${esc(a.dm).slice(0,160)}${a.link?`<span class="ig-btn">${esc(a.botao||'Abrir link')}</span>`:''}</div>
+    <div class="row" style="gap:16px;margin-top:10px"><span class="small"><b class="num">${a.enviadas||0}</b> DMs enviadas</span><div class="sp" style="flex:1"></div><button class="btn ghost sm" data-act="igeditauto" data-id="${a.id}">Editar</button></div></div>`).join('')}</div>`}
+function igAutoModal(a){const isNew=!a;a=a||{id:uid(),acc:S.ig.accounts[0]?.id,gatilho:'comentario',palavras:'',post:'',publicas:'',dm:'',botao:'',link:'',on:true,enviadas:0};
+  modal(isNew?'Nova automação':'Editar automação',
+   `<div class="hub-3" style="grid-template-columns:1fr 1fr">${fld('ia-a','Perfil',`<select class="input" id="ia-a" name="acc">${S.ig.accounts.map(x=>`<option value="${x.id}" ${x.id===a.acc?'selected':''}>@${esc(x.handle)}</option>`).join('')}</select>`)+fld('ia-g','Quando',`<select class="input" id="ia-g" name="gatilho"><option value="comentario" ${a.gatilho==='comentario'?'selected':''}>Comentarem a palavra</option><option value="dm" ${a.gatilho==='dm'?'selected':''}>Mandarem a palavra no Direct</option></select>`)}</div>`+
+   fld('ia-p','Palavras (separe por vírgula)',`<input class="input" id="ia-p" name="palavras" value="${esc(a.palavras)}" placeholder="Ex.: MARCA" required>`)+
+   fld('ia-o','Só neste post (opcional)',`<input class="input" id="ia-o" name="post" value="${esc(a.post)}" placeholder="Link do post. Vazio vale para todos">`)+
+   fld('ia-r','Respostas públicas no comentário (uma por linha, a Mesa sorteia)',`<textarea class="input" id="ia-r" name="publicas" rows="3" placeholder="Te mandei no Direct!">${esc(a.publicas)}</textarea>`)+
+   fld('ia-d','Mensagem no Direct',`<textarea class="input" id="ia-d" name="dm" rows="4" required>${esc(a.dm)}</textarea>`)+
+   `<div class="hub-3" style="grid-template-columns:1fr 2fr">${fld('ia-b','Texto do botão',`<input class="input" id="ia-b" name="botao" value="${esc(a.botao)}" placeholder="Ex.: Ver o guia">`)+fld('ia-l','Link do botão',`<input class="input" id="ia-l" name="link" value="${esc(a.link)}" placeholder="https://">`)}</div>`+
+   (isNew?'':`<button type="button" class="btn ghost sm" data-act="igdelauto" data-id="${a.id}" style="color:var(--bad)">${ic('trash')}Excluir automação</button>`),
+   isNew?'Criar automação':'Salvar',o=>{Object.assign(a,{acc:o.acc,gatilho:o.gatilho,palavras:o.palavras,post:o.post,publicas:o.publicas,dm:o.dm,botao:o.botao,link:o.link});if(isNew)S.ig.autos.push(a);toast(isNew?'Automação criada':'Automação salva')})}
+function igPerfis(){return `<div class="card" style="padding:6px">${S.ig.accounts.map(a=>`<div class="file"><span class="ti" style="--a:#FF7AB6;--b:#C2369B">${ic('ig')}</span><strong style="flex:1">@${esc(a.handle)}</strong><span class="pill ${a.status==='on'?'ok':''}">${a.status==='on'?'Conectado':'Aguardando conexão'}</span><button class="iconbtn" data-act="igdelacc" data-id="${a.id}" aria-label="Remover perfil">${ic('x')}</button></div>`).join('')}</div>
+  <form class="addline" data-mform="igacc" style="margin-top:12px;max-width:420px"><input class="input" name="h" placeholder="@perfil" aria-label="Novo perfil"><button class="btn" type="submit">${ic('plus')}Adicionar perfil</button></form>
+  <p class="small muted" style="max-width:62ch;margin-top:14px">Cada perfil precisa ser conta profissional (Criador ou Empresa). Na hora de conectar, você entra com o Instagram e autoriza a Mesa a publicar e responder.</p>`}
+Object.assign(A,{
+  igtab:d=>{S.ui.igTab=d.v;save();render()},igoff:d=>{S.ui.igOff=(S.ui.igOff||0)+ +d.v;render()},igacc:d=>{S.ui.igAcc=d.v;save();render()},
+  ignewpost:(d,el,e)=>{if(e&&e.target.closest('.igchip'))return;if(!S.ig.accounts.length){toast('Adicione um perfil primeiro');return}S.ui.igNewDate=d.date||'';igPostModal(null)},
+  igopenpost:(d,el,e)=>{e&&e.stopPropagation();igPostModal(S.ig.posts.find(p=>p.id===d.id))},
+  igdelpost:d=>{S.ig.posts=S.ig.posts.filter(p=>p.id!==d.id);closeLayer();save();render();toast('Post excluído')},
+  ignewauto:()=>{if(!S.ig.accounts.length){toast('Adicione um perfil primeiro');return}igAutoModal(null)},
+  igeditauto:d=>igAutoModal(S.ig.autos.find(a=>a.id===d.id)),
+  igdelauto:d=>{S.ig.autos=S.ig.autos.filter(a=>a.id!==d.id);closeLayer();save();render();toast('Automação excluída')},
+  igdelacc:d=>{const a=igAcc(d.id);if(!confirm(`Remover @${a.handle}? Posts e automações dele também saem.`))return;S.ig.accounts=S.ig.accounts.filter(x=>x.id!==d.id);S.ig.posts=S.ig.posts.filter(p=>p.acc!==d.id);S.ig.autos=S.ig.autos.filter(x=>x.acc!==d.id);save();render()}
+});
+
+/* ---- blocos da tela Hoje ---- */
+WIDGETS.igsemana={t:'Instagram da semana',d:'Posts agendados nos seus perfis',f:()=>{const ps=S.ig.posts.filter(p=>p.date>=day(0)&&p.date<=day(7)&&p.status!=='publicado').sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  return ps.length?`<div class="mp-list">${ps.map(p=>`<button class="mp-row" data-act="igopenpost" data-id="${p.id}"><b>${relDay(p.date)} ${esc(p.time)}</b><span class="muted small">@${esc((igAcc(p.acc)||{}).handle||'')} · ${IGT[p.tipo]}</span><span class="muted small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc((p.legenda||'').split('\n')[0])}</span></button>`).join('')}</div>`:'<div class="empty">Nada agendado para os próximos 7 dias.</div>'},head:()=>`<a class="btn ghost sm" href="#instagram">Abrir</a>`};
+WIDGETS.propw={t:'Propostas na rua',d:'Quem está decidindo',f:()=>{const ps=S.proposals.filter(p=>p.status==='enviada');
+  return ps.length?`<div class="mp-list">${ps.map(p=>`<button class="mp-row" data-act="propgo" data-id="${p.id}"><b>${esc(p.cliente||'')}</b><span class="muted small">${PBRAND[p.brand].n}</span><span class="num small">${p.valor?brl(+p.valor):''}</span></button>`).join('')}</div>`:'<div class="empty">Nenhuma proposta esperando resposta.</div>'},head:()=>`<a class="btn ghost sm" href="#propostas">Abrir</a>`};
+Object.assign(WTILE,{igsemana:'igsemana',propw:'propw'});
+A.propgo=d=>{S.ui.propOpen=d.id;location.hash='propostas'};
+
+/* ---- campos que salvam sozinhos ---- */
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.pp){const P=prop(S.ui.propOpen);if(!P)return;P[t.dataset.pp]=t.value;if(t.dataset.pp==='clientId'&&t.value){const c=client(t.value);P.cliente=c.company;if(!P.contato)P.contato=c.name}
+    if(t.dataset.pp==='status')propEnsureClient(P);propSync(P);save();if(['clientId','status'].includes(t.dataset.pp)){render();if(t.dataset.pp==='status')toast(PST[P.status][0]+(P.clientId?'. O funil do cliente foi atualizado.':''))}}
+  if(t.dataset.pl){const ks=t.dataset.pl.split('.');let o=S.plan27;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=t.value;save();if(ks[0]==='escada'&&ks[2]==='p')render()}
+  if(t.dataset.igon){const a=S.ig.autos.find(x=>x.id===t.dataset.igon);a.on=t.checked;save();render();toast(a.on?'Automação ligada':'Automação pausada')}
+});
+document.addEventListener('submit',e=>{const f=e.target;const k=f.dataset.mform;if(!k)return;e.preventDefault();const o=Object.fromEntries(new FormData(f));
+  if(k==='aikey'){const v=(o.k||'').trim();if(!/^sk-ant-/.test(v)){toast('A chave do Claude começa com sk-ant-');return}try{localStorage.setItem('mesa-key-claude',v)}catch(err){}S.ai.keys={...(S.ai.keys||{}),claude:true};save();render();toast('Claude conectado')}
+  if(k==='plit'){const t=(o.t||'').trim();if(!t)return;S.plan27.meses[+f.dataset.m].items.push({id:uid(),t});save();render();setTimeout(()=>{const n=$(`[data-mform=plit][data-m="${f.dataset.m}"] input`);n&&n.focus()},20)}
+  if(k==='igacc'){const h=(o.h||'').trim().replace(/^@/,'').replace(/.*instagram\.com\//,'').replace(/\/.*/,'');if(!h)return;if(S.ig.accounts.some(a=>a.handle===h)){toast('Esse perfil já está aqui');return}S.ig.accounts.push({id:uid(),handle:h,status:'off'});save();render();toast('@'+h+' adicionado')}
+});
 
 render();
 </script>
