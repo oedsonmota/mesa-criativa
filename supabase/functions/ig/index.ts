@@ -1,18 +1,20 @@
 // Mesa Criativa · Instagram (login, webhooks de comentário/Direct e publicação agendada)
 // A verificação do webhook aceita qualquer palavra: a segurança vem da assinatura HMAC de cada evento.
 // O cron só publica o que já está na hora, então pode ser chamado sem segredo.
-// Rotas: ?a=start (POST, com JWT do usuário) · ?a=oauth (GET, volta do Instagram)
-//        ?a=webhook (GET verificação / POST eventos da Meta) · ?a=cron (POST, pg_cron)
+// Rotas (/ig/<rota> ou ?a=<rota>): start (POST, com JWT do usuário) · oauth (GET, volta do login)
+//        webhook (GET verificação / POST eventos da Meta) · cron (POST, pg_cron)
+// Login unificado (Facebook Login for Business com config_id): token de usuário do sistema, sem vencimento.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const APP_ID = Deno.env.get("IG_APP_ID")!;
+const APP_ID = Deno.env.get("IG_APP_ID") || "2327240934731133"; // app "Mesa Criativa" na Meta (público)
+const CONFIG_ID = Deno.env.get("IG_CONFIG_ID") || "1932765984832584"; // configuração do login unificado (pública)
 const APP_SECRET = Deno.env.get("IG_APP_SECRET")!;
 const SITE = Deno.env.get("MESA_URL") || "https://oedsonmota.github.io/mesa-criativa/";
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const db = createClient(SB_URL, (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || Deno.env.get("SUPABASE_SECRET_KEY"))!);
 const SELF = `${SB_URL}/functions/v1/ig`;
-const G = "https://graph.instagram.com/v21.0";
-const SCOPES = "instagram_business_basic,instagram_business_content_publish,instagram_business_manage_comments,instagram_business_manage_messages";
+const REDIR = SELF + "/oauth";
+const G = "https://graph.facebook.com/v21.0"; // login unificado usa graph.facebook.com
 const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, apikey, content-type", "access-control-allow-methods": "GET,POST,OPTIONS" };
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, "content-type": "application/json" } });
 
@@ -54,7 +56,7 @@ async function start(req: Request) {
   if (!u?.user) return json({ error: "sessão inválida" }, 401);
   const state = crypto.randomUUID();
   await db.from("ig_oauth_states").insert({ state, user_id: u.user.id });
-  const url = `https://www.instagram.com/oauth/authorize?force_reauth=true&client_id=${APP_ID}&redirect_uri=${encodeURIComponent(SELF + "?a=oauth")}&response_type=code&scope=${SCOPES}&state=${state}`;
+  const url = `https://www.facebook.com/v21.0/dialog/oauth?client_id=${APP_ID}&config_id=${CONFIG_ID}&override_default_response_type=true&redirect_uri=${encodeURIComponent(REDIR)}&response_type=code&state=${state}`;
   return json({ url });
 }
 async function oauth(url: URL) {
@@ -65,17 +67,17 @@ async function oauth(url: URL) {
   if (!st) return back("login expirado, tente de novo");
   await db.from("ig_oauth_states").delete().eq("state", state);
   try {
-    const f = new URLSearchParams({ client_id: APP_ID, client_secret: APP_SECRET, grant_type: "authorization_code", redirect_uri: SELF + "?a=oauth", code: code.replace(/#_$/, "") });
-    const s = await (await fetch("https://api.instagram.com/oauth/access_token", { method: "POST", body: f })).json();
-    if (!s.access_token) throw new Error(s.error_message || "sem token");
-    const l = await (await fetch(`https://graph.instagram.com/access_token?grant_type=ig_exchange_token&client_secret=${APP_SECRET}&access_token=${s.access_token}`)).json();
-    if (!l.access_token) throw new Error(l.error?.message || "sem token longo");
-    const me = await gget("me?fields=user_id,username", l.access_token);
-    const igId = String(me.user_id);
-    await db.from("ig_accounts").upsert({ ig_user_id: igId, user_id: st.user_id, username: me.username, connected_at: new Date().toISOString() });
-    await db.from("ig_tokens").upsert({ ig_user_id: igId, token: l.access_token, expires_at: new Date(Date.now() + (l.expires_in || 5184000) * 1000).toISOString() });
-    await fetch(`${G}/me/subscribed_apps?subscribed_fields=comments,messages&access_token=${l.access_token}`, { method: "POST" });
-    return back("ok:" + me.username);
+    const tr = await (await fetch(`${G}/oauth/access_token?client_id=${APP_ID}&client_secret=${encodeURIComponent(APP_SECRET)}&redirect_uri=${encodeURIComponent(REDIR)}&code=${encodeURIComponent(code)}`)).json();
+    if (!tr.access_token) throw new Error(tr.error?.message || "sem token");
+    const list = await gget("me/assigned_instagram_accounts?fields=id,username&limit=50", tr.access_token);
+    const accs = (list.data || []) as { id: string; username: string }[];
+    if (!accs.length) throw new Error("nenhum perfil do Instagram foi compartilhado no login");
+    for (const a of accs) {
+      await db.from("ig_accounts").upsert({ ig_user_id: String(a.id), user_id: st.user_id, username: a.username, connected_at: new Date().toISOString() });
+      await db.from("ig_tokens").upsert({ ig_user_id: String(a.id), token: tr.access_token, expires_at: tr.expires_in ? new Date(Date.now() + tr.expires_in * 1000).toISOString() : null });
+      await fetch(`${G}/${a.id}/subscribed_apps?subscribed_fields=comments,messages&access_token=${tr.access_token}`, { method: "POST" });
+    }
+    return back("ok:" + accs.map((a) => a.username).join(", @"));
   } catch (e) { return back((e as Error).message); }
 }
 
@@ -105,7 +107,7 @@ async function onComment(entryId: string, v: any) {
     try {
       const pubs = String(a.publicas || "").split("\n").map((x) => x.trim()).filter(Boolean);
       if (pubs.length) await gpost(`${v.id}/replies`, A.token, { message: pubs[Math.floor(Math.random() * pubs.length)] }).catch(() => {});
-      await gpost(`me/messages`, A.token, { recipient: { comment_id: v.id }, message: dmBody(a) });
+      await gpost(`${A.ig_user_id}/messages`, A.token, { recipient: { comment_id: v.id }, message: dmBody(a) });
       await log(A.user_id, "dm", a.id, "enviada", "c:" + v.from?.id + ":" + v.media?.id);
     } catch (e) { await log(A.user_id, "dm", a.id, "erro", (e as Error).message); }
     break;
@@ -119,7 +121,7 @@ async function onMessage(entryId: string, m: any) {
   if (!accLocal) return;
   const a = ig.autos.find((x: any) => x.on && x.acc === accLocal.id && x.gatilho === "dm" && match(m.message.text, x.palavras));
   if (!a) return;
-  try { await gpost(`me/messages`, A.token, { recipient: { id: m.sender.id }, message: dmBody(a) }); await log(A.user_id, "dm", a.id, "enviada", "d:" + m.sender.id); }
+  try { await gpost(`${A.ig_user_id}/messages`, A.token, { recipient: { id: m.sender.id }, message: dmBody(a) }); await log(A.user_id, "dm", a.id, "enviada", "d:" + m.sender.id); }
   catch (e) { await log(A.user_id, "dm", a.id, "erro", (e as Error).message); }
 }
 
@@ -176,19 +178,13 @@ async function cron() {
       catch (e) { await db.from("ig_log").delete().eq("ref", p.id).eq("status", "publicando"); await log(uid, "post", p.id, "erro", (e as Error).message); }
     }
   }
-  // renova tokens que vencem em menos de 10 dias
-  const { data: tk } = await db.from("ig_tokens").select("ig_user_id,token,expires_at").lt("expires_at", new Date(now + 10 * 864e5).toISOString());
-  for (const t of tk || []) {
-    const r = await (await fetch(`https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${t.token}`)).json().catch(() => ({}));
-    if (r.access_token) await db.from("ig_tokens").update({ token: r.access_token, expires_at: new Date(now + (r.expires_in || 5184000) * 1000).toISOString() }).eq("ig_user_id", t.ig_user_id);
-  }
   return json({ ok: true, feitos });
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const url = new URL(req.url);
-  const a = url.searchParams.get("a");
+  const a = url.searchParams.get("a") || url.pathname.split("/").filter(Boolean).pop();
   try {
     if (a === "start" && req.method === "POST") return await start(req);
     if (a === "oauth") return await oauth(url);
