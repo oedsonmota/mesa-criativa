@@ -1367,6 +1367,7 @@ a.pd-row:hover{background:color-mix(in srgb,var(--ink) 3%,transparent)}
   window.__BOOT__={session:null,state:null,user:null};
   sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){window.__RECOVERY__=true;if(window.__ONRECOVERY__)window.__ONRECOVERY__()}});
   if(/type=recovery/.test(location.hash))window.__RECOVERY__=true;
+  const bootFail=setTimeout(()=>{const b=document.getElementById('boot');if(b)b.innerHTML='<div style="max-width:420px;text-align:center;line-height:1.5;padding:24px"><div style="font-size:22px;color:#1D1D1F;margin-bottom:8px">A Mesa está em manutenção</div><div style="font-weight:400;font-size:15px">O servidor está sendo trocado e volta em breve. Seus dados estão guardados.</div><button onclick="location.reload()" style="margin-top:18px;border:0;background:#F43217;color:#fff;font:600 14px -apple-system,Helvetica,Arial;padding:11px 20px;border-radius:12px;cursor:pointer">Tentar de novo</button></div>'},9000);
   (async()=>{
     try{const {data:{session}}=await sb.auth.getSession();
       if(session){uid=session.user.id;window.__BOOT__.session=session;window.__BOOT__.user=session.user;
@@ -1375,7 +1376,7 @@ a.pd-row:hover{background:color-mix(in srgb,var(--ink) 3%,transparent)}
     }catch(e){console.error(e)}
     if(document.readyState==='loading')await new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true}));
     const m=document.getElementById('main');const sc=document.createElement('script');sc.textContent=m.textContent;document.body.appendChild(sc);
-    document.getElementById('boot').remove();
+    clearTimeout(bootFail);document.getElementById('boot').remove();
   })();
 })();
 </script>
