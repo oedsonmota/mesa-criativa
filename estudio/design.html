@@ -7,7 +7,7 @@
 <title>Design · Mesa Criativa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=1796859459">
+<link rel="stylesheet" href="estilo.css?v=1796859814">
 <style>
 html,body{height:100%;overflow:hidden;background:#0B0B0B}
 .dv{display:grid;grid-template-rows:56px 1fr;height:100dvh}
@@ -37,6 +37,15 @@ html,body{height:100%;overflow:hidden;background:#0B0B0B}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:14px;background:#1B1B1B;z-index:2}.load[hidden]{display:none}
 .rod{margin-top:auto;padding:14px 16px;border-top:1px solid #1C1C1C;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut2)}.rod a{color:var(--ink2);text-decoration:none;display:inline-flex}
 .fech{display:none}
+.apv{display:flex;gap:6px;flex:none}.apv button{height:34px;padding:0 13px;border-radius:99px;border:1px solid #2A2A2A;background:#161616;color:var(--ink2);font:500 13px var(--sans);cursor:pointer;display:flex;align-items:center;gap:6px}.apv button:hover{border-color:#3A3A3A;color:var(--ink)}.apv button svg{width:15px;height:15px}
+.apv .ok{border-color:rgba(70,192,114,.45);color:#7BE0A0}.apv .ok.feito{background:#46C072;border-color:#46C072;color:#0B0B0B}.apv .vs[hidden]{display:none}
+.pgs button .st{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:6px;vertical-align:middle}.pgs .st.ok{background:#46C072}.pgs .st.aj{background:#FF9F0A}
+.stt{margin:0 12px 4px;padding:9px 11px;border-radius:10px;font-size:12.5px;line-height:1.45}.stt.ok{background:rgba(70,192,114,.12);color:#8EE2AE}.stt.aj{background:rgba(255,159,10,.1);color:#FFC46B}
+.cmp{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.75);display:grid;place-items:center;padding:3vh 3vw}.cmpb{width:100%;max-width:1400px;max-height:100%;display:flex;flex-direction:column;background:#141414;border:1px solid #2A2A2A;border-radius:14px;overflow:hidden}
+.cmph{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #222;font-size:14px}.cmph select{background:#0F0F0F;border:1px solid #2A2A2A;color:var(--ink);border-radius:8px;height:32px;padding:0 8px;font:13px var(--sans)}.cmph .x{margin-left:auto}
+.cmpg{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#222;min-height:0;flex:1}.cmpg figure{margin:0;background:#1B1B1B;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;min-height:0}.cmpg img{max-width:100%;max-height:70vh;object-fit:contain;border-radius:4px}.cmpg figcaption{margin-top:10px;font-size:12.5px;color:var(--mut)}
+@media (max-width:820px){.apv button span{display:none}.apv button{padding:0 10px}.cmpg{grid-template-columns:1fr}}
+
 @media (max-width:820px){
   .dv-body{grid-template-columns:1fr}.dv-side{position:absolute;left:0;right:0;bottom:0;height:46%;border-left:0;border-top:1px solid #222;border-radius:16px 16px 0 0;transform:translateY(calc(100% - 52px));transition:transform .3s cubic-bezier(.2,.7,.2,1);z-index:4;box-shadow:0 -10px 30px rgba(0,0,0,.4)}
   .dv-side.aberto{transform:none}.dv-side h3{cursor:pointer;padding:16px}.dv-side h3::before{content:'';position:absolute;left:50%;top:6px;width:36px;height:4px;border-radius:4px;background:#333;transform:translateX(-50%)}
@@ -49,18 +58,19 @@ html,body{height:100%;overflow:hidden;background:#0B0B0B}
 <div class="dv">
   <div class="dv-top"><div class="est" id="est"></div><div class="tt"><b id="tit">Carregando...</b><span id="sub"></span></div><div class="pgs" id="pgs" hidden></div>
     <div class="zm"><button data-z="out" aria-label="Afastar">−</button><button data-z="fit" id="zl">100%</button><button data-z="in" aria-label="Aproximar">+</button></div>
+    <div class="apv"><button class="vs" id="bvs" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-3"/></svg><span>Versões</span></button><button id="baj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg><span>Pedir ajuste</span></button><button class="ok" id="bok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"/></svg><span>Aprovar</span></button></div>
     <button class="cbt" id="cbt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Comentar</span></button></div>
   <div class="dv-body">
     <div class="dv-st" id="st"><canvas id="c"></canvas><div class="load" id="load">Abrindo o design...</div><div class="dica" id="dica" style="opacity:0"></div></div>
-    <aside class="dv-side" id="side"><h3 id="sideh"><span>Comentários</span><span id="cn"></span></h3><div class="dv-list" id="lista"></div><div class="rod">Feito na <a href="https://oedsonmota.github.io/mesa-criativa/" target="_blank" rel="noopener" id="marca"></a></div></aside>
+    <aside class="dv-side" id="side"><h3 id="sideh"><span>Comentários</span><span id="cn"></span></h3><div id="stt"></div><div class="dv-list" id="lista"></div><div class="rod">Feito na <a href="https://mesa.edsonmota.com/" target="_blank" rel="noopener" id="marca"></a></div></aside>
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
-<script src="comum.js?v=1796859459"></script>
+<script src="comum.js?v=1796859814"></script>
 <script>const FX_CDN = 'https://cdn.jsdelivr.net/npm/'; const FX_EXTRA = {}; const FX_PROPS = []; let ED = null; const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];</script>
 <script src="https://cdn.jsdelivr.net/npm/fabric@5.3.0/dist/fabric.min.js"></script>
-<script src="editor-extra.js?v=1796859459"></script>
+<script src="editor-extra.js?v=1796859814"></script>
 <script>
 const { MARCA, sb, esc, toast, erro } = SEDE;
 const tok = new URLSearchParams(location.search).get('d');
@@ -130,7 +140,7 @@ function desenhaPins() {
   ctx.restore();
 }
 function pinEm(p) { const z = c.getZoom(); return raiz().find(cm => cm.pagina === pag && cm.x != null && Math.hypot((cm.x + 14 / z) - p.x, (cm.y - 14 / z) - p.y) < 16 / z); }
-function lista() {
+var lista = function () {
   const r = raiz(); const daPag = r.filter(x => x.pagina === pag); const outras = r.length - daPag.length; const filhos = id => D.comentarios.filter(x => x.pai === id);
   $('#cn').textContent = r.length ? r.length : ''; $('#cbt').querySelector('i')?.remove(); if (r.length) $('#cbt').insertAdjacentHTML('beforeend', `<i>${r.length}</i>`);
   $('#lista').innerHTML = daPag.length ? daPag.map(cm => `<div class="cm ${cm.resolvido ? 'ok' : ''} ${sel === cm.id ? 'sel' : ''}" data-cm="${cm.id}"><div class="cm-h"><span class="pin">${r.indexOf(cm) + 1}</span><b>${esc(cm.nome)}</b>${cm.resolvido ? '<em class="okt">resolvido</em>' : ''}<span>${quando(cm.em)}</span></div><p>${esc(cm.texto)}</p>${filhos(cm.id).map(x => `<div class="rp"><b>${esc(x.nome)}${x.do_dono ? ' <em>· estúdio</em>' : ''}</b><p>${esc(x.texto)}</p></div>`).join('')}</div>`).join('')
@@ -161,6 +171,39 @@ function abreFio(cm) {
   $('#st').appendChild(d); posPop();
   ligaForm(d, async (nome, texto) => { const { data, error } = await sb.rpc('est_design_comentar', { p_token: tok, p_nome: nome, p_texto: texto, p_pagina: cm.pagina, p_x: null, p_y: null, p_pai: cm.id }); if (error) throw error; D = data; const id = cm.id; fechaPop(); abreFio(D.comentarios.find(x => x.id === id)); });
 }
+
+/* aprovação e versões */
+const statusPag = i => { const cs = (D ? D.comentarios : []).filter(c => !c.pai && c.pagina === i && /^(✅ Aprovado|🔁 Ajuste)/.test(c.texto || '')); const u = cs[cs.length - 1]; return u ? { ok: /^✅/.test(u.texto), nome: u.nome, texto: u.texto, em: u.em } : null; };
+function atualizaStatus() {
+  if (!D) return; const st = statusPag(pag); const b = $('#bok');
+  b.classList.toggle('feito', !!(st && st.ok)); b.querySelector('span').textContent = st && st.ok ? 'Aprovada' : 'Aprovar';
+  $('#stt').innerHTML = st ? `<div class="stt ${st.ok ? 'ok' : 'aj'}">${st.ok ? `Página aprovada por <b>${esc(st.nome)}</b> ${quando(st.em)}.` : `<b>${esc(st.nome)}</b> pediu ajuste ${quando(st.em)}.`}</div>` : '';
+  $$('[data-pg]').forEach(x => { x.querySelector('.st')?.remove(); const s2 = statusPag(+x.dataset.pg); if (s2) x.insertAdjacentHTML('beforeend', `<i class="st ${s2.ok ? 'ok' : 'aj'}"></i>`); });
+  const vs = (D.paginas[pag] || {}).versoes || []; $('#bvs').hidden = !vs.length; $('#bvs').querySelector('span').textContent = vs.length ? `Versões (${vs.length})` : 'Versões';
+}
+function decide(ok) {
+  fechaPop(); const d = document.createElement('form'); d.className = 'pop'; const n = localStorage.getItem(NOME_K) || '';
+  d.innerHTML = `<b style="display:block;font-size:14px;margin:2px 0 4px">${ok ? 'Aprovar esta página' : 'Pedir ajuste nesta página'}</b><p style="margin:0 0 10px;font-size:12.5px;color:var(--mut);line-height:1.45">${ok ? 'O estúdio recebe a aprovação com seu nome.' : 'Diga o que precisa mudar. Se for num ponto específico, clique no design e comente ali.'}</p><input class="in" name="nome" placeholder="Seu nome" value="${esc(n)}" maxlength="80"><textarea class="in" name="texto" placeholder="${ok ? 'Mensagem (opcional)' : 'O que precisa mudar'}"></textarea><div class="err"></div><div class="row"><button type="button" class="btn sm" data-cancela>Cancelar</button><button class="btn sm pri">${ok ? 'Aprovar' : 'Enviar pedido'}</button></div>`;
+  $('#st').appendChild(d); Object.assign(d.style, innerWidth > 820 ? { right: '16px', top: '16px' } : {});
+  d.querySelector('[data-cancela]').onclick = fechaPop; setTimeout(() => (n ? d.texto : d.nome).focus(), 30);
+  d.onsubmit = async e => { e.preventDefault(); const nome = d.nome.value.trim(), msg = d.texto.value.trim(), er = d.querySelector('.err');
+    if (!nome) { er.textContent = 'Escreva seu nome.'; er.classList.add('on'); return d.nome.focus(); } if (!ok && !msg) { er.textContent = 'Diga o que precisa mudar.'; er.classList.add('on'); return d.texto.focus(); }
+    const bt = d.querySelector('.pri'); bt.disabled = true; bt.textContent = 'Enviando...'; localStorage.setItem(NOME_K, nome);
+    const texto = ok ? '✅ Aprovado' + (msg ? ': ' + msg : '') : '🔁 Ajuste: ' + msg;
+    const { data, error } = await sb.rpc('est_design_comentar', { p_token: tok, p_nome: nome, p_texto: texto, p_pagina: pag, p_x: null, p_y: null });
+    if (error) { er.textContent = msgErro(error); er.classList.add('on'); bt.disabled = false; bt.textContent = ok ? 'Aprovar' : 'Enviar pedido'; return; }
+    D = data; fechaPop(); lista(); toast(ok ? 'Página aprovada. Obrigado!' : 'Pedido de ajuste enviado.'); };
+}
+function versoes() {
+  const vs = ((D.paginas[pag] || {}).versoes || []).slice().reverse(); if (!vs.length) return;
+  const os = c.getObjects().filter(o => o.isFrame); const alvo = os.length ? os : c.getObjects(); let l = 1e9, t = 1e9, r = -1e9, b = -1e9; alvo.forEach(o => { const k = o.getBoundingRect(true, true); l = Math.min(l, k.left); t = Math.min(t, k.top); r = Math.max(r, k.left + k.width); b = Math.max(b, k.top + k.height); });
+  const v0 = c.viewportTransform.slice(); const k = Math.min(1, 1000 / Math.max(r - l, b - t)); c.setViewportTransform([1, 0, 0, 1, 0, 0]); const agora = c.toDataURL({ left: l, top: t, width: r - l, height: b - t, multiplier: k, format: 'jpeg', quality: .85 }); c.setViewportTransform(v0);
+  const d = document.createElement('div'); d.className = 'cmp'; d.innerHTML = `<div class="cmpb"><div class="cmph"><b>Comparar</b><select>${vs.map((v, i) => `<option value="${i}">${esc(v.nome)} · ${new Date(v.em).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</option>`).join('')}</select><span style="color:var(--mut)">com a versão atual</span><button class="btn sm x">Fechar</button></div><div class="cmpg"><figure><img id="cv1"><figcaption id="cl1"></figcaption></figure><figure><img src="${agora}"><figcaption>Atual</figcaption></figure></div></div>`;
+  document.body.appendChild(d); const mostra = i => { $('#cv1').src = vs[i].thumb; $('#cl1').textContent = vs[i].nome; }; mostra(0);
+  d.querySelector('select').onchange = e => mostra(+e.target.value); const f = () => d.remove(); d.querySelector('.x').onclick = f; d.onclick = e => { if (e.target === d) f(); };
+}
+$('#bok').onclick = () => decide(true); $('#baj').onclick = () => decide(false); $('#bvs').onclick = versoes;
+const lista0 = lista; lista = function () { lista0(); atualizaStatus(); };
 let tD; function dica(t) { const d = $('#dica'); d.textContent = t; d.style.opacity = 1; clearTimeout(tD); tD = setTimeout(() => d.style.opacity = 0, 4200); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fechaPop(); });
 if (!tok) { $('#load').textContent = 'Link incompleto.'; } else { carrega(true); setInterval(() => { if (!$('.pop')) carrega(false); }, 30000); }

@@ -148,7 +148,7 @@ let fxT = null;
 function fxSalva() { if (!ED) return; const s = $('#saved'); if (s) s.textContent = 'Salvando...'; clearTimeout(fxT); fxT = setTimeout(() => window.requestIdleCallback ? requestIdleCallback(fxSalvaAgora, { timeout: 2500 }) : fxSalvaAgora(), 900); }
 function fxSalvaAgora() {
   if (!ED) return; clearTimeout(fxT); const it = ED.it;
-  it.dados = { versao: 3, paginas: fxPaginasGrava(), pagina: ED.pag, thumb: fxThumb(), reguas: ED.reguas }; salvaItem(it, true);
+  it.dados = { versao: 3, paginas: fxPaginasGrava(), pagina: ED.pag, thumb: fxThumb(), reguas: ED.reguas, versoesFab: (() => { const vf = (it.dados || {}).versoesFab; if (!vf) return undefined; const usados = new Set(ED.paginas.flatMap(p => (p.versoes || []).map(v => v.id))); return Object.fromEntries(Object.entries(vf).filter(([k]) => usados.has(k))); })() }; salvaItem(it, true);
 }
 function fxThumb() { try { const f = fxFrames()[0]; const b = f ? fxCaixa(f) : fxLimites(ED.canvas.getObjects()); if (!b || !b.width) return ''; return fxRender(b, Math.min(1, 360 / Math.max(b.width, b.height)), 'jpeg', .7); } catch (e) { return ''; } }
 const fxMuda = () => { fxHist(); fxCamadas(); fxSalva(); };
