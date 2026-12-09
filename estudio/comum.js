@@ -54,9 +54,13 @@ window.SEDE = (function () {
     PROPOSTA_VENCIDA: 'Esta proposta passou da validade. Fale com o estúdio para renovar.',
     NOME_INVALIDO: 'Escreva seu nome completo.',
     DOC_INVALIDO: 'Confira o CPF ou CNPJ.',
+    DIGA_O_AJUSTE: 'Escreva o que precisa mudar.',
     NAO_ENCONTRADA: 'Não encontramos esta proposta.'
   };
   const erro = e => { const m = (e && (e.message || e.msg)) || String(e || ''); const k = Object.keys(ERROS).find(k => m.includes(k)); return k ? ERROS[k] : m; };
 
-  return { APP, sb, esc, brl, dataBR, hoje, linhas, soDig, zap, pix, qrSvg, copiar, toast, erro };
+  const LOGO = (px, cor) => `<svg width="${px || 28}" height="${px || 28}" viewBox="0 0 32 32" aria-label="Mesa Criativa" style="display:block;color:${cor || 'currentColor'}"><circle cx="16" cy="8.6" r="3.9" fill="#FF6A2B"/><path d="M5.2 14.6h21.6l3 5H2.2z" fill="currentColor"/><rect x="6.2" y="19.6" width="2.7" height="8.2" rx="1.3" fill="currentColor"/><rect x="23.1" y="19.6" width="2.7" height="8.2" rx="1.3" fill="currentColor"/></svg>`;
+  const MARCA = px => `<span class="marca">${LOGO(px)}<span>mesa criativa</span></span>`;
+  (function () { const l = document.createElement('link'); l.rel = 'icon'; l.href = 'data:image/svg+xml,' + encodeURIComponent(LOGO(64, '#EDEDED').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')); document.head.appendChild(l); })();
+  return { LOGO, MARCA, APP, sb, esc, brl, dataBR, hoje, linhas, soDig, zap, pix, qrSvg, copiar, toast, erro };
 })();

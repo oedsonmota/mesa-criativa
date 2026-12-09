@@ -61,6 +61,9 @@ body{background:var(--bg)}
 .msn .cr{height:90px;display:flex;align-items:flex-end;padding:8px}.msn .cr span{font-size:11px;background:rgba(0,0,0,.5);padding:2px 6px;border-radius:5px;color:#fff}
 .msn .nt{background:#1C1C1C;padding:14px;font-size:14px;white-space:pre-line;border:1px solid var(--line)}
 .docv{color:var(--ink2);line-height:1.7;font-size:15px}.docv h2{font-size:17px;color:var(--ink);margin:18px 0 6px}
+.carr{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-bottom:12px}.carr img,.carr video{height:340px;max-width:85%;border-radius:12px;scroll-snap-align:start;object-fit:cover;background:#111}.carr .btn{align-self:center}
+.leg{white-space:pre-line;font-size:14.5px;color:var(--ink2);background:#141414;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:6px}
+.fap{margin-top:12px}
 .coms{margin-top:14px;display:flex;flex-direction:column;gap:8px}.cmm{padding:10px 12px;border-radius:10px;background:#1C1C1C;font-size:13.5px}.cmm.eu{background:var(--ac-soft)}
 .cmm b{font-weight:500}.cmm span{font-size:11px;color:var(--mut);margin-left:6px}.cmm p{margin:4px 0 0;white-space:pre-line}
 @media (max-width:600px){#fac .two{grid-template-columns:1fr!important}}
@@ -73,7 +76,7 @@ body{background:var(--bg)}
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
 <script src="comum.js"></script>
 <script>
-const { APP, sb, esc, brl, dataBR, hoje, linhas, zap, pix, qrSvg, copiar, toast, erro } = SEDE;
+const { MARCA, APP, sb, esc, brl, dataBR, hoje, linhas, zap, pix, qrSvg, copiar, toast, erro } = SEDE;
 const TOKEN = new URLSearchParams(location.search).get('t') || '';
 const ok = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 const zapIc = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5 5 16a8.5 8.5 0 1 1 3.2 3.1z"/></svg>';
@@ -128,6 +131,7 @@ function render() {
     ${abertas.length ? `<div class="blk"><h2>Pagamentos</h2><div class="card">${B.map(b => cobranca(b, E)).join('')}</div></div>` : B.length ? `<div class="blk"><h2>Pagamentos</h2><div class="card"><p style="margin:0">Tudo pago. Obrigado!</p></div></div>` : ''}
     ${et.length ? `<div class="blk"><h2>Etapas</h2><div class="card"><div class="tl">${et.map((e, i) => `<div class="e"><div class="d ${e.status === 'concluida' ? 'ok' : e.status === 'andamento' ? 'and' : ''}">${e.status === 'concluida' ? ok : i + 1}</div><b>${esc(e.nome)}</b><span class="small ${e.status === 'andamento' ? '' : 'mut'}" style="${e.status === 'andamento' ? 'color:var(--ac);font-weight:500' : ''}">${e.status === 'concluida' ? 'Concluída' : e.status === 'andamento' ? 'Em andamento' : esc(e.prazo || '')}</span></div>`).join('')}</div></div></div>` : ''}
     ${(P.entregas || []).length ? `<div class="blk"><h2>Entregas</h2><div class="card">${P.entregas.map(x => `<div class="kv" style="display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line2)"><b style="font-weight:500">${esc(x.nome)}</b><a class="btn sm" href="${esc(x.url)}" target="_blank" rel="noopener">Abrir</a></div>`).join('')}</div></div>` : ''}
+    ${aprovacoes(D.itens || [], C)}
     ${materiais(D.itens || [], C)}
     ${marca(P.marca)}
     <div class="blk"><details class="details card"><summary>Proposta aceita</summary>${proposta}<p class="small mut" style="margin-top:20px">Aceita por ${esc(P.aceite.nome)} (doc. final ${esc(String(P.aceite.doc).slice(-4))}) em ${new Date(P.aceite.em).toLocaleString('pt-BR')}.</p></details></div>`;
@@ -140,12 +144,25 @@ function render() {
     <h1>${esc(P.titulo)}</h1>
     <p>${aberta ? `Oi, ${esc(nome1)}. Aqui está tudo o que conversamos, num lugar só. Se estiver de acordo, é só aceitar no fim da página.` : P.status === 'recusada' ? '' : `Oi, ${esc(nome1)}. Aqui você acompanha cada etapa, baixa as entregas e faz os pagamentos.`}</p></div>
   ${corpo}
-  <div class="foot noprint"><span>${E.email ? `Contato: <a href="mailto:${esc(E.email)}">${esc(E.email)}</a>` : ''}</span>${E.plano === 'gratis' ? `<span>Feito com <a href="./" target="_blank">${APP}</a>. Monte a sua grátis.</span>` : ''}</div>`;
+  <div class="foot noprint"><span>${E.email ? `Contato: <a href="mailto:${esc(E.email)}">${esc(E.email)}</a>` : ''}</span>${E.plano === 'gratis' ? `<a href="./" target="_blank" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;font-weight:400"><span class="small mut">Feito com</span>${MARCA(18)}</a>` : ''}</div>`;
   liga();
 }
 
 function sanitiza(html) { const d = new DOMParser().parseFromString('<div>' + (html || '') + '</div>', 'text/html'); d.querySelectorAll('script,style,iframe,object,embed').forEach(n => n.remove()); d.querySelectorAll('*').forEach(n => [...n.attributes].forEach(a => { if (/^on/i.test(a.name) || (/^(href|src)$/i.test(a.name) && /^\s*javascript:/i.test(a.value))) n.removeAttribute(a.name); })); return d.body.firstChild.innerHTML; }
+function aprovacoes(its, C) {
+  const ps = its.filter(i => i.tipo === 'post'); if (!ps.length) return '';
+  const pend = ps.filter(p => p.status === 'aprovacao');
+  const stx = { aprovacao: ['Esperando você', 'warn'], aprovado: ['Aprovado', 'ok'], ajuste: ['Ajuste pedido', 'bad'], publicado: ['Publicado', 'info'], producao: ['Em produção', ''], ideia: ['Ideia', ''] };
+  const midia = m => /\.(mp4|webm|mov)(\?|$)/i.test(m) ? `<video src="${esc(m)}" controls playsinline></video>` : /^data:image|\.(png|jpe?g|webp|gif)(\?|$)/i.test(m) ? `<img src="${esc(m)}" alt="" loading="lazy">` : `<a class="btn sm" href="${esc(m)}" target="_blank" rel="noopener">Abrir arquivo</a>`;
+  return `<div class="blk"><h2>${pend.length ? `Para você aprovar <span class="chip warn" style="vertical-align:middle;margin-left:6px">${pend.length}</span>` : 'Peças do projeto'}</h2>${ps.map(p => { const st = stx[p.status] || ['', '']; return `<div class="card apv" style="padding:20px;margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px"><div><b style="font-size:16px;font-weight:500">${esc(p.titulo)}</b><div class="small mut">${esc([p.dados.formato, p.dados.rede, p.data ? 'vai ao ar em ' + dataBR(p.data) : ''].filter(Boolean).join(' · '))}</div></div><span class="chip ${st[1]}">${st[0]}</span></div>
+    ${(p.dados.midia || []).length ? `<div class="carr">${p.dados.midia.map(midia).join('')}</div>` : ''}
+    ${p.dados.legenda ? `<div class="leg">${esc(p.dados.legenda)}</div>` : ''}
+    <div class="coms">${(p.dados.comentarios || []).map(c => `<div class="cmm ${c.cliente ? 'eu' : ''}"><b>${esc(c.nome)}</b><span>${new Date(c.em).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><p>${esc(c.texto)}</p></div>`).join('')}</div>
+    ${p.status === 'aprovacao' ? `<form class="fap noprint" data-item="${p.id}"><input type="hidden" name="n" value="${esc((C && C.nome) || '')}"><textarea class="in" name="t" rows="2" placeholder="Algum comentário? (obrigatório para pedir ajuste)"></textarea><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn pri" data-ok="1">Aprovar</button><button class="btn" data-ok="0">Pedir ajuste</button></div></form>` : ''}</div>`; }).join('')}</div>`;
+}
 function materiais(its, C) {
+  its = its.filter(i => i.tipo !== 'post');
   if (!its.length) return '';
   const quem = (C && C.nome) || '';
   return `<div class="blk"><h2>Para você ver e comentar</h2>${its.map(i => `<div class="card mat" style="padding:20px;margin-bottom:14px">
@@ -184,6 +201,7 @@ function liga() {
     if (error) { document.getElementById('amsg').textContent = erro(error); bt.disabled = false; bt.textContent = 'Aceitar proposta'; return; }
     D = data; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); toast('Proposta aceita. Bem-vindo ao projeto!');
   };
+  document.querySelectorAll('.fap').forEach(f => f.querySelectorAll('[data-ok]').forEach(bt => bt.onclick = async e => { e.preventDefault(); const ok = bt.dataset.ok === '1'; if (!ok && f.t.value.trim().length < 2) { f.t.focus(); return toast('Escreva o que precisa mudar.'); } bt.disabled = true; const { data, error } = await sb.rpc('est_aprovar', { p_token: TOKEN, p_item: f.dataset.item, p_aprovado: ok, p_nome: f.n.value, p_texto: f.t.value }); if (error) { bt.disabled = false; return toast(erro(error)); } D = data; render(); toast(ok ? 'Aprovado. O estúdio já sabe.' : 'Pedido de ajuste enviado.'); }));
   document.querySelectorAll('.fcm').forEach(f => f.onsubmit = async e => { e.preventDefault(); const b = f.querySelector('button'); b.disabled = true; const { data, error } = await sb.rpc('est_comentar', { p_token: TOKEN, p_item: f.dataset.item, p_nome: f.n.value, p_texto: f.t.value }); if (error) { b.disabled = false; return toast(erro(error)); } D = data; render(); toast('Comentário enviado ao estúdio.'); });
   const r = document.getElementById('rec');
   if (r) r.onclick = async () => {

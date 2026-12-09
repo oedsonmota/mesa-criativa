@@ -46,7 +46,7 @@ const intro = (t, p, extra) => `<div class="head"><div><h1>${t}</h1><p>${p}</p><
 const vazio = (icone, titulo, texto, botoes, dicas) => `<div class="card vazio rise"><div class="vz-ic">${ic(icone)}</div><h3>${titulo}</h3><p>${texto}</p><div class="row" style="justify-content:center">${botoes || ''}</div>${dicas ? `<div class="dicas">${dicas.map(d => `<div>${ic('check')}<span>${d}</span></div>`).join('')}</div>` : ''}</div>`;
 const sanitiza = html => { const d = new DOMParser().parseFromString('<div>' + (html || '') + '</div>', 'text/html'); d.querySelectorAll('script,style,iframe,object,embed').forEach(n => n.remove()); d.querySelectorAll('*').forEach(n => [...n.attributes].forEach(a => { if (/^on/i.test(a.name) || (/^(href|src)$/i.test(a.name) && /^\s*javascript:/i.test(a.value))) n.removeAttribute(a.name); })); return d.body.firstChild.innerHTML; };
 function comprimeImagem(file, max = 900) {
-  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', .82)); }; im.onerror = rej; im.src = r.result; }; r.onerror = rej; r.readAsDataURL(file); });
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); res(/png|webp|gif/.test(file.type) ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .82)); }; im.onerror = rej; im.src = r.result; }; r.onerror = rej; r.readAsDataURL(file); });
 }
 
 /* ---------- navegação nova ---------- */
@@ -415,24 +415,6 @@ DEPOIS.push(() => {
   }
   // comentários (documento e quadro)
   const fcm = $('#fcom'); if (fcm) fcm.onsubmit = async e => { e.preventDefault(); const it = item(S.id); it.dados.comentarios = (it.dados.comentarios || []).concat({ nome: S.studio.nome, texto: fcm.t.value.trim(), em: new Date().toISOString(), cliente: false }); await salvaItem(it, true); render(); };
-  // canvas
-  if (S.view === 'tela' && item(S.id)) {
-    const c = item(S.id); const plane = $('#plane'); const board = $('#board');
-    $('#ctit').oninput = e => { c.titulo = e.target.value; salvaItem(c); };
-    $$('.cdot').forEach(b => { b.classList.toggle('on', (S.corNota || COR_NOTA[0]) === b.dataset.cor); b.onclick = () => { S.corNota = b.dataset.cor; const sel = $('.pi.sel'); if (sel) { c.dados.notas[+sel.dataset.i].cor = b.dataset.cor; sel.style.background = b.dataset.cor; salvaItem(c); } $$('.cdot').forEach(x => x.classList.toggle('on', x === b)); }; });
-    board.ondblclick = e => { if (e.target !== board && e.target !== plane) return; const r = plane.getBoundingClientRect(); c.dados.notas = (c.dados.notas || []).concat({ x: e.clientX - r.left - 80, y: e.clientY - r.top - 30, t: '', cor: S.corNota || COR_NOTA[0] }); salvaItem(c); document.body.classList.add('quieto'); render(); setTimeout(() => { const l = $$('.pt'); l.length && l[l.length - 1].focus(); }, 30); };
-    $$('.pt').forEach(t => { t.oninput = () => { c.dados.notas[+t.dataset.i].t = t.innerText; salvaItem(c); }; });
-    $$('.pi').forEach(p => {
-      p.onpointerdown = e => {
-        $$('.pi.sel').forEach(x => x.classList.remove('sel')); p.classList.add('sel');
-        if (e.target.classList.contains('pt') && document.activeElement === e.target) return;
-        const i = +p.dataset.i, n = c.dados.notas[i], sx = e.clientX, sy = e.clientY, ox = n.x, oy = n.y; let moveu = false;
-        const mv = ev => { const dx = ev.clientX - sx, dy = ev.clientY - sy; if (Math.abs(dx) + Math.abs(dy) > 3) { moveu = true; p.classList.add('arr'); } n.x = Math.max(0, ox + dx); n.y = Math.max(0, oy + dy); p.style.left = n.x + 'px'; p.style.top = n.y + 'px'; };
-        const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); p.classList.remove('arr'); if (moveu) salvaItem(c); else p.querySelector('.pt').focus(); };
-        document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); e.preventDefault();
-      };
-    });
-  }
   // formulário
   if (S.view === 'form' && item(S.id)) {
     const f = item(S.id);
@@ -459,10 +441,10 @@ window.removeEventListener('hashchange', rota);
 window.addEventListener('hashchange', () => { const ag = $('#agente'); if (ag) ag.classList.remove('on'); rotaOrig(); });
 
 /* ---------- liga o app ---------- */
-(async () => {
+async function iniciar() {
   sb.auth.onAuthStateChange((ev, session) => { if (ev === 'PASSWORD_RECOVERY') { S.user = null; S.authMode = 'nova'; render(); } });
   const { data: { session } } = await sb.auth.getSession();
   const b = $('#boot'); if (b) b.remove();
   if (/type=recovery/.test(location.hash)) { S.authMode = 'nova'; return render(); }
   if (session) await entrar(session); else render();
-})();
+}

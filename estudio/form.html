@@ -32,7 +32,7 @@ h1{font-size:clamp(30px,6vw,44px);line-height:1.05;letter-spacing:-.04em;margin:
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="comum.js"></script>
 <script>
-const { APP, sb, esc, toast, erro } = SEDE;
+const { MARCA, APP, sb, esc, toast, erro } = SEDE;
 const TOKEN = new URLSearchParams(location.search).get('f') || '';
 (async () => {
   const { data, error } = await sb.rpc('est_form', { p_token: TOKEN });
@@ -45,7 +45,7 @@ const TOKEN = new URLSearchParams(location.search).get('f') || '';
   <h1>${esc(data.titulo)}</h1><p class="intro">${esc((data.dados || {}).intro || '')}</p>
   <form id="f">${Q.map((q, i) => `<div class="card q" style="animation-delay:${.08 + i * .04}s"><label class="t" for="q${i}"><span class="n">${i + 1}.</span>${esc(q.t)}</label>${q.tipo === 'longo' ? `<textarea class="in" id="q${i}" name="${i}" rows="4"></textarea>` : q.tipo === 'escolha' ? (q.opcoes || []).map(o => `<label class="op"><input type="radio" name="${i}" value="${esc(o)}">${esc(o)}</label>`).join('') : `<input class="in" id="q${i}" name="${i}">`}</div>`).join('')}
   <button class="btn pri" style="height:46px;padding:0 26px;margin-top:8px">Enviar respostas</button></form>
-  <p class="small mut" style="margin-top:40px">Feito com <a href="./" target="_blank">${APP}</a></p>`;
+  <a href="./" target="_blank" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;margin-top:40px"><span class="small mut">Feito com</span>${MARCA(18)}</a>`;
   const f = document.getElementById('f');
   const pg = () => { const fd = new FormData(f); const n = Q.filter((q, i) => (fd.get(String(i)) || '').toString().trim()).length; document.getElementById('pg').style.width = (Q.length ? n / Q.length * 100 : 0) + '%'; };
   f.oninput = pg; f.onchange = pg;

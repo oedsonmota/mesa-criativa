@@ -11,7 +11,7 @@
 <style>
 .app{display:grid;grid-template-columns:56px 224px 1fr;min-height:100vh}
 .rail{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0;border-right:1px solid var(--line2);background:#080808}
-.rail .home{width:34px;height:34px;border-radius:9px;background:#F2F2F2;color:#0B0B0B;display:grid;place-items:center;font-weight:600;font-size:13px;letter-spacing:-.03em;text-decoration:none;margin-bottom:6px}
+.rail .home{width:36px;height:36px;border-radius:10px;background:#F2F2F2;color:#0B0B0B;transition:transform .25s cubic-bezier(.3,1.6,.5,1);display:grid;place-items:center;font-weight:600;font-size:13px;letter-spacing:-.03em;text-decoration:none;margin-bottom:6px}
 .rail .av{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:600;font-size:12.5px;color:#fff;cursor:pointer;position:relative;flex:none;border:0}
 .rail .av:hover{outline:2px solid #333;outline-offset:2px}
 .rail .av b{position:absolute;top:-4px;right:-4px;min-width:15px;height:15px;border-radius:99px;background:var(--ac);font-size:9.5px;display:grid;place-items:center;padding:0 3px;border:2px solid #080808}
@@ -325,20 +325,80 @@ b,h1,h2,.kc b,.li .tx b{overflow-wrap:anywhere}
 .mobnav{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mobnav a{display:flex;align-items:center;gap:9px;padding:12px;border-radius:10px;background:var(--card2);text-decoration:none;font-size:13.5px}.mobnav svg{width:16px;height:16px;color:var(--mut)}
 @media (max-width:1100px){.agw{grid-template-columns:1fr}}
 @media (max-width:820px){.duo,.tpls,.dicas{grid-template-columns:1fr}.dia{min-height:64px;padding:3px}.ch{font-size:0;height:6px;padding:0;margin:2px 0}.calh .leg{display:none}.masonry{columns:2 140px}.board{height:calc(100vh - 230px)}.agp{right:6px;left:6px;width:auto;top:6px;bottom:6px}}
+@keyframes pulso{50%{transform:scale(.9);opacity:.6}}.rail .home:hover{transform:rotate(-8deg) scale(1.06)}.rail .home:hover circle{animation:quica .5s ease}@keyframes quica{40%{transform:translateY(-3px)}}
+.areas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.area{height:38px;padding:0 15px;border-radius:99px;border:1px solid #2E2E2E;background:var(--card2);cursor:pointer;font-size:13.5px;transition:.15s}
+.area:hover{border-color:#444}.area.on{background:var(--ac);border-color:var(--ac);color:#fff;animation:pop .25s}
+.seg{display:inline-flex;padding:3px;border-radius:99px;background:#151515;border:1px solid var(--line)}
+.seg button{height:28px;padding:0 12px;border-radius:99px;border:0;background:transparent;color:var(--mut);cursor:pointer;font-size:12.5px}.seg button.on{background:#262626;color:var(--ink)}
+.pc{padding:0;overflow:hidden}.pc b{padding:10px 12px 0}.pc .meta{padding:0 12px}.pc .foot{margin:10px 12px 0;padding-bottom:10px}
+.pth{height:120px;background:#111;display:grid;place-items:center;position:relative;overflow:hidden;border-bottom:1px solid var(--line2)}
+.pth img,.pth video{width:100%;height:100%;object-fit:cover}.pth .vz{color:var(--mut2)}.pth .vz svg{width:24px;height:24px}
+.nmid{position:absolute;top:8px;right:8px;font-size:11px;background:rgba(0,0,0,.7);padding:1px 7px;border-radius:99px}
+.midias{display:flex;gap:8px;flex-wrap:wrap}
+.mid{width:84px;height:84px;border-radius:10px;border:1px solid var(--line);background:#111;position:relative;overflow:hidden;display:grid;place-items:center;text-align:center;padding:4px}
+.mid img,.mid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mid button{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:6px;border:0;background:rgba(0,0,0,.7);color:#fff;display:grid;place-items:center;cursor:pointer}.mid button svg{width:12px;height:12px}
+.mid.add{cursor:pointer;border-style:dashed;color:var(--mut)}.mid.add svg{width:20px;height:20px}
+.md{width:min(580px,100%)}
+/* ===== editor ===== */
+body.modo-ed .side,body.modo-ed .topbar,body.modo-ed .mob{display:none}
+body.modo-ed .app{grid-template-columns:56px 1fr}
+body.modo-ed main{padding:0;max-width:none;height:100vh;overflow:hidden}
+.fx{display:flex;flex-direction:column;height:100vh;background:#0B0B0B}
+.fx-top{height:48px;display:flex;align-items:center;gap:6px;padding:0 10px;border-bottom:1px solid var(--line2);background:#0F0F0F;flex:none}
+.fx-nome{background:transparent;border:1px solid transparent;color:var(--ink);font:500 14px var(--sans);padding:5px 8px;border-radius:7px;width:240px;outline:none}.fx-nome:hover{border-color:#2A2A2A}.fx-nome:focus{border-color:#444;background:#141414}
+.fx-zoom{display:flex;align-items:center;border:1px solid #262626;border-radius:99px;margin:0 4px}.fx-zoom .btn{min-width:30px;padding:0 8px}
+.fx-body{flex:1;display:grid;grid-template-columns:48px 220px 1fr 264px;min-height:0}
+.fx-tools{display:flex;flex-direction:column;gap:4px;padding:8px 6px;border-right:1px solid var(--line2);background:#0F0F0F}
+.fx-tools button{width:36px;height:36px;border-radius:9px;border:0;background:transparent;color:var(--ink2);display:grid;place-items:center;cursor:pointer;transition:background .15s}
+.fx-tools button svg{width:18px;height:18px}.fx-tools button:hover{background:#1E1E1E}.fx-tools button.on{background:var(--ac);color:#fff}
+.fx-left,.fx-right{background:#0F0F0F;overflow-y:auto;min-height:0}.fx-left{border-right:1px solid var(--line2)}.fx-right{border-left:1px solid var(--line2)}
+.fx-h{font-size:11.5px;font-weight:600;color:var(--mut);padding:12px 12px 6px;letter-spacing:.02em}
+.fx-layers{padding:0 6px 20px}
+.ly{display:flex;align-items:center;gap:7px;height:30px;padding:0 6px;border-radius:7px;font-size:12.5px;color:var(--ink2);cursor:pointer;user-select:none}
+.ly svg{width:14px;height:14px;flex:none;color:var(--mut)}.ly span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ly button{width:22px;height:22px;border:0;background:transparent;color:var(--mut2);display:grid;place-items:center;cursor:pointer;opacity:0;border-radius:5px}.ly button svg{width:13px;height:13px}
+.ly:hover{background:#1A1A1A}.ly:hover button{opacity:1}.ly.on{background:rgba(255,106,43,.16);color:var(--ink)}.ly.fr{font-weight:600}.ly.fr svg{color:var(--ac)}.ly.off{opacity:.45}.ly.off button{opacity:1}
+.fx-vz{font-size:12px;color:var(--mut2);padding:8px 8px}
+.fx-stage{position:relative;overflow:hidden;min-width:0}.fx-stage.alvo{outline:2px dashed var(--ac);outline-offset:-6px}
+.fx-load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);background:#1B1B1B}
+.fx-dica{position:absolute;left:50%;bottom:14px;transform:translate(-50%,10px);opacity:0;transition:.25s;background:rgba(15,15,15,.92);border:1px solid #2A2A2A;color:var(--ink2);font-size:12px;padding:7px 12px;border-radius:99px;pointer-events:none;max-width:80%;text-align:center}.fx-dica.on{opacity:1;transform:translate(-50%,0)}
+.pp{padding:0 12px 12px;border-bottom:1px solid var(--line2)}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.g4 label{display:flex;flex-direction:column;gap:3px;font-size:10.5px;color:var(--mut2)}.g4 .in{height:28px;padding:0 7px;font-size:12px;border-radius:6px}
+.pc{display:block;margin-top:8px;font-size:11.5px;color:var(--mut)}.pc>span:first-child{display:block;margin-bottom:4px}.pc .in{height:30px;font-size:12.5px;border-radius:7px}
+.cw{display:flex;gap:6px;align-items:center}.cw input[type=color]{width:30px;height:30px;border:1px solid #333;border-radius:7px;padding:0;background:none;cursor:pointer;flex:none}.cw input[type=color]::-webkit-color-swatch-wrapper{padding:0}.cw input[type=color]::-webkit-color-swatch{border:0;border-radius:6px}
+.sl{display:block;margin-top:10px;font-size:11.5px;color:var(--mut)}.sl span{display:flex;justify-content:space-between}.sl b{font-weight:500;color:var(--ink2)}.sl input{width:100%;accent-color:var(--ac);margin:4px 0 0}
+.bts{display:flex;gap:2px;flex-wrap:wrap;margin-top:6px}.bts button{flex:1;min-width:30px;height:30px;border:1px solid #232323;background:#141414;border-radius:7px;color:var(--ink2);display:grid;place-items:center;cursor:pointer}.bts button:hover{background:#202020;color:var(--ink)}.bts button svg{width:15px;height:15px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.chips button{height:26px;padding:0 10px;border-radius:99px;border:1px solid #2A2A2A;background:transparent;color:var(--ink2);font-size:12px;cursor:pointer}.chips button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.prs{display:grid;grid-template-columns:1fr;gap:4px}.prs button{display:flex;justify-content:space-between;align-items:center;height:32px;padding:0 10px;border-radius:7px;border:1px solid #202020;background:#141414;color:var(--ink2);font-size:12px;cursor:pointer}.prs button:hover{border-color:#3A3A3A;color:var(--ink)}.prs button b{font-weight:400;color:var(--mut2)}
+.prs.mini{grid-template-columns:1fr 1fr;margin-top:8px}.prs.mini button{justify-content:center;font-size:11px}
+.atl{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;font-size:11.5px;color:var(--mut)}.atl kbd{font:10.5px var(--sans);background:#1E1E1E;border:1px solid #2A2A2A;border-radius:4px;padding:0 4px;color:var(--ink2);margin-right:4px}
+.exl{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;max-height:180px;overflow:auto}.exl label{display:flex;gap:8px;align-items:center;font-size:13px}.exl input{accent-color:var(--ac)}
+.pres{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.pre{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-align:left;transition:transform .2s cubic-bezier(.2,.7,.2,1),border-color .15s}
+.pre:hover{transform:translateY(-3px);border-color:#3A3A3A}.pre i{display:block;height:54px;max-width:100%;background:#F2F2F2;border-radius:4px;margin-bottom:8px}.pre i.livre{width:54px;background:transparent;border:1.5px dashed #444;display:grid;place-items:center;color:var(--mut)}.pre i.livre svg{width:18px;height:18px}
+.pre b{font-weight:500;font-size:13px}.pre span{font-size:11.5px;color:var(--mut)}
+.dthumb{height:150px;background:#1B1B1B;display:grid;place-items:center;overflow:hidden}.dthumb img{max-width:100%;max-height:100%;object-fit:contain}.dthumb .vz{color:var(--mut2)}.dthumb .vz svg{width:26px;height:26px}
+#ppea{position:fixed;inset:0;z-index:80;background:#0B0B0B;display:flex;flex-direction:column;animation:fi .2s}
+.pph{height:52px;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid #222}
+#ppea iframe{flex:1;border:0;width:100%}
+@media (max-width:1100px){.fx-body{grid-template-columns:44px 0 1fr 240px}.fx-left{display:none}}
+@media (max-width:820px){body.modo-ed .app{grid-template-columns:1fr}.fx-body{grid-template-columns:44px 1fr}.fx-right{display:none}.fx-nome{width:120px}.fx-top .btn:not(.pri):not(.ghost){display:none}}
 </style>
 </head>
 <body>
-<div id="boot">Mesa Criativa</div>
+<div id="boot"><svg width="44" height="44" viewBox="0 0 32 32" style="color:#EDEDED;animation:pulso 1.2s ease-in-out infinite"><circle cx="16" cy="8.6" r="3.9" fill="#FF6A2B"/><path d="M5.2 14.6h21.6l3 5H2.2z" fill="currentColor"/><rect x="6.2" y="19.6" width="2.7" height="8.2" rx="1.3" fill="currentColor"/><rect x="23.1" y="19.6" width="2.7" height="8.2" rx="1.3" fill="currentColor"/></svg></div>
 <div id="root"></div>
 <div id="modal"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
 <script src="comum.js"></script>
 <script>
-const { APP, sb, esc, brl, dataBR, hoje, linhas, soDig, zap, pix, qrSvg, copiar, toast, erro } = SEDE;
+const { LOGO, MARCA, APP, sb, esc, brl, dataBR, hoje, linhas, soDig, zap, pix, qrSvg, copiar, toast, erro } = SEDE;
 const FUNDADOR_LINK = 'mailto:contato@edsonmota.com?subject=' + encodeURIComponent('Quero ser Fundador da Mesa Criativa');
 const ETAPAS_PADRAO = 'Imersão | 1 semana\nEstratégia | 1 semana\nCriação | 2 semanas\nApresentação | 3 dias\nAjustes e entrega | 1 semana';
-const etapasPadrao = () => { const c = (S.itens || []).find(i => i.tipo === 'config' && i.titulo === 'processo'); return (c && c.dados && c.dados.etapas) || ETAPAS_PADRAO; };
+const etapasPadrao = () => { const c = (S.itens || []).find(i => i.tipo === 'config' && i.titulo === 'processo'); return (c && c.dados && c.dados.etapas) || (window.etapasPerfil && etapasPerfil()) || ETAPAS_PADRAO; };
 const FUNIL = ['Lead', 'Conversa', 'Proposta', 'Fechado', 'Perdido'];
 const ST = {
   rascunho: ['Rascunho', ''], enviada: ['Proposta enviada', 'info'], em_andamento: ['Em andamento', 'ac'],
@@ -454,7 +514,7 @@ function render() {
   const s = S.studio;
   r.innerHTML = `<div class="app">
   <aside class="rail">
-    <a class="home" href="#/inicio" title="Início">MC</a>
+    <a class="home" href="#/inicio" title="Mesa Criativa">${LOGO(22)}</a>
     ${S.clientes.filter(c => c.etapa !== 'Perdido').slice(0, 9).map(c => { const n = S.cobrancas.filter(b => b.status === 'aberta' && b.avisou_pago_em && (proj(b.projeto_id) || {}).cliente_id === c.id).length; return `<button class="av" style="background:${corDe(c.id)}" data-a="verCliente" data-id="${c.id}" title="${esc(c.nome)}">${esc(ini(c.nome))}${n ? `<b>${n}</b>` : ''}</button>`; }).join('')}
     <button class="add" data-a="novoCliente" title="Novo cliente">${ic('plus')}</button>
   </aside>
@@ -481,7 +541,7 @@ function vAuth() {
   const m = S.authMode;
   const t = { entrar: ['Entrar', 'Use o mesmo acesso da Mesa Criativa.'], criar: ['Criar conta grátis', 'Seu primeiro cliente é por nossa conta.'], esqueci: ['Recuperar senha', 'Mandamos um link para o seu e-mail.'], nova: ['Nova senha', 'Escolha uma senha nova.'] }[m];
   return `<div class="auth">
-  <div class="tb"><b>${APP}</b><span class="small mut">Versão de teste</span></div>
+  <div class="tb">${MARCA(26)}<span class="small mut">Versão de teste</span></div>
   <div class="hero"><h1 class="rise">Onde o estúdio, o cliente e o Pix <em>trabalham juntos.</em></h1>
     <p class="rise" style="--d:1">Da primeira conversa ao último pagamento: proposta, aceite, cobrança e a sala do cliente, num lugar só.</p></div>
   <div class="frm"><form id="fa" class="rise" style="--d:2">
@@ -519,7 +579,7 @@ async function entrar(session) {
 /* ---------- boas-vindas ---------- */
 function vBoasVindas() {
   return `<div style="min-height:100vh;display:grid;place-items:center;padding:24px"><form class="card rise" id="fbv" style="width:min(480px,100%);padding:26px">
-  <div class="small mut" style="margin-bottom:14px">${APP}</div>
+  <div style="margin-bottom:18px">${MARCA(26)}</div>
   <h2 style="font-size:26px;line-height:1.15;margin-bottom:6px;letter-spacing:-.03em">Vamos montar a sede do seu estúdio.</h2>
   <p class="mut" style="margin:0 0 22px">Leva um minuto. Dá para mudar tudo depois em Meu estúdio.</p>
   <label class="f"><span>Nome do estúdio ou seu nome profissional</span><input class="in" name="nome" required autofocus placeholder="Ex.: Estúdio Prumo"></label>
@@ -832,7 +892,7 @@ async function propostaIA(P) {
   if (!key) { toast('Guarde sua chave do Claude em Meu estúdio.'); return ir('estudio'); }
   if (conv.trim().length < 30) return toast('Cole a conversa com o cliente primeiro.');
   const msg = $('#iamsg'); msg.textContent = 'Escrevendo... leva uns 20 segundos.'; const c = cli(P.cliente_id);
-  const system = `Você escreve propostas comerciais curtas e diretas para ${S.studio.nome}, um estúdio criativo brasileiro. Português do Brasil, linguagem de gente, sem floreio, sem frase de efeito, sem travessão, sem prometer resultado de vendas. Não invente fatos que não estão na conversa.
+  const system = `Você escreve propostas comerciais curtas e diretas para ${S.studio.nome}, um estúdio criativo brasileiro${window.areasTxt && areasTxt() ? ' que trabalha com ' + areasTxt() : ''}. Português do Brasil, linguagem de gente, sem floreio, sem frase de efeito, sem travessão, sem prometer resultado de vendas. Não invente fatos que não estão na conversa.
 Responda SOMENTE com JSON válido, com as chaves: titulo (curto, sobre o projeto), contexto (2 a 4 frases: o que você ouviu do cliente), objetivo (1 a 3 frases: o que o projeto resolve), entregas (lista de strings), etapas (lista de strings no formato "Nome | prazo"), prazo (string, prazo total), observacao (string curta ou vazia), valor (número em reais se a conversa citar um valor fechado, senão 0).`;
   try {
     const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 2000, system, messages: [{ role: 'user', content: `Cliente: ${c.nome || ''} ${c.empresa ? '(' + c.empresa + ')' : ''}\n\nConversa:\n\n` + conv.slice(0, 60000) }] }) });
@@ -869,5 +929,8 @@ document.addEventListener('submit', async e => {
 
 </script>
 <script src="modulos.js"></script>
+<script src="modulos2.js"></script>
+<script src="editor.js"></script>
+<script>iniciar();</script>
 </body>
 </html>
