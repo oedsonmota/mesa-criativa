@@ -255,7 +255,7 @@ async function fxSobe(file, pasta) {
   } catch (e) { console.warn('upload', e); toast('Não consegui guardar o arquivo na nuvem (' + (e.message || e) + '). Ele fica só nesta sessão.'); return URL.createObjectURL(file); }
 }
 async function fxVideo(file, pos) {
-  const c = ED.canvas; const p = pos || fxCentroTela(); if (file.size > 200 * 1024 * 1024) return toast('Vídeo grande demais (máximo 200 MB).');
+  const c = ED.canvas; const p = pos || fxCentroTela(); if (file.size > 50 * 1024 * 1024) return toast('Vídeo grande demais: o limite é 50 MB. Exporte em 1080p ou corte o trecho.');
   toast('Subindo o vídeo...'); const url = await fxSobe(file, 'videos');
   try {
     const el = await fxCriaVideoEl(url, true, true); const v = new fabric.Video(el, { videoSrc: url, nome: file.name.replace(/\.\w+$/, ''), loop: true, mudo: true });
