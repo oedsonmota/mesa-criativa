@@ -54,6 +54,7 @@ function fxCandidatos(excluir) {
     [b.left, b.left + b.width / 2, b.left + b.width].forEach(v => xs.push({ v, b }));
     [b.top, b.top + b.height / 2, b.top + b.height].forEach(v => ys.push({ v, b }));
   });
+  fxGradeCandidatos(xs, ys);
   if (ED.verGuias) (ED.guiasFixas || []).forEach(g => (g.eixo === 'x' ? xs : ys).push({ v: g.v, b: { left: 1e9, top: 1e9, width: -2e9, height: -2e9 }, guia: true }));
   return { xs, ys };
 }
@@ -151,6 +152,7 @@ function fxDesenhaExtras() {
   const at = c.getActiveObject(); const sel = fxSelecao();
   ctx.font = '500 11.5px Geist, system-ui'; ctx.textBaseline = 'bottom';
   fxFrames().forEach(f => { if (f.visible === false) return; const ativo = sel.includes(f) || ED.hover === f; ctx.fillStyle = ativo ? '#FF6A2B' : '#8C8C8C'; let t = fxRotuloTxt(f); const max = Math.max(40, f.getScaledWidth() * z); while (t.length > 3 && ctx.measureText(t).width > max) t = t.slice(0, -2); if (t !== fxRotuloTxt(f)) t += '…'; ctx.fillText(t, X(f.left), Y(f.top) - 6); });
+  fxGradeDesenhaTudo(ctx, X, Y, z);
   fxGuiasFixasDesenha(ctx, X, Y);
   // contorno ao passar o mouse
   const hv = ED.hover; if (hv && hv.canvas && !sel.includes(hv) && hv.visible !== false && ED.tool === 'select') {
@@ -237,7 +239,7 @@ function fxReguasDesenha() {
     if (cv.width !== w * dpr || cv.height !== h * dpr) { cv.width = w * dpr; cv.height = h * dpr; cv.style.width = w + 'px'; cv.style.height = h + 'px'; }
     const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = '#111'; x.fillRect(0, 0, w, h);
     const o = eixo === 'x' ? ox : oy, off = eixo === 'x' ? v[4] : v[5], L = eixo === 'x' ? w : h;
-    if (sb) { const a = (eixo === 'x' ? sb.left : sb.top) * z + off, b = (eixo === 'x' ? sb.left + sb.width : sb.top + sb.height) * z + off; x.fillStyle = 'rgba(255,106,43,.22)'; eixo === 'x' ? x.fillRect(a, 0, b - a, h) : x.fillRect(0, a, w, b - a); }
+    if (sb) { const a = (eixo === 'x' ? sb.left : sb.top) * z + off, b = (eixo === 'x' ? sb.left + sb.width : sb.top + sb.height) * z + off; x.fillStyle = 'rgba(255,106,43,.10)'; eixo === 'x' ? x.fillRect(a, 0, b - a, h) : x.fillRect(0, a, w, b - a); x.fillStyle = '#FF6A2B'; eixo === 'x' ? (x.fillRect(Math.round(a), 0, 1, h), x.fillRect(Math.round(b), 0, 1, h)) : (x.fillRect(0, Math.round(a), w, 1), x.fillRect(0, Math.round(b), w, 1)); }
     x.strokeStyle = '#3A3A3A'; x.fillStyle = '#8A8A8A'; x.font = '9.5px Geist, system-ui'; x.lineWidth = 1; x.beginPath();
     const i0 = Math.floor(((-off) / z - o) / passo) - 1, i1 = Math.ceil(((L - off) / z - o) / passo) + 1;
     for (let i = i0; i <= i1; i++) { const val = o + i * passo, p = Math.round(val * z + off) + .5; for (let k = 1; k < 10; k++) { const pq = Math.round((val + passo * k / 10) * z + off) + .5; if (eixo === 'x') { x.moveTo(pq, h); x.lineTo(pq, h - (k === 5 ? 6 : 3)); } else { x.moveTo(w, pq); x.lineTo(w - (k === 5 ? 6 : 3), pq); } }
@@ -259,4 +261,10 @@ function fxGuiaPega(p, e) {
   const mv = ev => { const q = ED.canvas.getPointer(ev); ED.guiaArr.v = g.eixo === 'x' ? q.x : q.y; const r = st.getBoundingClientRect(); ED.guiaArr.fora = ED.reguas && (g.eixo === 'x' ? ev.clientX - r.left < FX_RG : ev.clientY - r.top < FX_RG); ED.canvas.requestRenderAll(); };
   const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); const a = ED.guiaArr; ED.guiaArr = null; if (a && !a.fora) ED.guiasFixas.push({ eixo: a.eixo, v: Math.round(a.v) }); ED.canvas.selection = ED.tool === 'select'; fxSalva(); ED.canvas.requestRenderAll(); };
   document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); return true;
+}
+/* posiciona um menu flutuante sempre dentro da tela (abre para cima se faltar espaço embaixo) */
+function fxPosiciona(d, r, alinhaDireita) {
+  const m = d.getBoundingClientRect(); let x = alinhaDireita ? r.right - m.width : r.left; let y = r.bottom + 6;
+  if (y + m.height > innerHeight - 8) y = Math.max(8, r.top - m.height - 6);
+  x = Math.max(8, Math.min(x, innerWidth - m.width - 8)); d.style.left = x + 'px'; d.style.top = y + 'px';
 }

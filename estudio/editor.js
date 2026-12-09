@@ -24,7 +24,7 @@ function fxLib(k) { return FX_CARREGADAS[k] || (FX_CARREGADAS[k] = fxScript(FX_E
 VIEWS.canvas = () => {
   const cs = itens('canvas').sort((a, b) => b.updated_at.localeCompare(a.updated_at));
   return intro('Canvas', 'Crie dentro da Mesa: pranchetas, vetores, textos e imagens. Edição de pontos, operações booleanas, máscara, recorte, borracha, carimbo, varinha mágica, remoção de fundo e exportação em PNG, JPG, SVG, PDF e PSD com camadas.') +
-    `<div class="sec-t">Começar do zero</div><div class="pres rise">${FX_PRESETS.map((p, i) => `<button class="pre" data-a="novoDesign" data-i="${i}"><i style="aspect-ratio:${p[1]}/${p[2]};${p[3] ? 'box-shadow:6px 0 0 -1px #2A2A2A,12px 0 0 -2px #222' : ''}"></i><b>${p[0]}</b><span>${p[1]} × ${p[2]}${p[3] ? ' · ' + p[3] + ' telas' : ''}</span></button>`).join('')}<button class="pre" data-a="novoDesign" data-i="-1"><i class="livre">${ic('plus')}</i><b>Quadro livre</b><span>Sem prancheta</span></button><button class="pre" data-a="abrePSD"><i class="livre">${ic('up')}</i><b>Abrir PSD</b><span>Com camadas</span></button></div>` +
+    `<div class="sec-t">Começar do zero</div><div class="pres rise">${FX_PRESETS.map((p, i) => `<button class="pre" data-a="novoDesign" data-i="${i}"><i style="aspect-ratio:${p[1]}/${p[2]};${p[3] ? 'box-shadow:6px 0 0 -1px #2A2A2A,12px 0 0 -2px #222' : ''}"></i><b>${p[0].replace(/ \(.*\)$/, '')}</b><span>${p[1]} × ${p[2]}${p[3] ? ' · ' + p[3] + ' telas' : ''}</span></button>`).join('')}<button class="pre" data-a="novoDesign" data-i="-1"><i class="livre">${ic('plus')}</i><b>Quadro livre</b><span>Sem prancheta</span></button><button class="pre" data-a="abrePSD"><i class="livre">${fxi('<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>')}</i><b>Abrir arquivo</b><span>PSD, .mesa, SVG</span></button></div>` +
     (cs.length ? `<div class="sec-t" style="margin-top:26px">Seus designs</div><div class="gridc">${cs.map(c => `<a class="card qd rise" href="#/tela/${c.id}"><div class="dthumb">${c.dados.thumb ? `<img src="${c.dados.thumb}" alt="">` : `<span class="vz">${ic('pen')}</span>`}</div><div class="lb"><b>${esc(c.titulo)}</b><div class="meta">${tagCli(c.cliente_id)}<span>${dataBR(c.updated_at)}</span></div></div></a>`).join('')}</div>` : '');
 };
 Object.assign(A, {
@@ -36,7 +36,7 @@ Object.assign(A, {
     if (c) ir('tela/' + c.id);
   },
   abrePSD: () => {
-    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.psd,.psb';
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.psd,.psb,.mesa,.svg';
     inp.onchange = async () => { const f = inp.files[0]; if (!f) return; window.__psdPendente = f; const c = await criaItem({ tipo: 'canvas', titulo: f.name.replace(/\.\w+$/, ''), cliente_id: S.filtroCli || null, dados: { versao: 2, novo: [] } }); if (c) ir('tela/' + c.id); };
     inp.click();
   }
@@ -79,10 +79,10 @@ VIEWS.tela = () => {
     <button class="btn pri sm" data-fx="exportar">${ic('down')}Exportar</button></div>
   <div class="fx-body">
     <div class="fx-tools">${FERR.map(f => f === '|' ? '<i class="sep"></i>' : `<button data-tool="${f[0]}" data-tip="${f[2]}" data-k="${f[1]}">${fxi(f[3])}</button>`).join('')}</div>
-    <div class="fx-left"><div class="fx-h">Camadas</div><div id="fxlayers" class="fx-layers"></div></div>
+    <div class="fx-left"><div id="fxpages" class="fx-pages"></div><div class="fx-abas"><button data-lt="camadas" class="on">Camadas</button><button data-lt="icones">Ícones</button></div><div id="fxlayers" class="fx-layers"></div><div id="fxicones" class="fx-icones" hidden></div></div>
     <div class="fx-stage" id="fxstage"><canvas id="fxc"></canvas><div class="fx-load" id="fxload">Abrindo o editor...</div><div class="fx-dica" id="fxdica"></div><div class="fx-tip" id="fxtip"></div></div>
     <div class="fx-right" id="fxprops"></div>
-  </div><input type="file" id="fxfile" accept="image/*,.svg" multiple hidden><input type="file" id="fxabrir" accept=".psd,.psb,.svg,image/*" hidden></div>`;
+  </div><input type="file" id="fxfile" accept="image/*,video/*,.svg" multiple hidden><input type="file" id="fxabrir" accept=".mesa,.psd,.psb,.svg,image/*,video/*" hidden></div>`;
 };
 const fxi = svg => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>`;
 
@@ -106,14 +106,16 @@ function fxAbre(it) {
   const canvas = new fabric.Canvas('fxc', { preserveObjectStacking: true, backgroundColor: '#1B1B1B', stopContextMenu: true, fireRightClick: true, fireMiddleClick: true, selectionColor: 'rgba(255,106,43,.07)', selectionBorderColor: '#FF6A2B', selectionLineWidth: 1, uniformScaling: true, uniScaleKey: 'shiftKey', altActionKey: 'none', centeredKey: 'altKey', targetFindTolerance: 4, enablePointerEvents: true });
   fabric.Object.prototype.set({ transparentCorners: false, cornerColor: '#fff', cornerStrokeColor: '#FF6A2B', borderColor: '#FF6A2B', cornerSize: 8, touchCornerSize: 24, cornerStyle: 'rect', padding: 0, borderScaleFactor: 1.5, strokeUniform: true });
   fabric.Object.prototype.controls.mtr.offsetY = -26; fabric.Object.prototype.controls.mtr.withConnection = false; fabric.Object.prototype.controls.mtr.cursorStyle = 'grab';
+  fxPatches();
   ED = { id: it.id, it, canvas, el: $('#fx'), tool: 'select', hist: [], fut: [], restaurando: false, cor: '#FF6A2B', clip: null, guias: [], guiasFixas: (it.dados && it.dados.guias) || [], verGuias: true, reguas: (it.dados && it.dados.reguas) !== false, opt: { tam: 40, dureza: 0.5, forca: 100, tol: 32, contiguo: true, ratio: 'livre', lados: 5, estrela: true, interno: 45, modoDodge: 'clarear', borda: 0 } };
   const tamanho = () => { canvas.setWidth(stage.clientWidth); canvas.setHeight(stage.clientHeight); canvas.calcOffset(); canvas.requestRenderAll(); };
   ED.onResize = tamanho; window.addEventListener('resize', tamanho); tamanho();
   const pronto = () => {
-    $('#fxload').remove(); fxHist(true); fxEventos(); fxGuiasLiga(); fxFerramenta('select'); fxCamadas(); fxProps(); setTimeout(() => fxZoomFit(), 30);
-    if (window.__psdPendente) { const f = window.__psdPendente; window.__psdPendente = null; fxAbrePSD(f); }
+    $('#fxload').remove(); fxHist(true); fxEventos(); fxGuiasLiga(); fxAbasLiga(); fxPaginas(); fxFerramenta('select'); fxCamadas(); fxProps(); setTimeout(() => fxZoomFit(), 30); fxVideoLoop();
+    fxFontesDaConta().then(() => { const fs = new Set(canvas.getObjects().filter(o => o.type === 'textbox').map(o => o.fontFamily)); Promise.all([...fs].map(fxCarregaFonte)).then(() => { canvas.getObjects().forEach(o => { if (o.type === 'textbox') { o.initDimensions(); o.dirty = true; } }); canvas.requestRenderAll(); }); });
+    if (window.__psdPendente) { const f = window.__psdPendente; window.__psdPendente = null; fxImagem(f); }
   };
-  const d = it.dados || {};
+  const d = fxPaginasIni(it);
   if (d.fabric) { canvas.loadFromJSON(d.fabric, () => { fxPosCarga(); canvas.renderAll(); pronto(); }); }
   else {
     (d.novo || []).forEach(f => canvas.add(fxNovoFrame(f.nome, f.x, f.y, f.w, f.h)));
@@ -142,7 +144,7 @@ let fxT = null;
 function fxSalva() { if (!ED) return; const s = $('#saved'); if (s) s.textContent = 'Salvando...'; clearTimeout(fxT); fxT = setTimeout(fxSalvaAgora, 900); }
 function fxSalvaAgora() {
   if (!ED) return; clearTimeout(fxT); const it = ED.it;
-  it.dados = { versao: 2, fabric: fxJSON(), thumb: fxThumb(), guias: ED.guiasFixas, reguas: ED.reguas }; salvaItem(it, true);
+  it.dados = { versao: 3, paginas: fxPaginasGrava(), pagina: ED.pag, thumb: fxThumb(), reguas: ED.reguas }; salvaItem(it, true);
 }
 function fxThumb() { try { const f = fxFrames()[0]; const b = f ? fxCaixa(f) : fxLimites(ED.canvas.getObjects()); if (!b || !b.width) return ''; return fxRender(b, Math.min(1, 360 / Math.max(b.width, b.height)), 'jpeg', .7); } catch (e) { return ''; } }
 const fxMuda = () => { fxHist(); fxCamadas(); fxSalva(); };
@@ -154,6 +156,8 @@ function fxEventos() {
   c.on('object:removed', e => { if (!ED.restaurando && !e.target.__tmp) fxMuda(); });
   c.on('object:modified', e => { fxMuda(); fxProps(); });
   c.on('text:changed', () => { fxSalva(); fxCamadas(); });
+  c.on('text:selection:changed', () => { clearTimeout(ED.tSelTx); ED.tSelTx = setTimeout(fxProps, 120); });
+  c.on('text:editing:exited', () => fxProps());
   c.on('path:created', e => { e.path.set({ nome: 'Lápis', strokeUniform: true }); fxMuda(); });
   c.on('selection:created', () => { fxProps(); fxCamadas(); }); c.on('selection:updated', () => { fxProps(); fxCamadas(); }); c.on('selection:cleared', () => { fxProps(); fxCamadas(); });
   c.on('object:moving', e => {
@@ -284,6 +288,8 @@ function fxEventos() {
     if ((k === '{' || k === '}' || (e.shiftKey && (e.code === 'BracketLeft' || e.code === 'BracketRight'))) && FX_RASTER.includes(ED.tool)) { e.preventDefault(); ED.opt.dureza = Math.max(0, Math.min(1, ED.opt.dureza + (e.code === 'BracketRight' ? .25 : -.25))); fxProps(); return fxCursorPixel(); }
     if (mod && k === 'y') { e.preventDefault(); return fxVolta(true); }
     if (mod && k === 'd') { e.preventDefault(); return fxAcao('duplicar'); }
+    if (e.ctrlKey && !e.metaKey && k === 'g' && /Mac/.test(navigator.platform)) { e.preventDefault(); ED.semGrade = !ED.semGrade; c.requestRenderAll(); return toast(ED.semGrade ? 'Grades de layout ocultas.' : 'Grades de layout visíveis.'); }
+    if (mod && k === 's') { e.preventDefault(); fxSalvaAgora(); return toast('Salvo na nuvem. Para um arquivo no computador: Exportar > Arquivo da Mesa.'); }
     if (mod && e.altKey && k === 'g') { e.preventDefault(); return fxAcao('envolver'); }
     if (mod && k === 'g') { e.preventDefault(); return fxAcao(e.shiftKey ? 'desagrupar' : 'agrupar'); }
     if (mod && e.altKey && k === 'm') { e.preventDefault(); return fxAcao('mascara'); }
@@ -324,9 +330,9 @@ function fxEventos() {
   document.addEventListener('paste', ED.onPaste);
   const st = $('#fxstage');
   st.ondragover = e => { e.preventDefault(); st.classList.add('alvo'); }; st.ondragleave = () => st.classList.remove('alvo');
-  st.ondrop = e => { e.preventDefault(); st.classList.remove('alvo'); const p = c.getPointer(e); [...e.dataTransfer.files].forEach((f, i) => /\.psd$|\.psb$/i.test(f.name) ? fxAbrePSD(f) : fxImagem(f, { x: p.x + i * 30, y: p.y + i * 30 })); };
+  st.ondrop = e => { e.preventDefault(); st.classList.remove('alvo'); const p = c.getPointer(e); const ic = e.dataTransfer.getData('text/icone'); if (ic) return fxIconeInsere(ic, p); [...e.dataTransfer.files].forEach((f, i) => /\.psd$|\.psb$/i.test(f.name) ? fxAbrePSD(f) : fxImagem(f, { x: p.x + i * 30, y: p.y + i * 30 })); };
   $('#fxfile').onchange = e => { [...e.target.files].forEach(f => fxImagem(f)); e.target.value = ''; };
-  $('#fxabrir').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; /\.ps[db]$/i.test(f.name) ? fxAbrePSD(f) : fxImagem(f); };
+  $('#fxabrir').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; /\.mesa$/i.test(f.name) ? fxAbreArquivo(f) : /\.ps[db]$/i.test(f.name) ? fxAbrePSD(f) : fxImagem(f); };
   $('#fxnome').oninput = e => { ED.it.titulo = e.target.value; salvaItem(ED.it); };
   $$('[data-tool]').forEach(b => { b.onclick = () => b.dataset.tool === 'image' ? $('#fxfile').click() : fxFerramenta(b.dataset.tool); b.onmouseenter = () => fxTip(b, `${b.dataset.tip} <kbd>${b.dataset.k}</kbd>`); b.onmouseleave = () => fxTip(null); });
   $$('[data-fx]').forEach(b => b.onclick = () => ({ undo: () => fxVolta(false), redo: () => fxVolta(true), zin: () => fxZoom(1.25), zout: () => fxZoom(.8), zfit: fxZoomFit, exportar: () => fxExportar(), abrir: () => $('#fxabrir').click() })[b.dataset.fx]());
@@ -415,6 +421,8 @@ function fxImagem(file, pos) {
   const c = ED.canvas; const p = pos || fxCentroTela();
   if (file.type === 'image/svg+xml' || /\.svg$/i.test(file.name)) { const r = new FileReader(); r.onload = () => fxSVGTexto(r.result, file.name.replace(/\.svg$/i, ''), p); r.readAsText(file); return; }
   if (/\.ps[db]$/i.test(file.name)) return fxAbrePSD(file);
+  if (/\.mesa$/i.test(file.name)) return fxAbreArquivo(file);
+  if (file.type.startsWith('video/')) return fxVideo(file, pos);
   if (!file.type.startsWith('image/')) return toast('Esse formato não abre aqui. Use imagem, SVG ou PSD.');
   comprimeImagem(file, 3000).then(url => fabric.Image.fromURL(url, img => {
     const f = fxFrameEm(p);
@@ -496,12 +504,12 @@ function fxAcao(a, extra) {
 function fxAlinha(o, a, r) { const b = o.getBoundingRect(true, true); let dx = 0, dy = 0; if (a === 'al-esq') dx = r.left - b.left; if (a === 'al-cen') dx = r.left + r.width / 2 - (b.left + b.width / 2); if (a === 'al-dir') dx = r.left + r.width - (b.left + b.width); if (a === 'al-top') dy = r.top - b.top; if (a === 'al-mei') dy = r.top + r.height / 2 - (b.top + b.height / 2); if (a === 'al-bai') dy = r.top + r.height - (b.top + b.height); o.set({ left: o.left + dx, top: o.top + dy }); o.setCoords(); }
 
 /* ---------- camadas (aninhadas por prancheta, arrastar para reordenar) ---------- */
-const TIPO = { rect: ['Retângulo', '<rect x="4" y="5" width="16" height="14" rx="1.5"/>'], ellipse: ['Elipse', '<circle cx="12" cy="12" r="8"/>'], circle: ['Círculo', '<circle cx="12" cy="12" r="8"/>'], line: ['Linha', '<path d="M5 19 19 5"/>'], path: ['Vetor', '<path d="M4 18C8 4 16 20 20 6"/>'], polygon: ['Polígono', '<path d="M12 3l9 7-3.5 10h-11L3 10z"/>'], textbox: ['Texto', '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'], 'i-text': ['Texto', '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'], image: ['Imagem', '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>'], group: ['Grupo', '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>'], frame: ['Prancheta', '<path d="M7 3v18M17 3v18M3 7h18M3 17h18"/>'], mask: ['Máscara', '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>'] };
+const TIPO = { rect: ['Retângulo', '<rect x="4" y="5" width="16" height="14" rx="1.5"/>'], ellipse: ['Elipse', '<circle cx="12" cy="12" r="8"/>'], circle: ['Círculo', '<circle cx="12" cy="12" r="8"/>'], line: ['Linha', '<path d="M5 19 19 5"/>'], path: ['Vetor', '<path d="M4 18C8 4 16 20 20 6"/>'], polygon: ['Polígono', '<path d="M12 3l9 7-3.5 10h-11L3 10z"/>'], textbox: ['Texto', '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'], 'i-text': ['Texto', '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'], image: ['Imagem', '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>'], group: ['Grupo', '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>'], video: ['Vídeo', '<rect x="3" y="5" width="14" height="14" rx="2.5"/><path d="m17 10 4-2.5v9L17 14"/>'], frame: ['Prancheta', '<path d="M7 3v18M17 3v18M3 7h18M3 17h18"/>'], mask: ['Máscara', '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>'] };
 function fxCamadas() {
   const el = $('#fxlayers'); if (!el || !ED) return; const c = ED.canvas; const sel = fxSelecao();
   const todos = c.getObjects(); const objs = todos.filter(o => !o.__tmp);
   const dono = new Map(); const frames = objs.filter(o => o.isFrame);
-  objs.forEach(o => { if (o.isFrame) return; const p = o.getCenterPoint(); const f = frames.slice().reverse().find(f => p.x >= f.left && p.x <= f.left + f.getScaledWidth() && p.y >= f.top && p.y <= f.top + f.getScaledHeight()); if (f) dono.set(o, f); });
+  objs.forEach(o => { if (o.isFrame) return; const p = fabric.util.transformPoint({ x: 0, y: 0 }, o.calcTransformMatrix()); const f = frames.slice().reverse().find(f => p.x >= f.left && p.x <= f.left + f.getScaledWidth() && p.y >= f.top && p.y <= f.top + f.getScaledHeight()); if (f) dono.set(o, f); });
   const linha = (o, nivel) => { const i = todos.indexOf(o); const t = TIPO[o.isFrame ? 'frame' : o.clipPath && o.mascara ? 'mask' : o.type] || ['Objeto', '']; const nome = o.nome || (o.type === 'textbox' ? (o.text || '').slice(0, 24) : t[0]); return `<div class="ly ${sel.includes(o) ? 'on' : ''} ${o.isFrame ? 'fr' : ''} ${o.visible === false ? 'off' : ''}" data-ly="${i}" draggable="true" style="padding-left:${6 + nivel * 14}px">${fxi(t[1])}<span>${esc(nome)}</span><button data-lyv="${i}" title="Mostrar/ocultar">${fxi(o.visible === false ? '<path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3 3.8M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/>' : '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')}</button><button data-lyl="${i}" title="Travar">${fxi(o.bloqueado ? '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>' : '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>')}</button></div>`; };
   let h = '';
   const soltos = objs.filter(o => !o.isFrame && !dono.has(o)).reverse(); soltos.forEach(o => h += linha(o, 0));
@@ -564,11 +572,12 @@ function fxProps() {
   if (!o) {
     if (!h) h += `<div class="fx-h">Documento</div><div class="pp">${cor('bg', c.backgroundColor, 'Fundo da área')}</div>
       <div class="fx-h">Nova prancheta</div><div class="pp prs">${FX_PRESETS.slice(0, 9).map((p, i) => `<button data-np="${i}"><span>${p[0]}</span><b>${p[1]}×${p[2]}</b></button>`).join('')}</div>
+      ${fxEstilosDocHTML()}<div class="fx-h">Arquivo</div><div class="pp"><div class="tbt"><button data-ac="salvaArq">${fxi('<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>')}<span>Salvar no computador (.mesa)</span></button><button data-ac="abreArq">${fxi('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')}<span>Abrir arquivo</span></button></div></div>
       <div class="fx-h">Atalhos</div><div class="pp atl"><span><kbd>V</kbd> mover</span><span><kbd>A</kbd> pontos</span><span><kbd>F</kbd> prancheta</span><span><kbd>P</kbd> caneta</span><span><kbd>T</kbd> texto</span><span><kbd>C</kbd> recortar</span><span><kbd>E</kbd> borracha</span><span><kbd>W</kbd> varinha</span><span><kbd>espaço</kbd> mão</span><span><kbd>⌥</kbd> distâncias</span><span><kbd>⌘D</kbd> duplicar</span><span><kbd>⌘G</kbd> agrupar</span><span><kbd>⌥⌘G</kbd> prancheta</span><span><kbd>⌥⌘M</kbd> máscara</span><span><kbd>⇧1</kbd> ver tudo</span><span><kbd>⇧2</kbd> ver seleção</span><span><kbd>1–0</kbd> opacidade</span><span><kbd>⌘E</kbd> exportar</span><span><kbd>⌘R</kbd> réguas</span><span><kbd>⌘;</kbd> guias</span><span><kbd>⌘J</kbd> duplicar</span><span><kbd>⌘7</kbd> máscara</span><span><kbd>⌘8</kbd> unir</span><span><kbd>⇧⌘O</kbd> contornos</span><span><kbd>X</kbd> troca cor/borda</span><span><kbd>Z</kbd> lupa</span><span><kbd>Tab</kbd> esconde painéis</span><span><kbd>[ ]</kbd> pincel</span></div><p class="mut2 small" style="padding:0 12px">Arraste da régua para criar uma linha-guia. Arraste a guia de volta para a régua para apagar.</p>`;
     el.innerHTML = h; return fxLigaProps();
   }
   const multi = o.type === 'activeSelection'; const tipo = o.isFrame ? 'frame' : o.type; const objs = multi ? o.getObjects() : [o];
-  const temFill = !['line', 'image', 'activeSelection', 'group'].includes(o.type) && !(o.type === 'path' && !o.fill && !o.grad);
+  const temFill = !['line', 'image', 'video', 'activeSelection', 'group'].includes(o.type) && !(o.type === 'path' && !o.fill && !o.grad);
   const vetoriais = objs.filter(x => fxEhVetor(x) && !x.isFrame);
   h += `<div class="fx-h">${multi ? objs.length + ' selecionados' : (TIPO[tipo] || ['Objeto'])[0]}${o.nome && !multi ? ` <span class="mut2">· ${esc(o.nome)}</span>` : ''}</div>
   <div class="pp">${btns([['al-esq', 'Alinhar à esquerda', '<path d="M4 3v18M8 7h12v4H8zM8 14h7v4H8z"/>'], ['al-cen', 'Centralizar na horizontal', '<path d="M12 3v18M6 7h12v4H6zM8.5 14h7v4h-7z"/>'], ['al-dir', 'Alinhar à direita', '<path d="M20 3v18M4 7h12v4H4zM9 14h7v4H9z"/>'], ['al-top', 'Alinhar ao topo', '<path d="M3 4h18M7 8h4v12H7zM14 8h4v7h-4z"/>'], ['al-mei', 'Centralizar na vertical', '<path d="M3 12h18M7 6h4v12H7zM14 8.5h4v7h-4z"/>'], ['al-bai', 'Alinhar embaixo', '<path d="M3 20h18M7 4h4v12H7zM14 9h4v7h-4z"/>']].concat(objs.length > 2 ? [['dist-h', 'Distribuir na horizontal', '<path d="M4 4v16M20 4v16M9 8h6v8H9z"/>'], ['dist-v', 'Distribuir na vertical', '<path d="M4 4h16M4 20h16M8 9h8v6H8z"/>']] : []))}
@@ -576,28 +585,33 @@ function fxProps() {
   ${o.isFrame ? '' : `<div class="g4"><label><span>Ângulo</span><input class="in" data-p="angle" value="${num(o.angle)}"></label>${o.type === 'rect' ? `<label><span>Cantos</span><input class="in" data-p="rx" value="${num(o.rx)}"></label>` : '<span></span>'}<span></span>${btns([['girar90', 'Girar 90°', '<path d="M20 12a8 8 0 1 1-3-6.3M20 4v5h-5"/>']], 'style="margin:0;align-self:end"')}</div>`}
   ${sl('opacity', num(o.opacity * 100), 0, 100, 1, 'Opacidade', '%')}
   ${o.isFrame || multi ? '' : `<label class="pc"><span>Mesclagem</span><select class="in" data-p="globalCompositeOperation">${FX_MODOS.map(([v, n]) => `<option value="${v}" ${(o.globalCompositeOperation || 'source-over') === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`}</div>`;
-  if (o.isFrame) h += `<div class="fx-h">Prancheta</div><div class="pp"><label class="pc"><span>Nome</span><input class="in" data-p="nome" value="${esc(o.nome || '')}"></label>${cor('fill', typeof o.fill === 'string' ? o.fill : '#FFFFFF', 'Fundo')}${amostras('fill')}<div class="prs mini">${FX_PRESETS.slice(0, 8).filter(p => !p[3]).map(p => `<button data-rs="${FX_PRESETS.indexOf(p)}">${p[1]}×${p[2]}</button>`).join('')}</div></div>`;
+  if (o.isFrame) h += `<div class="fx-h">Prancheta</div><div class="pp"><label class="pc"><span>Nome</span><input class="in" data-p="nome" value="${esc(o.nome || '')}"></label>${cor('fill', typeof o.fill === 'string' ? o.fill : '#FFFFFF', 'Fundo')}${amostras('fill')}<label class="ck"><input type="checkbox" data-clipa ${o.clipa !== false ? 'checked' : ''}> Cortar o que passar da prancheta</label><div class="prs mini">${FX_PRESETS.slice(0, 8).filter(p => !p[3]).map(p => `<button data-rs="${FX_PRESETS.indexOf(p)}">${p[1]}×${p[2]}</button>`).join('')}</div></div>${fxGradeHTML(o)}${fxEfeitosHTML(o)}`;
   if (multi && vetoriais.length >= 2) h += `<div class="fx-h">Combinar formas</div><div class="pp">${tbt([['unir', 'Unir', '<path d="M4 4h10v6h6v10H10v-6H4z"/>'], ['subtrair', 'Subtrair da de baixo', '<path d="M4 4h10v6h-4v4H4z"/><path d="M10 10h10v10H10z" stroke-dasharray="2 2"/>'], ['intersecao', 'Interseção', '<path d="M4 4h10v10H4zM10 10h10v10H10z" stroke-dasharray="2 2"/><path d="M10 10h4v4h-4z" fill="currentColor"/>'], ['excluir', 'Excluir sobreposição', '<path d="M4 4h10v6h-4v4H4zM14 10h6v10H10v-6h4z"/>']])}</div>`;
-  if (multi) h += `<div class="fx-h">Juntar</div><div class="pp">${tbt([['mascara', 'Usar a de baixo como máscara (⌥⌘M)', '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>'], ['agrupar', 'Agrupar (⌘G)', '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>'], ['envolver', 'Envolver em prancheta (⌥⌘G)', '<path d="M7 3v18M17 3v18M3 7h18M3 17h18"/>']])}</div>`;
+  if (multi) h += `<div class="fx-h">Juntar</div><div class="pp">${tbt([['mascara', 'Criar máscara com a de baixo', '<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>'], ['agrupar', 'Agrupar (⌘G)', '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>'], ['envolver', 'Envolver em prancheta (⌥⌘G)', '<path d="M7 3v18M17 3v18M3 7h18M3 17h18"/>']])}</div>`;
   if (!multi && !o.isFrame) {
     if (temFill) {
       const g = o.grad; const tp = g ? g.tipo : (o.fill ? 'solido' : 'nenhum');
       h += `<div class="fx-h">Preenchimento</div><div class="pp"><div class="seg2">${[['solido', 'Sólido'], ['linear', 'Linear'], ['radial', 'Radial'], ['nenhum', 'Nenhum']].map(([k, n]) => `<button data-fill="${k}" class="${tp === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
-      if (tp === 'solido') h += cor('fill', typeof o.fill === 'string' ? o.fill : '', 'Cor') + amostras('fill');
+      if (tp === 'solido') h += cor('fill', typeof o.fill === 'string' ? o.fill : '', fxTemSelTexto(o) ? 'Cor das letras selecionadas' : 'Cor') + amostras('fill');
+      if (tp !== 'nenhum') h += fxEstilosCorHTML('fill');
       if (g) h += cor('g1', g.c1, 'Cor inicial') + cor('g2', g.c2, 'Cor final') + (g.tipo === 'linear' ? sl('gang', g.ang || 0, 0, 360, 1, 'Ângulo', '°') : '') + amostras('g1');
       h += `</div>`;
     }
-    if (o.type !== 'image' && o.type !== 'group') {
+    if (o.type !== 'image' && o.type !== 'video' && o.type !== 'group') {
       const tr = o.strokeDashArray ? (o.strokeDashArray[0] <= (o.strokeWidth || 1) ? 'pont' : 'trac') : 'sol';
-      h += `<div class="fx-h">Borda</div><div class="pp">${cor('stroke', o.stroke, 'Cor')}${sl('strokeWidth', num(o.strokeWidth, 1), 0, 80, 0.5, 'Espessura', 'px')}
+      h += `<div class="fx-h">Borda</div><div class="pp">${cor('stroke', o.stroke, 'Cor')}${sl('strokeWidth', o.stroke ? num(o.strokeWidth, 1) : 0, 0, 80, 0.5, 'Espessura', 'px')}
       ${o.stroke && o.strokeWidth ? `<div class="g4"><label style="grid-column:span 2"><span>Traço</span><select class="in" data-tr="dash"><option value="sol" ${tr === 'sol' ? 'selected' : ''}>Contínuo</option><option value="trac" ${tr === 'trac' ? 'selected' : ''}>Tracejado</option><option value="pont" ${tr === 'pont' ? 'selected' : ''}>Pontilhado</option></select></label><label style="grid-column:span 2"><span>Pontas</span><select class="in" data-tr="cap">${[['butt', 'Retas'], ['round', 'Redondas'], ['square', 'Quadradas']].map(([v, n]) => `<option value="${v}" ${o.strokeLineCap === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label style="grid-column:span 2"><span>Cantos</span><select class="in" data-tr="join">${[['miter', 'Vivos'], ['round', 'Redondos'], ['bevel', 'Chanfrados']].map(([v, n]) => `<option value="${v}" ${o.strokeLineJoin === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label style="grid-column:span 2;justify-content:flex-end"><span></span><span class="ck" style="margin:0"><input type="checkbox" data-tr="uni" ${o.strokeUniform ? 'checked' : ''}> Fixa ao escalar</span></label></div>` : ''}</div>`;
     }
-    if (o.type === 'textbox') h += `<div class="fx-h">Texto</div><div class="pp"><label class="pc"><span>Fonte</span><select class="in" data-p="fontFamily">${FX_FONTES.map(f => `<option ${f === o.fontFamily ? 'selected' : ''} style="font-family:'${f}'">${f}</option>`).join('')}</select></label>
-      <div class="g4"><label><span>Tam</span><input class="in" data-p="fontSize" value="${num(o.fontSize * (o.scaleY || 1))}"></label><label style="grid-column:span 2"><span>Peso</span><select class="in" data-p="fontWeight">${[[300, 'Light'], [400, 'Regular'], [500, 'Medium'], [600, 'Semibold'], [700, 'Bold'], [800, 'Extra']].map(([w, n]) => `<option value="${w}" ${+o.fontWeight === w ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label><span>Esp</span><input class="in" data-p="charSpacing" value="${num(o.charSpacing)}" title="Espaço entre letras"></label></div>
-      <div class="g4"><label><span>Linha</span><input class="in" data-p="lineHeight" value="${num(o.lineHeight, 2)}"></label><span></span>${btns([['tx-left', 'Esquerda', '<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>'], ['tx-center', 'Centro', '<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>'], ['tx-right', 'Direita', '<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>']], 'style="grid-column:span 2;margin:0;align-self:end"')}</div>
-      ${btns([['tx-up', 'MAIÚSCULAS', '<path d="M4 18 8 6l4 12M5.5 14h5M14 18V6h3.5a3 3 0 0 1 0 6H14h4a3 3 0 0 1 0 6z"/>'], ['tx-it', 'Itálico', '<path d="M10 5h8M6 19h8M14 5l-4 14"/>'], ['tx-ul', 'Sublinhado', '<path d="M7 4v7a5 5 0 0 0 10 0V4M5 20h14"/>'], ['tx-st', 'Riscado', '<path d="M5 12h14M8 6.5A4 4 0 0 1 12 4c2.5 0 4 1.3 4 3M16 16c0 2.2-1.8 4-4.5 4S7 18.5 7 17"/>']])}
-      ${tbt([['curvas', 'Converter texto em curvas', '<path d="M4 18C8 4 16 20 20 6"/><circle cx="4" cy="18" r="1.6"/><circle cx="20" cy="6" r="1.6"/>']])}</div>`;
+    if (o.type === 'textbox') h += `<div class="fx-h">Texto</div><div class="pp">${fxFonteCampo(o)}
+      <div class="g4"><label><span>Tamanho</span><input class="in" data-p="fontSize" value="${num(o.fontSize * (o.scaleY || 1))}"></label><label style="grid-column:span 2"><span>Peso</span><select class="in" data-p="fontWeight">${[[100, 'Thin'], [200, 'Extra light'], [300, 'Light'], [400, 'Regular'], [500, 'Medium'], [600, 'Semibold'], [700, 'Bold'], [800, 'Extra bold'], [900, 'Black']].map(([w, n]) => `<option value="${w}" ${+o.fontWeight === w ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label><span>Letras</span><input class="in" data-p="charSpacing" value="${num(o.charSpacing)}" title="Espaço entre letras"></label></div>
+      <div class="g4"><label><span>Linha</span><input class="in" data-p="lineHeight" value="${num(o.lineHeight, 2)}" title="Altura da linha"></label><label style="grid-column:span 3"><span>Alinhamento</span>${btns([['tx-left', 'Esquerda', '<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>'], ['tx-center', 'Centro', '<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>'], ['tx-right', 'Direita', '<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>'], ['tx-just', 'Justificado', '<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>']], 'style="margin:0"')}</label></div>
+      <div class="fx-sub">Estilo</div>${btns([['tx-it', 'Itálico', '<path d="M10 5h8M6 19h8M14 5l-4 14"/>'], ['tx-ul', 'Sublinhado', '<path d="M7 4v7a5 5 0 0 0 10 0V4M5 20h14"/>'], ['tx-st', 'Riscado', '<path d="M5 12h14M8 6.5A4 4 0 0 1 12 4c2.5 0 4 1.3 4 3M16 16c0 2.2-1.8 4-4.5 4S7 18.5 7 17"/>'], ['tx-sup', 'Sobrescrito (selecione as letras)', '<path d="M4 19 12 7M4 7l8 12M16 9a2 2 0 1 1 4 0c0 1.5-4 3-4 4h4"/>'], ['tx-sub', 'Subscrito (selecione as letras)', '<path d="M4 5l8 12M4 17 12 5M16 15a2 2 0 1 1 4 0c0 1.5-4 3-4 4h4"/>']], 'style="margin:0"')}
+      <div class="fx-sub">Maiúsculas e minúsculas</div><div class="seg2" style="margin-top:0"><button data-ac="tx-up" title="TUDO MAIÚSCULO">AA</button><button data-ac="tx-low" title="tudo minúsculo">aa</button><button data-ac="tx-tit" title="Primeira Maiúscula">Aa</button></div>
+      ${fxTextoExtrasHTML(o)}
+      <div class="tbt" style="margin-top:10px"><button data-ac="curvas" title="⇧⌘O">${fxi('<path d="M4 18C8 4 16 20 20 6"/><circle cx="4" cy="18" r="1.6"/><circle cx="20" cy="6" r="1.6"/>')}<span>Converter texto em curvas</span></button></div></div>`;
     if (vetoriais.length && o.type !== 'textbox') h += `<div class="fx-h">Vetor</div><div class="pp">${tbt([['pontos', 'Editar pontos (Enter)', '<path d="M4 18C8 4 16 20 20 6"/><rect x="2.5" y="16.5" width="3" height="3"/><rect x="18.5" y="4.5" width="3" height="3"/>']].concat(o.type !== 'path' ? [['curvas', 'Converter em vetor', '<path d="M4 18C8 4 16 20 20 6"/>']] : []))}</div>`;
+    if (o.type === 'group') h += fxGrupoTracoHTML(o);
+    if (o.type === 'video') h += fxVideoHTML(o);
     if (o.clipPath && o.mascara) h += `<div class="fx-h">Máscara</div><div class="pp">${tbt([['soltaMascara', 'Soltar máscara', '<circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5" stroke-dasharray="2 2"/>']])}</div>`;
     if (o.type === 'image') {
       const a = o.ajustes || {};
@@ -607,8 +621,7 @@ function fxProps() {
       <div class="chips">${[['pb', 'P&B'], ['sepia', 'Sépia'], ['inverter', 'Inverter'], ['vintage', 'Vintage'], ['kodachrome', 'Kodachrome'], ['polaroid', 'Polaroid'], ['tecnicolor', 'Technicolor']].map(([k, n]) => `<button data-fl="${k}" class="${a[k] ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="row" style="margin-top:10px"><button class="btn sm" data-ac="reset-img">Zerar ajustes</button></div></div>`;
     }
-    const s = o.shadow;
-    h += `<div class="fx-h">Sombra <label class="ck" style="margin:0 0 0 auto"><input type="checkbox" data-sh="on" ${s ? 'checked' : ''}></label></div>${s ? `<div class="pp"><div class="g4"><label><span>X</span><input class="in" data-shv="offsetX" value="${num(s.offsetX)}"></label><label><span>Y</span><input class="in" data-shv="offsetY" value="${num(s.offsetY)}"></label><label><span>Desf.</span><input class="in" data-shv="blur" value="${num(s.blur)}"></label><label><span>Cor</span><input type="color" class="shc" data-shv="color" value="${fxHex(s.color)}"></label></div>${sl('sombraop', Math.round(new fabric.Color(s.color).getAlpha() * 100), 0, 100, 1, 'Força da sombra', '%')}</div>` : '<div class="pp" style="padding-bottom:4px"></div>'}`;
+    h += fxEfeitosHTML(o);
   }
   h += `<div class="fx-h">Organizar</div><div class="pp">${btns([['frente', 'Trazer para frente (⌥⌘])', '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/>'], ['fundo', 'Enviar para trás (⌥⌘[)', '<rect x="4" y="4" width="12" height="12" rx="2"/><path d="M20 8v10a2 2 0 0 1-2 2H8"/>'], ['duplicar', 'Duplicar (⌘D)', '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'], ['virarH', 'Espelhar na horizontal (⇧H)', '<path d="M12 3v18M8 7l-5 5 5 5M16 7l5 5-5 5"/>'], ['virarV', 'Espelhar na vertical (⇧V)', '<path d="M3 12h18M7 8l5-5 5 5M7 16l5 5 5-5"/>'], [o.type === 'group' ? 'desagrupar' : 'travar', o.type === 'group' ? 'Desagrupar (⇧⌘G)' : 'Travar (⇧⌘L)', o.type === 'group' ? '<rect x="3" y="3" width="8" height="8" rx="1" stroke-dasharray="2 2"/><rect x="13" y="13" width="8" height="8" rx="1"/>' : '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'], ['apagar', 'Apagar', '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>']])}</div>`;
   h += `<div class="fx-h">Exportar</div><div class="pp"><div class="g4"><label style="grid-column:span 2"><span>Formato</span><select class="in" id="qxf"><option value="png">PNG</option><option value="jpeg">JPG</option><option value="svg">SVG</option><option value="pdf">PDF</option><option value="pdfv">PDF vetorial</option><option value="ai">AI (Illustrator)</option>${o.isFrame ? '<option value="psd">PSD (camadas)</option>' : ''}</select></label><label style="grid-column:span 2"><span>Tamanho</span><select class="in" id="qxm"><option value="1">1x</option><option value="2" selected>2x</option><option value="3">3x</option><option value="4">4x</option></select></label></div><button class="btn sm" data-ac="qexp" style="width:100%;margin-top:8px">${ic('down')}Exportar ${o.isFrame ? esc(o.nome || 'prancheta') : multi ? 'seleção' : 'este objeto'}</button></div>`;
@@ -629,6 +642,7 @@ function fxLigaProps() {
     if (k === 'pincelcor') { ED.cor = v; if (c.freeDrawingBrush) c.freeDrawingBrush.color = v; return; }
     if (!o) return;
     if (k === 'g1' || k === 'g2') { o.grad = { ...o.grad, ['c' + k[1]]: v }; fxGradiente(o); return fim(); }
+    if (fxTemSelTexto(o) && (k === 'fill' || k === 'stroke')) { fxTextoAplica(o, { [k]: v }); return fxSalva(); }
     alvos().forEach(x => { if (k === 'fill') x.grad = null; x.set(k, v); }); if (k === 'stroke' && v && !o.strokeWidth) o.set('strokeWidth', 2); fim();
   };
   $$('[data-c]').forEach(i => { i.oninput = () => { aplicaCor(i.dataset.c, i.value); const t = $(`[data-ch="${i.dataset.c}"]`); if (t) t.value = i.value.toUpperCase(); }; i.onchange = () => { fxHist(); if (i.dataset.c === 'stroke') fxProps(); }; });
@@ -650,6 +664,8 @@ function fxLigaProps() {
     else if (k === 'left' || k === 'top') { const n = +v, d = n - o[k]; o.set(k, n); if (o.isFrame) fxDentro(o).forEach(x => { x.set(k, x[k] + d); x.setCoords(); }); }
     else if (k === 'angle') o.rotate(+v);
     else if (k === 'rx') o.set({ rx: +v, ry: +v });
+    else if (k === 'fontSize' && fxTemSelTexto(o)) fxTextoAplica(o, { fontSize: +v / (o.scaleY || 1) });
+    else if (k === 'fontWeight' && fxTemSelTexto(o)) { fxTextoAplica(o, { fontWeight: +v }); }
     else if (k === 'fontSize') o.set({ fontSize: +v / (o.scaleY || 1) });
     else if (k === 'fontFamily') { o.set('fontFamily', v); document.fonts.load(`${o.fontWeight} 40px "${v}"`).then(() => { o.initDimensions && o.initDimensions(); c.requestRenderAll(); }); }
     else if (k === 'fontWeight') { o.set(k, +v); document.fonts.load(`${v} 40px "${o.fontFamily}"`).then(() => { o.initDimensions && o.initDimensions(); c.requestRenderAll(); }); }
@@ -684,11 +700,21 @@ function fxLigaProps() {
     if (a.startsWith('sel-')) return ({ 'sel-apaga': fxSelApaga, 'sel-mantem': () => fxSelApaga(true), 'sel-inverte': fxSelInverte, 'sel-limpa': () => { ED.sel = null; c.requestRenderAll(); fxProps(); } })[a]();
     if (a.startsWith('crop-')) return a === 'crop-ok' ? fxCropAplica() : fxCropSai(false);
     if (a.startsWith('no-')) return fxNosAcao(a);
+    if (a === 'salvaArq') return fxSalvaArquivo();
+    if (a === 'abreArq') return $('#fxabrir').click();
+    if (['tx-just', 'tx-sup', 'tx-sub', 'tx-low', 'tx-tit'].includes(a)) return fxTextoAcao(o, a);
+    if (fxTemSelTexto(o) && ['tx-it', 'tx-ul', 'tx-st'].includes(a)) { const st = o.getSelectionStyles(o.selectionStart, o.selectionEnd); const k = { 'tx-it': 'fontStyle', 'tx-ul': 'underline', 'tx-st': 'linethrough' }[a]; const atual = st.length && st.every(x => a === 'tx-it' ? x.fontStyle === 'italic' : x[k]); fxTextoAplica(o, { [k]: a === 'tx-it' ? (atual ? 'normal' : 'italic') : !atual }); fxHist(); return fxSalva(); }
     if (a.startsWith('tx-')) { const m = { 'tx-left': ['textAlign', 'left'], 'tx-center': ['textAlign', 'center'], 'tx-right': ['textAlign', 'right'] }[a]; if (m) o.set(m[0], m[1]); if (a === 'tx-up') { o.__orig = o.__orig || o.text; o.set('text', o.text === o.text.toUpperCase() && o.__orig ? o.__orig : o.text.toUpperCase()); } if (a === 'tx-it') o.set('fontStyle', o.fontStyle === 'italic' ? 'normal' : 'italic'); if (a === 'tx-ul') o.set('underline', !o.underline); if (a === 'tx-st') o.set('linethrough', !o.linethrough); fim(); return fxHist(); }
     fxAcao(a);
   });
   $$('[data-np]').forEach(b => b.onclick = () => { const p = FX_PRESETS[+b.dataset.np]; const fs = fxFrames(); const x = fs.length ? Math.max(...fs.map(f => f.left + f.getScaledWidth())) + 80 : 0; const n = p[3] || 1; let ultimo; for (let k = 0; k < n; k++) { const f = fxNovoFrame(p[3] ? `${p[0].split(' (')[0]} ${k + 1}` : p[0], x + k * (p[1] + 80), fs.length ? fs[0].top : 0, p[1], p[2]); c.add(f); f.sendToBack(); ultimo = f; } fxEnquadra(fxLimites(c.getObjects()), true); });
   $$('[data-rs]').forEach(b => b.onclick = () => { const p = FX_PRESETS[+b.dataset.rs]; o.set({ width: p[1], height: p[2], scaleX: 1, scaleY: 1 }); o.setCoords(); fim(); fxHist(); fxProps(); });
+  fxLigaEstilos(o);
+  if (o && o.type === 'textbox') fxLigaTexto(o);
+  if (o && o.isFrame) { fxLigaGrade(o); $$('[data-clipa]').forEach(i => i.onchange = () => { o.clipa = i.checked; c.requestRenderAll(); fxHist(); fxSalva(); }); }
+  if (o && o.type !== 'activeSelection') fxLigaEfeitos(o);
+  if (o && o.type === 'video') fxLigaVideo(o);
+  if (o && o.type === 'group') fxLigaGrupoTraco(o);
 }
 function fxFiltros(o) {
   const F = fabric.Image.filters, a = o.ajustes || {}, f = [];
@@ -740,10 +766,10 @@ function fxExportar(sel) {
   const alvo = fs.length ? fs : [{ __livre: true }];
   modal(`<h2>Exportar</h2><p class="sub">${fs.length ? fs.length + ' prancheta' + (fs.length > 1 ? 's' : '') : 'Tudo que está na área (sem prancheta)'}</p>
   ${fs.length > 1 ? `<div class="exl">${fs.map((f, i) => `<label><input type="checkbox" name="f${i}" checked> ${esc(f.nome || 'Prancheta ' + (i + 1))}</label>`).join('')}</div>` : ''}
-  <div class="two"><label class="f"><span>Formato</span><select class="in" name="fmt"><option value="png">PNG</option><option value="jpeg">JPG</option><option value="svg">SVG (vetor)</option><option value="pdf">PDF imagem${fs.length > 1 ? ' (uma página por prancheta)' : ''}</option><option value="pdfv">PDF vetorial (para gráfica)</option><option value="ai">AI (Illustrator, vetorial)</option>${fs.length ? '<option value="psd">PSD com camadas (Photoshop)</option>' : ''}</select></label><label class="f"><span>Tamanho</span><select class="in" name="mult"><option value="1">1x</option><option value="2">2x</option><option value="3">3x</option><option value="0.5">0,5x</option></select></label></div>
+  <div class="two"><label class="f"><span>Formato</span><select class="in" name="fmt"><option value="png">PNG</option><option value="jpeg">JPG</option><option value="svg">SVG (vetor)</option><option value="pdf">PDF imagem${fs.length > 1 ? ' (uma página por prancheta)' : ''}</option><option value="pdfv">PDF vetorial (para gráfica)</option><option value="ai">AI (Illustrator, vetorial)</option>${fs.length ? '<option value="psd">PSD com camadas (Photoshop)</option>' : ''}<option value="mesa">Arquivo da Mesa (.mesa, todas as páginas)</option></select></label><label class="f"><span>Tamanho</span><select class="in" name="mult"><option value="1">1x</option><option value="2">2x</option><option value="3">3x</option><option value="0.5">0,5x</option></select></label></div>
   <div class="acts"><button class="btn" data-x>Cancelar</button><button class="btn pri">${ic('down')}Baixar</button></div>`, async d => {
     const escolhidas = alvo.filter((f, i) => fs.length <= 1 || d['f' + i]); if (!escolhidas.length) return toast('Escolha pelo menos uma.');
     const caixas = escolhidas.map(f => f.__livre ? fxLimites(ED.canvas.getObjects()) : fxCaixa(f));
-    fecha(); fxGera(caixas, d.fmt, +d.mult, nome, null, escolhidas.filter(f => !f.__livre));
+    fecha(); if (d.fmt === 'mesa') return fxSalvaArquivo(); fxGera(caixas, d.fmt, +d.mult, nome, null, escolhidas.filter(f => !f.__livre));
   });
 }
