@@ -189,6 +189,30 @@ body.quieto .rise,body.quieto main.entra{animation:none}
 .dot,.proc .pb .n{transition:background .25s,border-color .25s,transform .2s}
 .dot:active,.proc .pb:active{transform:scale(.92)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.resumo{padding:18px;margin-bottom:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 1.4fr;gap:18px;align-items:end}
+.resumo .num{overflow-wrap:anywhere}
+b,h1,h2,.kc b,.li .tx b{overflow-wrap:anywhere}
+@media (max-width:1100px){.resumo{grid-template-columns:repeat(3,minmax(0,1fr))}.resumo .chart{grid-column:1/-1}}
+@media (max-width:820px){
+  .resumo{grid-template-columns:1fr 1fr}.resumo>div:first-child{grid-column:1/-1}
+  .resumo .num{font-size:21px!important}
+  .tile .v{font-size:20px}
+  .li{flex-wrap:wrap;align-items:flex-start}.li .tx{flex-basis:calc(100% - 46px)}.li>.btn,.li>a.btn{margin-left:42px}
+  .tblw .tbl thead{display:none}
+  .tblw .tbl tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 14px;border-bottom:1px solid var(--line2)}
+  .tblw .tbl tr:last-child{border-bottom:0}
+  .tblw .tbl td{padding:0;border:0}
+  .tblw .tbl td.r{text-align:left}
+  .tblw .tbl td:last-child{grid-column:1/-1;margin-top:8px}
+  .tblw .tbl td:last-child .row{justify-content:flex-start!important}
+  .tblw .tbl td.hm{display:none}
+  .head h1{font-size:24px}
+  .kan{grid-template-columns:repeat(var(--cols,5),minmax(240px,82vw));scroll-snap-type:x mandatory}.col{scroll-snap-align:start}
+  .titlein{font-size:21px}
+  .proc .pb{min-width:140px}
+  .etapa{flex-wrap:wrap}.etapa .in[data-et]{flex:1;min-width:0}.etapa .in[data-etp]{width:100px!important}
+}
 </style>
 </head>
 <body>
@@ -508,7 +532,7 @@ function tAndamento(P) {
 }
 function tCobrancas(P, c) {
   const bs = S.cobrancas.filter(b => b.projeto_id === P.id);
-  return `<div class="card" style="margin-bottom:16px">${bs.length ? tabelaCob(bs, false) : `<div class="empty">${P.aceite ? 'Sem cobranças neste projeto.' : 'As cobranças são criadas sozinhas quando o cliente aceita a proposta, conforme a forma de pagamento.'}</div>`}</div>
+  return `<div class="card" style="margin-bottom:16px">${bs.length ? `<div class="tblw">${tabelaCob(bs, false)}</div>` : `<div class="empty">${P.aceite ? 'Sem cobranças neste projeto.' : 'As cobranças são criadas sozinhas quando o cliente aceita a proposta, conforme a forma de pagamento.'}</div>`}</div>
   ${P.status !== 'rascunho' ? `<form id="fcob" class="card" style="padding:18px"><div class="sec-t">Cobrança avulsa</div><div class="three"><label class="f"><span>Descrição</span><input class="in" name="descricao" required placeholder="Ex.: Rodada extra de ajustes"></label><label class="f"><span>Valor (R$)</span><input class="in" name="valor" required inputmode="decimal"></label><label class="f"><span>Vencimento</span><input class="in" type="date" name="vencimento" required value="${hoje()}"></label></div><button class="btn sm">${ic('plus')}Criar cobrança</button></form>` : ''}`;
 }
 function tabelaCob(bs, comProj) {
@@ -541,13 +565,13 @@ function vCobrancas() {
   const meses = []; for (let i = 5; i >= 0; i--) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); const k = d.toISOString().slice(0, 7); meses.push([d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''), S.cobrancas.filter(b => b.status === 'paga' && (b.paga_em || '').slice(0, 7) === k).reduce((a, b) => a + +b.valor, 0)]); }
   const max = Math.max(1, ...meses.map(m => m[1]));
   return `<div class="head"><div><h1>Cobranças</h1><p>O Pix cai direto na sua conta. Quando o dinheiro entrar, clique em Recebi.</p></div></div>
-  <div class="card rise" style="padding:18px;margin-bottom:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 1.4fr;gap:18px;align-items:end">
+  <div class="card rise resumo">
     <div><div class="small mut">Recebido no mês</div><div class="num" style="font-size:26px;font-weight:500;letter-spacing:-.02em" data-conta="${rec.reduce((a, b) => a + +b.valor, 0)}">${brl(rec.reduce((a, b) => a + +b.valor, 0))}</div></div>
     <div><div class="small mut">Em aberto</div><div class="num" style="font-size:26px;font-weight:500;letter-spacing:-.02em" data-conta="${ab.reduce((a, b) => a + +b.valor, 0)}">${brl(ab.reduce((a, b) => a + +b.valor, 0))}</div></div>
     <div><div class="small mut">Vencido</div><div class="num" style="font-size:26px;font-weight:500;letter-spacing:-.02em;color:${venc.length ? 'var(--bad)' : 'inherit'}" data-conta="${venc.reduce((a, b) => a + +b.valor, 0)}">${brl(venc.reduce((a, b) => a + +b.valor, 0))}</div></div>
     <div class="chart">${meses.map(m => `<div><i style="height:${Math.round(m[1] / max * 100)}%" title="${brl(m[1])}"></i><span>${m[0]}</span></div>`).join('')}</div>
   </div>
-  <div class="card rise" style="--d:1">${ord.length ? tabelaCob(ord, true) : '<div class="empty">Nenhuma cobrança ainda. Elas nascem quando um cliente aceita uma proposta.</div>'}</div>`;
+  <div class="card rise" style="--d:1">${ord.length ? `<div class="tblw">${tabelaCob(ord, true)}</div>` : '<div class="empty">Nenhuma cobrança ainda. Elas nascem quando um cliente aceita uma proposta.</div>'}</div>`;
 }
 /* ---------- meu estúdio ---------- */
 function vEstudio() {
