@@ -11,7 +11,7 @@ create table if not exists public.est_studios (
   pix_chave   text not null default '',
   pix_nome    text not null default '',
   pix_cidade  text not null default '',
-  cor         text not null default '#FF5A1F',
+  cor         text not null default '#FF6A2B',
   logo_url    text not null default '',
   plano       text not null default 'gratis',
   created_at  timestamptz not null default now(),

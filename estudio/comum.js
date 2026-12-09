@@ -1,6 +1,6 @@
-/* Sede · código comum ao app do estúdio e à sala do cliente */
+/* Mesa Criativa · código comum ao app do estúdio e à sala do cliente */
 window.SEDE = (function () {
-  const APP = 'Sede';
+  const APP = 'Mesa Criativa';
   const SB_URL = 'https://wymujobqugqukpigmulr.supabase.co';
   const SB_KEY = 'sb_publishable_UOGA2K0C2KkHRiynIoCtdQ_ajJqf24u';
   const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });

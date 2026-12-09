@@ -3,148 +3,196 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sede · o seu estúdio num lugar só</title>
+<title>Mesa Criativa · o estúdio inteiro num lugar só</title>
 <meta name="description" content="Clientes, propostas, aceite, cobrança Pix e a sala do cliente. Feito para estúdios criativos brasileiros.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
 <style>
-.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
-.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 14px;border-right:1px solid var(--line);background:#F8F7F4}
-.brand{display:flex;align-items:baseline;gap:8px;padding:0 10px 22px}
-.brand b{font:400 30px/1 var(--serif);letter-spacing:-.02em}
-.brand i{width:8px;height:8px;border-radius:50%;background:var(--ac);display:inline-block}
-.studio-n{padding:0 10px 14px;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nav a{display:flex;align-items:center;gap:11px;height:40px;padding:0 10px;border-radius:10px;text-decoration:none;color:var(--ink2);font-weight:500;font-size:14.5px}
-.nav a svg{width:18px;height:18px;opacity:.7}
-.nav a:hover{background:rgba(22,21,20,.04)}
-.nav a.on{background:var(--card);box-shadow:var(--sh);color:var(--ink)}
-.nav a.on svg{opacity:1;color:var(--ac)}
-.nav .badge{margin-left:auto;font-size:11.5px;background:var(--ac);color:#fff;border-radius:999px;padding:1px 7px}
+.app{display:grid;grid-template-columns:56px 224px 1fr;min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0;border-right:1px solid var(--line2);background:#080808}
+.rail .home{width:34px;height:34px;border-radius:9px;background:#F2F2F2;color:#0B0B0B;display:grid;place-items:center;font-weight:600;font-size:13px;letter-spacing:-.03em;text-decoration:none;margin-bottom:6px}
+.rail .av{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:600;font-size:12.5px;color:#fff;cursor:pointer;position:relative;flex:none;border:0}
+.rail .av:hover{outline:2px solid #333;outline-offset:2px}
+.rail .av b{position:absolute;top:-4px;right:-4px;min-width:15px;height:15px;border-radius:99px;background:var(--ac);font-size:9.5px;display:grid;place-items:center;padding:0 3px;border:2px solid #080808}
+.rail .add{width:30px;height:30px;border-radius:8px;border:1px dashed #333;background:transparent;color:var(--mut);display:grid;place-items:center;cursor:pointer}
+.rail .add svg{width:14px;height:14px}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:12px 10px;border-right:1px solid var(--line2);background:var(--panel)}
+.ws{display:flex;align-items:center;gap:9px;padding:6px 8px 14px}
+.ws .lg{width:26px;height:26px;border-radius:7px;background:var(--ac);display:grid;place-items:center;font-weight:600;font-size:12px;color:#fff;flex:none}
+.ws div{min-width:0}
+.ws b{display:block;font-weight:500;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ws span{display:block;font-size:11.5px;color:var(--mut)}
+.nav a{display:flex;align-items:center;gap:10px;height:32px;padding:0 9px;border-radius:8px;text-decoration:none;color:var(--ink2);font-size:13.5px;margin-bottom:1px}
+.nav a svg{width:16px;height:16px;color:var(--mut)}
+.nav a:hover{background:var(--hover)}
+.nav a.on{background:#202020;color:var(--ink)}
+.nav a.on svg{color:var(--ink)}
+.nav .badge{margin-left:auto;font-size:11px;color:var(--mut)}
+.nav .badge.hot{color:#fff;background:var(--ac);border-radius:99px;padding:0 6px}
 .side .grow{flex:1}
-.plan{margin:0 4px 12px;padding:14px;border-radius:12px;background:var(--ink);color:#fff}
-.plan .t{font-size:12px;opacity:.6;text-transform:uppercase;letter-spacing:.06em}
-.plan .v{font:400 22px/1.15 var(--serif);margin:4px 0 10px}
-.plan .btn{width:100%;height:34px;font-size:13px}
-.me{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:13px;color:var(--mut)}
+.plan{margin:0 2px 10px;padding:12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.plan .t{font-size:11.5px;color:var(--mut)}
+.plan .v{font-size:13.5px;font-weight:500;margin:2px 0 10px}
+.plan .meter{height:4px;background:#262626;border-radius:9px;margin-bottom:10px;overflow:hidden}.plan .meter i{display:block;height:100%;background:var(--ac)}
+.plan .btn{width:100%}
+.me{display:flex;align-items:center;gap:8px;padding:4px 8px;font-size:12px;color:var(--mut)}
 .me span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-main{padding:34px 44px 80px;max-width:1180px;width:100%}
-.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:26px;flex-wrap:wrap}
-.head h1{font:400 44px/1 var(--serif);letter-spacing:-.02em}
-.head p{margin:8px 0 0;color:var(--mut)}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px}
-.tile{padding:18px 18px 16px}
-.tile .k{font-size:13px;color:var(--mut);font-weight:500}
-.tile .v{font:400 34px/1.1 var(--serif);margin:8px 0 2px}
-.tile .d{font-size:12.5px;color:var(--mut)}
-.tile.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
-.tile.dark .k,.tile.dark .d{color:rgba(255,255,255,.6)}
-.sec-t{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 12px}
+.mainw{min-width:0}
+.topbar{position:sticky;top:0;z-index:5;height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 22px;border-bottom:1px solid var(--line2);background:rgba(11,11,11,.85);backdrop-filter:blur(10px)}
+.topbar .tt{display:flex;align-items:center;gap:9px;font-weight:500;font-size:14px;min-width:0}
+.topbar .tt svg{width:16px;height:16px;color:var(--mut)}
+.topbar .tt a{color:var(--mut);text-decoration:none}.topbar .tt a:hover{color:var(--ink)}
+main{padding:24px 22px 80px;max-width:1240px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.head h1{font-size:28px;line-height:1.15;font-weight:500;letter-spacing:-.03em}
+.head p{margin:6px 0 0;color:var(--mut)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.tile{padding:16px}
+.tile .k{font-size:12.5px;color:var(--mut)}
+.tile .v{font-size:24px;font-weight:500;letter-spacing:-.02em;margin:6px 0 2px}
+.tile .d{font-size:12px;color:var(--mut2)}
+.tile.hl .v{color:var(--ac)}
+.sec-t{font-size:12.5px;font-weight:500;color:var(--mut);margin:0 0 10px}
 .list{overflow:hidden}
-.li{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--line2)}
+.li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line2)}
 .li:first-child{border-top:0}
-.li .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--line2)}
-.li .ic svg{width:18px;height:18px}
+.li .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;background:#202020}
+.li .ic svg{width:15px;height:15px}
 .li .tx{flex:1;min-width:0}
 .li .tx b{font-weight:500;display:block}
-.li .tx span{font-size:13px;color:var(--mut)}
-.empty{padding:34px;text-align:center;color:var(--mut)}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.step{padding:18px;position:relative}
-.step .n{font:400 30px/1 var(--serif);color:var(--ac)}
-.step b{display:block;margin:10px 0 4px;font-weight:600}
-.step p{margin:0 0 14px;font-size:13.5px;color:var(--mut)}
-.step.done{opacity:.55}
-.step.done .n::after{content:" ✓";font-family:var(--sans);font-size:16px;color:var(--ok)}
-/* clientes */
-.kan{display:grid;grid-template-columns:repeat(5,minmax(180px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
-.col{background:rgba(22,21,20,.035);border-radius:var(--r);padding:10px;min-height:200px}
-.col h4{margin:4px 6px 10px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;color:var(--ink2)}
-.kc{padding:12px 13px;margin-bottom:8px;cursor:pointer;border-radius:12px}
-.kc:hover{border-color:#cfcac2}
-.kc b{display:block;font-weight:500}
-.kc span{font-size:12.5px;color:var(--mut)}
+.li .tx span{font-size:12.5px;color:var(--mut)}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.step{padding:16px}
+.step .n{width:24px;height:24px;border-radius:50%;border:1px solid #3A3A3A;display:grid;place-items:center;font-size:12px;font-weight:500}
+.step b{display:block;margin:12px 0 3px;font-weight:500}
+.step p{margin:0 0 12px;font-size:12.5px;color:var(--mut)}
+.step.done{opacity:.5}.step.done .n{background:var(--ok);border-color:var(--ok);color:#0B0B0B}
+/* quadros (clientes e projetos) */
+.kan{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(210px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px;align-items:start}
+.col{background:#111;border:1px solid var(--line2);border-radius:var(--r);padding:8px;min-height:160px}
+.col h4{margin:4px 6px 10px;font-size:12.5px;font-weight:500;display:flex;align-items:center;gap:7px;color:var(--ink2)}
+.col h4 i{width:3px;height:12px;border-radius:2px;background:var(--c,#555)}
+.col h4 span{color:var(--mut2);font-weight:400}
+.kc{padding:11px 12px;margin-bottom:8px;cursor:pointer;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.kc:hover{border-color:#333;background:#181818}
+.kc b{display:block;font-weight:500;font-size:13.5px}
+.kc .meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;color:var(--mut)}
+.kc .tag{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.kc .tag i{width:12px;height:12px;border-radius:3px;flex:none}
+.kc .tag span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc .foot{border-top:1px solid var(--line2);margin-top:10px;padding-top:8px;font-size:11.5px;color:var(--mut2);display:flex;justify-content:space-between}
+.kc select.in{height:28px;font-size:12px;margin-top:8px;background-color:#111}
 /* tabela */
 .tbl{width:100%;border-collapse:collapse}
-.tbl th{text-align:left;font-size:12.5px;font-weight:500;color:var(--mut);padding:12px 16px;border-bottom:1px solid var(--line)}
-.tbl td{padding:14px 16px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.tbl th{text-align:left;font-size:12px;font-weight:500;color:var(--mut);padding:10px 14px;border-bottom:1px solid var(--line)}
+.tbl td{padding:12px 14px;border-bottom:1px solid var(--line2);vertical-align:middle}
 .tbl tr:last-child td{border-bottom:0}
-.tbl tr.clk{cursor:pointer}
-.tbl tr.clk:hover td{background:#FBFAF8}
 .tbl .r{text-align:right}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:22px;overflow-x:auto}
-.tabs a{padding:10px 14px;text-decoration:none;color:var(--mut);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;cursor:pointer}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto}
+.tabs a{padding:9px 12px;text-decoration:none;color:var(--mut);font-weight:500;font-size:13.5px;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;cursor:pointer}
+.tabs a:hover{color:var(--ink2)}
 .tabs a.on{color:var(--ink);border-color:var(--ink)}
-.filters{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
-.filters button{height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:13px}
-.filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 /* editor */
-.ed{display:grid;grid-template-columns:1fr 320px;gap:22px;align-items:start}
-.ed .pane{padding:22px}
-.ed .aside{position:sticky;top:20px;display:flex;flex-direction:column;gap:14px}
-.ed .aside .card{padding:18px}
+.ed{display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:start}
+.ed .pane{padding:20px}
+.ed .aside{position:sticky;top:70px;display:flex;flex-direction:column;gap:12px}
+.ed .aside .card{padding:16px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
-.ia{background:linear-gradient(180deg,#FFF6F1,#fff);border:1px solid #FFD9C7;border-radius:var(--r);padding:18px;margin-bottom:20px}
-.ia h3{font:400 22px/1.2 var(--serif);margin-bottom:4px}
-.ia p{margin:0 0 12px;font-size:13.5px;color:var(--mut)}
-.saved{font-size:12.5px;color:var(--mut)}
-.titlein{border:0;background:transparent;font:400 40px/1.1 var(--serif);letter-spacing:-.02em;width:100%;padding:0;outline:none;color:var(--ink)}
-.titlein:focus{background:rgba(255,255,255,.6)}
-.etapa{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line2)}
+.ia{background:linear-gradient(180deg,rgba(255,106,43,.10),rgba(255,106,43,.02));border:1px solid rgba(255,106,43,.28);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.ia h3{font-size:15px;margin-bottom:3px;display:flex;align-items:center;gap:7px}
+.ia h3 svg{width:16px;height:16px;color:var(--ac)}
+.ia p{margin:0 0 12px;font-size:12.5px;color:var(--mut)}
+.saved{font-size:12px;color:var(--mut2)}
+.titlein{border:0;background:transparent;font:500 26px/1.2 var(--sans);letter-spacing:-.03em;width:100%;padding:2px 0;outline:none;color:var(--ink);border-radius:6px}
+.titlein:focus{background:#141414}
+.proc{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px}
+.proc .pb{flex:1;min-width:150px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.proc .pb .n{width:22px;height:22px;border-radius:50%;background:#262626;display:grid;place-items:center;font-size:11.5px;font-weight:600;flex:none}
+.proc .pb b{display:block;font-weight:500;font-size:13px}.proc .pb span{font-size:11.5px;color:var(--mut)}
+.proc .pb.and{border-color:rgba(255,106,43,.5)}.proc .pb.and .n{background:var(--ac);color:#fff}
+.proc .pb.ok{opacity:.6}.proc .pb.ok .n{background:var(--ok);color:#0B0B0B}
+.etapa{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line2)}
 .etapa:first-child{border-top:0}
-.etapa .dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;cursor:pointer;background:#fff}
+.etapa .dot{width:22px;height:22px;border-radius:50%;border:1.5px solid #3A3A3A;display:grid;place-items:center;flex:none;cursor:pointer;background:transparent}
 .etapa .dot.and{border-color:var(--ac);background:var(--ac-soft)}
-.etapa .dot.ok{border-color:var(--ok);background:var(--ok);color:#fff}
-.etapa .dot svg{width:14px;height:14px}
-.etapa .in{height:36px}
-.bar{height:8px;background:var(--line2);border-radius:99px;overflow:hidden}
+.etapa .dot.ok{border-color:var(--ok);background:var(--ok);color:#0B0B0B}
+.etapa .dot svg{width:12px;height:12px}
+.etapa .in{height:32px}
+.bar{height:6px;background:#222;border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ac);border-radius:99px;transition:width .4s}
 .sw{display:flex;gap:10px;flex-wrap:wrap}
-.sw label{display:flex;flex-direction:column;gap:6px;align-items:center;font-size:12px;color:var(--mut)}
-.sw input[type=color]{width:64px;height:64px;border:1px solid var(--line);border-radius:14px;padding:0;background:none;cursor:pointer}
+.sw label{display:flex;flex-direction:column;gap:6px;align-items:center;font-size:11.5px;color:var(--mut)}
+.sw input[type=color]{width:58px;height:58px;border:1px solid var(--line);border-radius:12px;padding:0;background:none;cursor:pointer}
 .sw input[type=color]::-webkit-color-swatch-wrapper{padding:0}
-.sw input[type=color]::-webkit-color-swatch{border:0;border-radius:13px}
-.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line2);font-size:14px}
+.sw input[type=color]::-webkit-color-swatch{border:0;border-radius:11px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line2);font-size:13px}
 .kv:first-child{border-top:0}
 .kv span{color:var(--mut)}
+.chart{display:flex;align-items:flex-end;gap:10px;height:120px;padding:4px 4px 0}
+.chart div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.chart i{width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#46C072,rgba(70,192,114,.25));min-height:3px}
+.chart span{font-size:11px;color:var(--mut2)}
 /* modal */
-.ov{position:fixed;inset:0;background:rgba(22,21,20,.35);display:grid;place-items:center;padding:20px;z-index:50;animation:fi .15s}
-.md{width:min(540px,100%);max-height:90vh;overflow:auto;padding:26px;border-radius:18px;background:#fff;box-shadow:0 30px 80px -20px rgba(0,0,0,.35);animation:pu .2s}
-.md h2{font:400 30px/1.1 var(--serif);margin-bottom:6px}
-.md .sub{color:var(--mut);margin:0 0 20px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:20px;z-index:50;animation:fi .15s}
+.md{width:min(520px,100%);max-height:90vh;overflow:auto;padding:22px;border-radius:14px;background:#141414;border:1px solid #2A2A2A;box-shadow:0 30px 80px -20px rgba(0,0,0,.9);animation:pu .2s}
+.md h2{font-size:20px;margin-bottom:4px}
+.md .sub{color:var(--mut);margin:0 0 18px;font-size:13.5px}
 .md .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
 @keyframes fi{from{opacity:0}}@keyframes pu{from{opacity:0;transform:translateY(8px) scale(.98)}}
 /* auth */
-.auth{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
-.auth .art{background:var(--ink);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
-.auth .art h1{font:400 64px/1 var(--serif);letter-spacing:-.03em;max-width:560px}
-.auth .art h1 em{color:var(--ac)}
-.auth .art ul{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:10px;color:rgba(255,255,255,.75)}
-.auth .art li::before{content:"→ ";color:var(--ac)}
-.auth .art .ring{position:absolute;right:-180px;bottom:-180px;width:520px;height:520px;border-radius:50%;border:1px solid rgba(255,255,255,.08);box-shadow:0 0 0 60px rgba(255,255,255,.02),0 0 0 120px rgba(255,255,255,.015)}
-.auth .frm{display:grid;place-items:center;padding:40px}
-.auth form{width:min(380px,100%)}
-.auth form h2{font:400 36px/1.1 var(--serif);margin-bottom:6px}
-.auth .sw2{margin-top:16px;font-size:14px;color:var(--mut)}
+.auth{min-height:100vh;display:flex;flex-direction:column}
+.auth .tb{height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 32px;border-bottom:1px solid var(--line2)}
+.auth .tb b{font-weight:600;font-size:15px;letter-spacing:-.02em}
+.auth .hero{text-align:center;padding:64px 20px 30px}
+.auth .hero h1{font-size:clamp(34px,5.4vw,60px);line-height:1.04;letter-spacing:-.045em;font-weight:500;max-width:780px;margin:0 auto}
+.auth .hero h1 em{font-style:normal;color:var(--ac)}
+.auth .hero p{color:var(--mut);font-size:16px;margin:18px auto 0;max-width:520px}
+.auth .frm{display:flex;justify-content:center;padding:10px 20px 60px}
+.auth form{width:min(380px,100%);padding:24px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.auth form h2{font-size:18px;margin-bottom:4px}
+.auth .sw2{margin-top:14px;font-size:13px;color:var(--mut)}
 .auth .sw2 a{color:var(--ink);font-weight:500;cursor:pointer}
-#boot{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);font:400 32px var(--serif)}
+.auth .feats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 20px 40px}
+.auth .feats span{padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:12.5px;color:var(--ink2)}
+#boot{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);font-weight:500;color:var(--mut)}
 .mob{display:none}
-@media (max-width:980px){.tiles{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}.ed{grid-template-columns:1fr}.ed .aside{position:static}}
-@media (max-width:760px){
-  .app{grid-template-columns:1fr}.side{display:none}
-  .mob{display:flex;position:fixed;bottom:0;left:0;right:0;background:rgba(248,247,244,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:40;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-  .mob a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);text-decoration:none;padding:4px}
-  .mob a svg{width:20px;height:20px}.mob a.on{color:var(--ac)}
-  main{padding:22px 16px 100px}.head h1{font-size:34px}.two,.three{grid-template-columns:1fr}
-  .auth{grid-template-columns:1fr}.auth .art{padding:32px 24px}.auth .art h1{font-size:44px}
+@media (max-width:1100px){.tiles{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}.ed{grid-template-columns:1fr}.ed .aside{position:static}}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}.side,.rail{display:none}
+  .mob{display:flex;position:fixed;bottom:0;left:0;right:0;background:rgba(15,15,15,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:40;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .mob a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:var(--mut);text-decoration:none;padding:4px}
+  .mob a svg{width:19px;height:19px}.mob a.on{color:var(--ink)}
+  main{padding:18px 14px 100px}.topbar{padding:0 14px}.two,.three{grid-template-columns:1fr}
   .tbl .hm{display:none}
 }
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes entra{from{opacity:0}to{opacity:1}}
+.rise{animation:rise .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0) * 45ms)}
+main.entra{animation:entra .25s ease both}
+body.quieto .rise,body.quieto main.entra{animation:none}
+.kc,.card,.btn,.nav a,.proc .pb,.rail .av{transition:transform .18s cubic-bezier(.2,.7,.2,1),background .15s,border-color .15s,box-shadow .2s}
+.kc:hover{transform:translateY(-2px);box-shadow:0 12px 28px -14px rgba(0,0,0,.9)}
+.proc .pb:hover{transform:translateY(-2px);border-color:#3A3A3A}
+.rail .av:hover{transform:scale(1.08)}
+.kc.arrasta{opacity:.4;transform:rotate(-1.5deg) scale(.98)}
+.col.alvo{border-color:#3A3A3A;background:#151515}
+.chart i{transition:height .7s cubic-bezier(.2,.7,.2,1)}
+.tile{position:relative;overflow:hidden}
+.tile::after{content:"";position:absolute;inset:0;background:radial-gradient(400px 120px at var(--mx,50%) -20%,rgba(255,255,255,.05),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+.tile:hover::after{opacity:1}
+.auth .hero h1 em{background:linear-gradient(90deg,#FF6A2B,#FFB38A,#FF6A2B);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brilho 6s linear infinite}
+@keyframes brilho{to{background-position:200% 0}}
+.dot,.proc .pb .n{transition:background .25s,border-color .25s,transform .2s}
+.dot:active,.proc .pb:active{transform:scale(.92)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="boot">Sede</div>
+<div id="boot">Mesa Criativa</div>
 <div id="root"></div>
 <div id="modal"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -152,7 +200,7 @@ main{padding:34px 44px 80px;max-width:1180px;width:100%}
 <script src="comum.js"></script>
 <script>
 const { APP, sb, esc, brl, dataBR, hoje, linhas, soDig, zap, pix, qrSvg, copiar, toast, erro } = SEDE;
-const FUNDADOR_LINK = 'mailto:contato@edsonmota.com?subject=' + encodeURIComponent('Quero ser Fundador da Sede');
+const FUNDADOR_LINK = 'mailto:contato@edsonmota.com?subject=' + encodeURIComponent('Quero ser Fundador da Mesa Criativa');
 const ETAPAS_PADRAO = 'Imersão | 1 semana\nEstratégia | 1 semana\nCriação | 2 semanas\nApresentação | 3 dias\nAjustes e entrega | 1 semana';
 const FUNIL = ['Lead', 'Conversa', 'Proposta', 'Fechado', 'Perdido'];
 const ST = {
@@ -206,6 +254,39 @@ async function salvarProj(P, campos) {
   if (error) { toast('Não salvou: ' + erro(error)); return false; } P.updated_at = patch.updated_at; return true;
 }
 
+/* ---------- visual: cores dos clientes, animações, arrastar ---------- */
+const PAL = ['#FF6A2B', '#7B95FF', '#46C072', '#E8A93C', '#C46BFF', '#2EC4C4', '#F2655A', '#E36BB0', '#9AA84A'];
+const corDe = id => { let h = 0; for (const ch of String(id || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return PAL[h % PAL.length]; };
+const ini = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+let ultimaTela = '';
+function anima() {
+  const tela = S.view + '|' + (S.id || '') + '|' + (S.user ? 1 : 0) + '|' + (S.view === 'projeto' ? S.tab : '');
+  const nova = tela !== ultimaTela; ultimaTela = tela;
+  if (!nova) { document.body.classList.add('quieto'); return; }
+  document.body.classList.remove('quieto');
+  const main = $('main'); if (main) { main.classList.remove('entra'); void main.offsetWidth; main.classList.add('entra'); }
+  $$('main .tile, main .step, main .col, main .li').forEach((el, i) => { el.classList.add('rise'); el.style.setProperty('--d', Math.min(i, 12)); });
+  $$('main .kc').forEach((el, i) => { el.classList.add('rise'); el.style.setProperty('--d', Math.min(2 + i * .5, 10)); });
+  $$('[data-conta]').forEach(el => contar(el));
+  $$('.bar i, .chart i, .meter i').forEach(el => { const w = el.style.width, h = el.style.height; if (w) { el.style.width = '0'; requestAnimationFrame(() => requestAnimationFrame(() => el.style.width = w)); } if (h && el.parentElement.parentElement.classList.contains('chart')) { el.style.height = '0'; requestAnimationFrame(() => requestAnimationFrame(() => el.style.height = h)); } });
+}
+function contar(el) {
+  const alvo = +el.dataset.conta || 0; if (!alvo) return; const t0 = performance.now(), dur = 900;
+  const passo = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = el.dataset.int ? Math.round(alvo * e) : brl(alvo * e); if (k < 1) requestAnimationFrame(passo); };
+  requestAnimationFrame(passo);
+}
+document.addEventListener('mousemove', e => { const t = e.target.closest && e.target.closest('.tile'); if (t) { const r = t.getBoundingClientRect(); t.style.setProperty('--mx', (e.clientX - r.left) + 'px'); } });
+let arrastando = null;
+document.addEventListener('dragstart', e => { const k = e.target.closest('[data-drag]'); if (!k) return; arrastando = k.dataset.drag; k.classList.add('arrasta'); e.dataTransfer.effectAllowed = 'move'; });
+document.addEventListener('dragend', e => { $$('.arrasta').forEach(x => x.classList.remove('arrasta')); $$('.col.alvo').forEach(x => x.classList.remove('alvo')); });
+document.addEventListener('dragover', e => { const c = e.target.closest('[data-col]'); if (!c || !arrastando) return; e.preventDefault(); $$('.col.alvo').forEach(x => x !== c && x.classList.remove('alvo')); c.classList.add('alvo'); });
+document.addEventListener('drop', async e => {
+  const c = e.target.closest('[data-col]'); if (!c || !arrastando) return; e.preventDefault();
+  const cl = cli(arrastando); arrastando = null; if (!cl.id || cl.etapa === c.dataset.col) return render();
+  cl.etapa = c.dataset.col; document.body.classList.add('quieto'); render();
+  const { error } = await sb.from('est_clientes').update({ etapa: cl.etapa }).eq('id', cl.id); if (error) toast(erro(error)); else toast(`${cl.nome} agora está em ${cl.etapa}.`);
+});
+
 /* ---------- navegação ---------- */
 function rota() {
   const h = location.hash.replace(/^#\/?/, '').split('/');
@@ -220,46 +301,58 @@ const ir = h => { location.hash = '#/' + h; };
 const NAV = [['inicio', 'Início', 'home'], ['clientes', 'Clientes', 'users'], ['projetos', 'Propostas e projetos', 'doc'], ['cobrancas', 'Cobranças', 'wallet'], ['estudio', 'Meu estúdio', 'gear']];
 function render() {
   const r = $('#root');
-  if (!S.user) { r.innerHTML = vAuth(); return bindAuth(); }
+  if (!S.user) { r.innerHTML = vAuth(); bindAuth(); return anima(); }
   if (!S.studio) { r.innerHTML = `<div class="empty" style="padding:80px 20px">Não conseguimos carregar seus dados. Confira a internet e <a href="" onclick="location.reload()">tente de novo</a>.</div>`; return; }
-  if (!S.studio.nome) { r.innerHTML = vBoasVindas(); return; }
-  const vencidas = S.cobrancas.filter(b => b.status === 'aberta' && (b.avisou_pago_em || b.vencimento < hoje())).length;
+  if (!S.studio.nome) { r.innerHTML = vBoasVindas(); return anima(); }
+  const alerta = S.cobrancas.filter(b => b.status === 'aberta' && (b.avisou_pago_em || b.vencimento < hoje())).length;
   const navAtivo = S.view === 'projeto' ? 'projetos' : S.view;
   const views = { inicio: vInicio, clientes: vClientes, projetos: vProjetos, projeto: vProjeto, cobrancas: vCobrancas, estudio: vEstudio };
   const body = (views[S.view] || vInicio)();
+  const nav = NAV.find(n => n[0] === navAtivo) || NAV[0];
+  const P = S.view === 'projeto' && proj(S.id);
+  const cont = { clientes: S.clientes.length, projetos: S.projetos.filter(p => ['rascunho', 'enviada', 'em_andamento'].includes(p.status)).length, cobrancas: alerta };
+  const acao = { inicio: ['novaProposta', 'Nova proposta'], clientes: ['novoCliente', 'Novo cliente'], projetos: ['novaProposta', 'Nova proposta'], cobrancas: null, estudio: null, projeto: null }[S.view];
+  const s = S.studio;
   r.innerHTML = `<div class="app">
+  <aside class="rail">
+    <a class="home" href="#/inicio" title="Início">MC</a>
+    ${S.clientes.filter(c => c.etapa !== 'Perdido').slice(0, 9).map(c => { const n = S.cobrancas.filter(b => b.status === 'aberta' && b.avisou_pago_em && (proj(b.projeto_id) || {}).cliente_id === c.id).length; return `<button class="av" style="background:${corDe(c.id)}" data-a="verCliente" data-id="${c.id}" title="${esc(c.nome)}">${esc(ini(c.nome))}${n ? `<b>${n}</b>` : ''}</button>`; }).join('')}
+    <button class="add" data-a="novoCliente" title="Novo cliente">${ic('plus')}</button>
+  </aside>
   <aside class="side">
-    <div class="brand"><b>${APP}</b><i></i></div>
-    <div class="studio-n">${esc(S.studio.nome)}</div>
-    <nav class="nav">${NAV.map(([k, n, i]) => `<a href="#/${k}" class="${navAtivo === k ? 'on' : ''}">${ic(i)}${n}${k === 'cobrancas' && vencidas ? `<span class="badge">${vencidas}</span>` : ''}</a>`).join('')}</nav>
+    <div class="ws"><div class="lg">${esc(ini(s.nome))}</div><div><b>${esc(s.nome)}</b><span>${APP}</span></div></div>
+    <nav class="nav">${NAV.map(([k, n, i]) => `<a href="#/${k}" class="${navAtivo === k ? 'on' : ''}">${ic(i)}${n}${cont[k] ? `<span class="badge ${k === 'cobrancas' ? 'hot' : ''}">${cont[k]}</span>` : ''}</a>`).join('')}</nav>
     <div class="grow"></div>
-    ${gratis() ? `<div class="plan"><div class="t">Plano grátis</div><div class="v">${S.clientes.length} de 1 cliente</div><a class="btn ac" href="${FUNDADOR_LINK}">Virar Fundador</a></div>`
-      : `<div class="plan"><div class="t">Plano</div><div class="v">${esc(S.studio.plano[0].toUpperCase() + S.studio.plano.slice(1))}</div></div>`}
+    ${gratis() ? `<div class="plan"><div class="t">Plano grátis</div><div class="v">${Math.min(S.clientes.length, 1)} de 1 cliente</div><div class="meter"><i style="width:${Math.min(S.clientes.length, 1) * 100}%"></i></div><a class="btn ac sm" href="${FUNDADOR_LINK}">Virar Fundador</a></div>`
+      : `<div class="plan"><div class="t">Plano</div><div class="v">${esc(s.plano[0].toUpperCase() + s.plano.slice(1))} · clientes ilimitados</div></div>`}
     <div class="me"><span>${esc(S.user.email)}</span><button class="btn ghost sm" data-a="sair" title="Sair">${ic('out')}</button></div>
   </aside>
-  <main>${body}</main>
+  <div class="mainw">
+    <div class="topbar"><div class="tt">${ic(nav[2])}${P ? `<a href="#/projetos">${nav[1]}</a><span class="mut">/</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(P.titulo)}</span>` : nav[1]}</div>
+      <div class="row">${acao ? `<button class="btn pri sm" data-a="${acao[0]}">${ic('plus')}${acao[1]}</button>` : ''}</div></div>
+    <main>${body}</main>
+  </div>
   <nav class="mob">${NAV.map(([k, n, i]) => `<a href="#/${k}" class="${navAtivo === k ? 'on' : ''}">${ic(i)}${n.split(' ')[0]}</a>`).join('')}</nav>
   </div>`;
-  depois();
+  depois(); anima();
 }
-
 /* ---------- auth ---------- */
 function vAuth() {
   const m = S.authMode;
-  const t = { entrar: ['Entrar', 'Bom te ver de novo.'], criar: ['Criar conta grátis', 'Seu primeiro cliente é por nossa conta.'], esqueci: ['Recuperar senha', 'Mandamos um link para o seu e-mail.'], nova: ['Nova senha', 'Escolha uma senha nova.'] }[m];
+  const t = { entrar: ['Entrar', 'Use o mesmo acesso da Mesa Criativa.'], criar: ['Criar conta grátis', 'Seu primeiro cliente é por nossa conta.'], esqueci: ['Recuperar senha', 'Mandamos um link para o seu e-mail.'], nova: ['Nova senha', 'Escolha uma senha nova.'] }[m];
   return `<div class="auth">
-  <div class="art"><div class="brand" style="padding:0"><b style="color:#fff">${APP}</b><i></i></div>
-    <div><h1>O estúdio inteiro, <em>do primeiro oi ao Pix.</em></h1>
-    <ul><li>Proposta pronta a partir da conversa com o cliente</li><li>Aceite com nome e CPF, sem imprimir nada</li><li>Cobrança por Pix direto na sua conta</li><li>Uma sala para o cliente acompanhar o projeto</li></ul></div>
-    <div class="small" style="color:rgba(255,255,255,.45)">Versão de teste. Feito no Brasil para estúdios criativos.</div><div class="ring"></div></div>
-  <div class="frm"><form id="fa">
-    <h2>${t[0]}</h2><p class="mut" style="margin:0 0 22px">${t[1]}</p>
+  <div class="tb"><b>${APP}</b><span class="small mut">Versão de teste</span></div>
+  <div class="hero"><h1 class="rise">Onde o estúdio, o cliente e o Pix <em>trabalham juntos.</em></h1>
+    <p class="rise" style="--d:1">Da primeira conversa ao último pagamento: proposta, aceite, cobrança e a sala do cliente, num lugar só.</p></div>
+  <div class="frm"><form id="fa" class="rise" style="--d:2">
+    <h2>${t[0]}</h2><p class="mut small" style="margin:0 0 18px">${t[1]}</p>
     ${m !== 'nova' ? `<label class="f"><span>E-mail</span><input class="in" type="email" name="email" required autocomplete="email"></label>` : ''}
     ${m !== 'esqueci' ? `<label class="f"><span>Senha</span><input class="in" type="password" name="senha" required minlength="6" autocomplete="${m === 'entrar' ? 'current' : 'new'}-password"></label>` : ''}
-    <button class="btn pri" style="width:100%;height:46px;margin-top:4px">${t[0]}</button>
-    <div class="sw2">${m === 'entrar' ? `Novo por aqui? <a data-m="criar">Criar conta grátis</a><br><a data-m="esqueci" style="font-weight:400">Esqueci minha senha</a>` : m === 'nova' ? '' : `Já tem conta? <a data-m="entrar">Entrar</a>`}</div>
-    <div id="amsg" class="small" style="margin-top:14px"></div>
-  </form></div></div>`;
+    <button class="btn pri" style="width:100%;height:40px;margin-top:4px">${t[0]}</button>
+    <div class="sw2">${m === 'entrar' ? `Novo por aqui? <a data-m="criar">Criar conta grátis</a> · <a data-m="esqueci" style="font-weight:400">Esqueci a senha</a>` : m === 'nova' ? '' : `Já tem conta? <a data-m="entrar">Entrar</a>`}</div>
+    <div id="amsg" class="small" style="margin-top:12px"></div>
+  </form></div>
+  <div class="feats rise" style="--d:3"><span>Proposta escrita pela IA</span><span>Aceite com nome e CPF</span><span>Pix direto na sua conta</span><span>Sala do cliente sem senha</span><span>Kit de marca</span></div></div>`;
 }
 function bindAuth() {
   $$('[data-m]').forEach(a => a.onclick = () => { S.authMode = a.dataset.m; render(); });
@@ -285,9 +378,9 @@ async function entrar(session) {
 
 /* ---------- boas-vindas ---------- */
 function vBoasVindas() {
-  return `<div style="min-height:100vh;display:grid;place-items:center;padding:24px"><form class="card" id="fbv" style="width:min(520px,100%);padding:30px">
-  <div class="brand" style="padding:0 0 18px"><b>${APP}</b><i></i></div>
-  <h2 class="serif" style="font-size:36px;line-height:1.05;margin-bottom:6px">Vamos montar a sede do seu estúdio.</h2>
+  return `<div style="min-height:100vh;display:grid;place-items:center;padding:24px"><form class="card rise" id="fbv" style="width:min(480px,100%);padding:26px">
+  <div class="small mut" style="margin-bottom:14px">${APP}</div>
+  <h2 style="font-size:26px;line-height:1.15;margin-bottom:6px;letter-spacing:-.03em">Vamos montar a sede do seu estúdio.</h2>
   <p class="mut" style="margin:0 0 22px">Leva um minuto. Dá para mudar tudo depois em Meu estúdio.</p>
   <label class="f"><span>Nome do estúdio ou seu nome profissional</span><input class="in" name="nome" required autofocus placeholder="Ex.: Estúdio Prumo"></label>
   <label class="f"><span>Seu WhatsApp</span><input class="in" name="whatsapp" inputmode="tel" placeholder="(11) 99999-9999"><small>Aparece para o cliente na sala do projeto.</small></label>
@@ -316,12 +409,12 @@ function vInicio() {
   ];
   const fezTudo = passos.every(p => p[2]);
   return `<div class="head"><div><h1>${oi}, ${esc(s.nome.split(' ')[0])}.</h1><p>${at.length ? `Tem ${at.length} ${at.length > 1 ? 'coisas pedindo' : 'coisa pedindo'} atenção hoje.` : 'Tudo em ordem por aqui.'}</p></div>
-    <div class="row"><button class="btn" data-a="novoCliente">${ic('plus')}Cliente</button><button class="btn pri" data-a="novaProposta">${ic('plus')}Proposta</button></div></div>
+</div>
   <div class="tiles">
-    <div class="card tile dark"><div class="k">A receber</div><div class="v num">${brl(abertas.reduce((a, b) => a + +b.valor, 0))}</div><div class="d">${abertas.length} cobrança${abertas.length !== 1 ? 's' : ''} em aberto</div></div>
-    <div class="card tile"><div class="k">Recebido no mês</div><div class="v num">${brl(recebido)}</div><div class="d">confirmado por você</div></div>
-    <div class="card tile"><div class="k">Propostas na rua</div><div class="v num">${brl(rua.reduce((a, p) => a + +p.valor, 0))}</div><div class="d">${rua.length} esperando resposta</div></div>
-    <div class="card tile"><div class="k">Projetos em andamento</div><div class="v num">${andam.length}</div><div class="d">${S.projetos.filter(p => p.status === 'concluido').length} concluídos</div></div>
+    <div class="card tile hl"><div class="k">A receber</div><div class="v num" data-conta="${abertas.reduce((a, b) => a + +b.valor, 0)}">${brl(abertas.reduce((a, b) => a + +b.valor, 0))}</div><div class="d">${abertas.length} cobrança${abertas.length !== 1 ? 's' : ''} em aberto</div></div>
+    <div class="card tile"><div class="k">Recebido no mês</div><div class="v num" data-conta="${recebido}">${brl(recebido)}</div><div class="d">confirmado por você</div></div>
+    <div class="card tile"><div class="k">Propostas na rua</div><div class="v num" data-conta="${rua.reduce((a, p) => a + +p.valor, 0)}">${brl(rua.reduce((a, p) => a + +p.valor, 0))}</div><div class="d">${rua.length} esperando resposta</div></div>
+    <div class="card tile"><div class="k">Projetos em andamento</div><div class="v num" data-conta="${andam.length}" data-int="1">${andam.length}</div><div class="d">${S.projetos.filter(p => p.status === 'concluido').length} concluídos</div></div>
   </div>
   ${fezTudo ? '' : `<div class="sec-t">Primeiros passos</div><div class="steps" style="margin-bottom:28px">${passos.map((p, i) => `<div class="card step ${p[2] ? 'done' : ''}"><div class="n">${i + 1}</div><b>${p[0]}</b><p>${p[1]}</p>${p[2] ? '' : p[5] ? `<button class="btn sm" data-a="${p[5]}">${p[4]}</button>` : `<a class="btn sm" href="${p[3]}">${p[4]}</a>`}</div>`).join('')}</div>`}
   <div class="sec-t">O que pede atenção</div>
@@ -330,8 +423,9 @@ function vInicio() {
 
 /* ---------- clientes ---------- */
 function vClientes() {
-  return `<div class="head"><div><h1>Clientes</h1><p>Do primeiro contato ao fechamento. Mude a etapa pelo seletor do card.</p></div><button class="btn pri" data-a="novoCliente">${ic('plus')}Novo cliente</button></div>
-  <div class="kan">${FUNIL.map(f => { const cs = S.clientes.filter(c => c.etapa === f); return `<div class="col"><h4>${f}<span class="mut">${cs.length}</span></h4>${cs.map(c => { const ps = S.projetos.filter(p => p.cliente_id === c.id); return `<div class="card kc" data-a="verCliente" data-id="${c.id}"><b>${esc(c.nome)}</b><span>${esc(c.empresa || c.origem || '')}</span>${ps.length ? `<div class="small" style="margin-top:6px">${brl(ps.reduce((a, p) => a + +p.valor, 0))}</div>` : ''}<select class="in" data-etapa="${c.id}" style="height:30px;margin-top:8px;font-size:12.5px">${FUNIL.map(x => `<option ${x === c.etapa ? 'selected' : ''}>${x}</option>`).join('')}</select></div>`; }).join('')}</div>`; }).join('')}</div>`;
+  const cor = { Lead: '#6B6B6B', Conversa: '#7B95FF', Proposta: '#E8A93C', Fechado: '#46C072', Perdido: '#F2655A' };
+  return `<div class="head"><div><h1>Clientes</h1><p>Arraste o card para mudar de etapa. Clique para ver tudo do cliente.</p></div></div>
+  <div class="kan">${FUNIL.map(f => { const cs = S.clientes.filter(c => c.etapa === f); return `<div class="col" data-col="${f}" style="--c:${cor[f]}"><h4><i></i>${f} <span>${cs.length}</span></h4>${cs.map(c => { const ps = S.projetos.filter(p => p.cliente_id === c.id); return `<div class="kc" draggable="true" data-drag="${c.id}" data-a="verCliente" data-id="${c.id}"><b>${esc(c.nome)}</b><div class="meta"><span class="tag"><i style="background:${corDe(c.id)}"></i><span>${esc(c.empresa || c.origem || 'Sem empresa')}</span></span>${ps.length ? `<span class="num">${brl(ps.reduce((a, p) => a + +p.valor, 0))}</span>` : ''}</div><div class="foot"><span>${ps.length} projeto${ps.length !== 1 ? 's' : ''}</span><span>${c.origem ? esc(c.origem) : ''}</span></div></div>`; }).join('')}</div>`; }).join('')}</div>`;
 }
 function formCliente(c) {
   c = c || {};
@@ -343,20 +437,17 @@ function formCliente(c) {
 
 /* ---------- projetos ---------- */
 function vProjetos() {
-  const F = { todos: () => true, rascunho: p => p.status === 'rascunho', enviada: p => p.status === 'enviada', em_andamento: p => p.status === 'em_andamento', concluido: p => ['concluido', 'recusada'].includes(p.status) };
-  const ps = S.projetos.filter(F[S.filtro] || F.todos);
-  return `<div class="head"><div><h1>Propostas e projetos</h1><p>Toda proposta aceita vira projeto, com etapas, entregas e cobranças.</p></div><button class="btn pri" data-a="novaProposta">${ic('plus')}Nova proposta</button></div>
-  <div class="filters">${[['todos', 'Todos'], ['rascunho', 'Rascunhos'], ['enviada', 'Enviadas'], ['em_andamento', 'Em andamento'], ['concluido', 'Encerrados']].map(([k, n]) => `<button data-f="${k}" class="${S.filtro === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-  <div class="card">${ps.length ? `<table class="tbl"><thead><tr><th>Projeto</th><th class="hm">Cliente</th><th>Status</th><th class="r">Valor</th><th class="hm r">Atualizado</th></tr></thead><tbody>${ps.map(p => `<tr class="clk" data-a="abrir" data-id="${p.id}"><td><b style="font-weight:500">${esc(p.titulo)}</b></td><td class="hm">${esc(cli(p.cliente_id).nome || '')}</td><td><span class="chip ${ST[p.status][1]}">${ST[p.status][0]}</span></td><td class="r num">${brl(p.valor)}</td><td class="hm r mut small">${dataBR(p.updated_at)}</td></tr>`).join('')}</tbody></table>` : `<div class="empty">Nenhuma proposta aqui ainda.<br><br><button class="btn pri" data-a="novaProposta">${ic('plus')}Montar a primeira</button></div>`}</div>`;
+  const cols = [['rascunho', 'Rascunho', '#6B6B6B'], ['enviada', 'Proposta enviada', '#7B95FF'], ['em_andamento', 'Em andamento', '#FF6A2B'], ['concluido', 'Concluído', '#46C072'], ['recusada', 'Recusada', '#F2655A']];
+  if (!S.projetos.length) return `<div class="head"><div><h1>Propostas e projetos</h1><p>Toda proposta aceita vira projeto, com etapas, entregas e cobranças.</p></div></div><div class="card empty rise">Nenhuma proposta ainda.<br><br><button class="btn pri" data-a="novaProposta">${ic('plus')}Montar a primeira</button></div>`;
+  return `<div class="head"><div><h1>Propostas e projetos</h1><p>Toda proposta aceita vira projeto, com etapas, entregas e cobranças.</p></div></div>
+  <div class="kan" style="--cols:5">${cols.map(([k, n, c]) => { const ps = S.projetos.filter(p => p.status === k); return `<div class="col" style="--c:${c}"><h4><i></i>${n} <span>${ps.length}</span></h4>${ps.map(p => { const cl = cli(p.cliente_id); const et = p.etapas || []; const pct = et.length ? Math.round(et.filter(e => e.status === 'concluida').length / et.length * 100) : 0; return `<div class="kc" data-a="abrir" data-id="${p.id}"><b>${esc(p.titulo)}</b><div class="meta"><span class="tag"><i style="background:${corDe(p.cliente_id)}"></i><span>${esc(cl.nome || 'Sem cliente')}</span></span><span class="num">${brl(p.valor)}</span></div>${k === 'em_andamento' && et.length ? `<div class="bar" style="margin-top:10px"><i style="width:${pct}%"></i></div>` : ''}<div class="foot"><span>${k === 'enviada' && p.enviada_em ? 'Enviada ' + dataBR(p.enviada_em) : 'Atualizado ' + dataBR(p.updated_at)}</span>${k === 'em_andamento' ? `<span>${pct}%</span>` : ''}</div></div>`; }).join('')}</div>`; }).join('')}</div>`;
 }
-
 function vProjeto() {
   const P = proj(S.id); if (!P) return `<div class="empty">Projeto não encontrado. <a href="#/projetos">Voltar</a></div>`;
   const c = cli(P.cliente_id); const tab = S.tab;
   const aceito = !!P.aceite;
   const tabs = [['proposta', 'Proposta'], ['andamento', 'Etapas e entregas'], ['cobrancas', 'Cobranças'], ['marca', 'Kit de marca']];
-  return `<div class="row" style="margin-bottom:14px"><a class="btn ghost sm" href="#/projetos">${ic('left')}Propostas e projetos</a></div>
-  <div class="head" style="align-items:flex-start"><div style="flex:1;min-width:280px">
+  return `<div class="head" style="align-items:flex-start"><div style="flex:1;min-width:280px">
     <input class="titlein" data-p="titulo" value="${esc(P.titulo)}" aria-label="Título do projeto">
     <div class="row" style="margin-top:10px"><span class="chip ${ST[P.status][1]}">${ST[P.status][0]}</span><span class="mut">${esc(c.nome || 'Sem cliente')}${c.empresa ? ' · ' + esc(c.empresa) : ''}</span><span class="saved" id="saved"></span></div></div>
     <div class="row">${P.status === 'rascunho' ? `<button class="btn pri" data-a="enviar">${ic('zap')}Enviar proposta</button>` : `<a class="btn" target="_blank" href="${salaUrl(P)}">${ic('eye')}Ver sala do cliente</a><button class="btn" data-a="compartilhar">${ic('link')}Compartilhar</button>`}</div></div>
@@ -401,12 +492,13 @@ function resumoPg(P) {
 }
 function tAndamento(P) {
   const et = P.etapas || []; const feitas = et.filter(e => e.status === 'concluida').length; const pct = et.length ? Math.round(feitas / et.length * 100) : 0;
-  return `<div class="ed"><div class="card pane">
+  return `${et.length ? `<div class="proc">${et.map((e, i) => `<div class="pb ${e.status === 'concluida' ? 'ok' : e.status === 'andamento' ? 'and' : ''} rise" style="--d:${i}" data-a="ciclaEtapa" data-i="${i}" title="Clique para avançar"><div class="n">${e.status === 'concluida' ? ic('check', 'width:12px;height:12px') : i + 1}</div><div><b>${esc(e.nome)}</b><span>${e.status === 'concluida' ? 'Concluída' : e.status === 'andamento' ? 'Em andamento' : esc(e.prazo || 'A fazer')}</span></div></div>`).join('')}</div>` : ''}
+  <div class="ed"><div class="card pane">
     <div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="sec-t" style="margin:0">Etapas</div><span class="small mut">${feitas} de ${et.length} · ${pct}%</span></div>
     <div class="bar" style="margin-bottom:10px"><i style="width:${pct}%"></i></div>
-    ${et.map((e, i) => `<div class="etapa"><div class="dot ${e.status === 'concluida' ? 'ok' : e.status === 'andamento' ? 'and' : ''}" data-a="ciclaEtapa" data-i="${i}" title="Clique para mudar">${e.status === 'concluida' ? ic('check') : ''}</div><input class="in" data-et="${i}" value="${esc(e.nome)}"><input class="in" data-etp="${i}" value="${esc(e.prazo || '')}" style="width:130px" placeholder="prazo"><button class="btn ghost sm" data-a="tiraEtapa" data-i="${i}">${ic('trash')}</button></div>`).join('') || '<div class="mut small" style="padding:10px 0">Sem etapas. Elas vêm da proposta, ou adicione aqui.</div>'}
+    ${et.map((e, i) => `<div class="etapa"><div class="dot ${e.status === 'concluida' ? 'ok' : e.status === 'andamento' ? 'and' : ''}" data-a="ciclaEtapa" data-i="${i}" title="Clique para mudar">${e.status === 'concluida' ? ic('check') : ''}</div><input class="in" data-et="${i}" value="${esc(e.nome)}"><input class="in" data-etp="${i}" value="${esc(e.prazo || '')}" style="width:120px" placeholder="prazo"><button class="btn ghost sm" data-a="tiraEtapa" data-i="${i}">${ic('trash')}</button></div>`).join('') || '<div class="mut small" style="padding:10px 0">Sem etapas. Elas vêm da proposta, ou adicione aqui.</div>'}
     <button class="btn sm" data-a="poeEtapa" style="margin-top:10px">${ic('plus')}Etapa</button>
-    <p class="small mut" style="margin:14px 0 0">Clique na bolinha: vazia (a fazer) → laranja (em andamento) → verde (concluída). O cliente vê na hora.</p>
+    <p class="small mut" style="margin:14px 0 0">Clique no bloco ou na bolinha para avançar: a fazer, em andamento, concluída. O cliente vê na hora.</p>
   </div>
   <div class="aside"><div class="card"><div class="sec-t">Entregas e arquivos</div>
     ${(P.entregas || []).map((e, i) => `<div class="kv"><a href="${esc(e.url)}" target="_blank" style="font-weight:500">${esc(e.nome)}</a><button class="btn ghost sm" data-a="tiraEntrega" data-i="${i}">${ic('trash')}</button></div>`).join('') || '<p class="small mut" style="margin:0 0 10px">Links do Drive, Figma, WeTransfer. Aparecem na sala do cliente.</p>'}
@@ -431,7 +523,7 @@ function msgCobranca(b, p, c) {
   return `Oi, ${(c.nome || '').split(' ')[0]}! Segue o Pix de ${brl(b.valor)} (${b.descricao}) do projeto ${p.titulo}.\n\nPix copia e cola:\n${code}\n\nOu pague pela sala do projeto: ${salaUrl(p)}`;
 }
 function tMarca(P) {
-  const m = P.marca || {}; const cores = m.cores && m.cores.length ? m.cores : ['#161514', '#FF5A1F', '#F3F2EE'];
+  const m = P.marca || {}; const cores = m.cores && m.cores.length ? m.cores : ['#161514', '#FF6A2B', '#F3F2EE'];
   return `<div class="ed"><div class="card pane">
     <div class="sec-t">Cores</div><div class="sw" style="margin-bottom:18px">${cores.map((c, i) => `<label><input type="color" data-cor="${i}" value="${esc(c)}">${esc(c.toUpperCase())}</label>`).join('')}<label><button class="btn" data-a="poeCor" style="width:64px;height:64px;border-radius:14px">${ic('plus')}</button>&nbsp;</label></div>
     <label class="f"><span>Tipografia</span><textarea class="in" data-mk="fontes" rows="2" placeholder="Uma por linha. Ex.: Geist (textos)">${esc((m.fontes || []).join('\n'))}</textarea></label>
@@ -446,13 +538,17 @@ function vCobrancas() {
   const ab = S.cobrancas.filter(b => b.status === 'aberta'); const venc = ab.filter(b => b.vencimento < hoje());
   const mes = hoje().slice(0, 7); const rec = S.cobrancas.filter(b => b.status === 'paga' && (b.paga_em || '').slice(0, 7) === mes);
   const ord = [...S.cobrancas].sort((a, b) => (a.status === 'paga') - (b.status === 'paga') || (!!b.avisou_pago_em) - (!!a.avisou_pago_em) || a.vencimento.localeCompare(b.vencimento));
+  const meses = []; for (let i = 5; i >= 0; i--) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); const k = d.toISOString().slice(0, 7); meses.push([d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''), S.cobrancas.filter(b => b.status === 'paga' && (b.paga_em || '').slice(0, 7) === k).reduce((a, b) => a + +b.valor, 0)]); }
+  const max = Math.max(1, ...meses.map(m => m[1]));
   return `<div class="head"><div><h1>Cobranças</h1><p>O Pix cai direto na sua conta. Quando o dinheiro entrar, clique em Recebi.</p></div></div>
-  <div class="tiles" style="grid-template-columns:repeat(3,1fr)"><div class="card tile dark"><div class="k">A receber</div><div class="v num">${brl(ab.reduce((a, b) => a + +b.valor, 0))}</div><div class="d">${ab.length} em aberto</div></div>
-  <div class="card tile"><div class="k">Vencido</div><div class="v num" style="color:${venc.length ? 'var(--bad)' : 'inherit'}">${brl(venc.reduce((a, b) => a + +b.valor, 0))}</div><div class="d">${venc.length} cobrança${venc.length !== 1 ? 's' : ''}</div></div>
-  <div class="card tile"><div class="k">Recebido no mês</div><div class="v num">${brl(rec.reduce((a, b) => a + +b.valor, 0))}</div><div class="d">${rec.length} pagamento${rec.length !== 1 ? 's' : ''}</div></div></div>
-  <div class="card">${ord.length ? tabelaCob(ord, true) : '<div class="empty">Nenhuma cobrança ainda. Elas nascem quando um cliente aceita uma proposta.</div>'}</div>`;
+  <div class="card rise" style="padding:18px;margin-bottom:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 1.4fr;gap:18px;align-items:end">
+    <div><div class="small mut">Recebido no mês</div><div class="num" style="font-size:26px;font-weight:500;letter-spacing:-.02em" data-conta="${rec.reduce((a, b) => a + +b.valor, 0)}">${brl(rec.reduce((a, b) => a + +b.valor, 0))}</div></div>
+    <div><div class="small mut">Em aberto</div><div class="num" style="font-size:26px;font-weight:500;letter-spacing:-.02em" data-conta="${ab.reduce((a, b) => a + +b.valor, 0)}">${brl(ab.reduce((a, b) => a + +b.valor, 0))}</div></div>
+    <div><div class="small mut">Vencido</div><div class="num" style="font-size:26px;font-weight:500;letter-spacing:-.02em;color:${venc.length ? 'var(--bad)' : 'inherit'}" data-conta="${venc.reduce((a, b) => a + +b.valor, 0)}">${brl(venc.reduce((a, b) => a + +b.valor, 0))}</div></div>
+    <div class="chart">${meses.map(m => `<div><i style="height:${Math.round(m[1] / max * 100)}%" title="${brl(m[1])}"></i><span>${m[0]}</span></div>`).join('')}</div>
+  </div>
+  <div class="card rise" style="--d:1">${ord.length ? tabelaCob(ord, true) : '<div class="empty">Nenhuma cobrança ainda. Elas nascem quando um cliente aceita uma proposta.</div>'}</div>`;
 }
-
 /* ---------- meu estúdio ---------- */
 function vEstudio() {
   const s = S.studio; const teste = s.pix_chave ? pixDe(1, 'TESTESEDE') : '';
@@ -460,7 +556,7 @@ function vEstudio() {
   <div class="ed"><form id="fest" class="card pane">
     <div class="sec-t">Estúdio</div>
     <div class="two"><label class="f"><span>Nome do estúdio</span><input class="in" name="nome" required value="${esc(s.nome)}"></label><label class="f"><span>WhatsApp</span><input class="in" name="whatsapp" value="${esc(s.whatsapp)}" inputmode="tel"></label></div>
-    <div class="two"><label class="f"><span>E-mail de contato</span><input class="in" name="email" type="email" value="${esc(s.email)}"></label><label class="f"><span>Cor de destaque na sala</span><input class="in" name="cor" type="color" value="${esc(s.cor || '#FF5A1F')}" style="padding:4px"></label></div>
+    <div class="two"><label class="f"><span>E-mail de contato</span><input class="in" name="email" type="email" value="${esc(s.email)}"></label><label class="f"><span>Cor de destaque na sala</span><input class="in" name="cor" type="color" value="${esc(s.cor || '#FF6A2B')}" style="padding:4px"></label></div>
     <label class="f"><span>Link do seu logo (opcional)</span><input class="in" name="logo_url" type="url" value="${esc(s.logo_url)}" placeholder="https://"></label>
     <div class="sec-t" style="margin-top:10px">Pix</div>
     <div class="two"><label class="f"><span>Tipo de chave</span><select class="in" name="pix_tipo">${[['cpf', 'CPF'], ['cnpj', 'CNPJ'], ['telefone', 'Celular'], ['email', 'E-mail'], ['aleatoria', 'Chave aleatória']].map(([k, n]) => `<option value="${k}" ${s.pix_tipo === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label class="f"><span>Chave Pix</span><input class="in" name="pix_chave" value="${esc(s.pix_chave)}"></label></div>
@@ -568,7 +664,7 @@ const A = {
   pagar: async el => { const b = S.cobrancas.find(x => x.id === el.dataset.id); const { error } = await sb.from('est_cobrancas').update({ status: 'paga', paga_em: new Date().toISOString() }).eq('id', b.id); if (error) return toast(erro(error)); b.status = 'paga'; b.paga_em = new Date().toISOString(); render(); toast('Recebido. ' + brl(b.valor) + ' no caixa.'); },
   reabrirCob: async el => { const b = S.cobrancas.find(x => x.id === el.dataset.id); await sb.from('est_cobrancas').update({ status: 'aberta', paga_em: null }).eq('id', b.id); b.status = 'aberta'; b.paga_em = null; render(); },
   tiraCob: async el => { if (!confirm('Excluir esta cobrança?')) return; const id = el.dataset.id; const { error } = await sb.from('est_cobrancas').delete().eq('id', id); if (error) return toast(erro(error)); S.cobrancas = S.cobrancas.filter(b => b.id !== id); render(); },
-  poeCor: async () => { const P = proj(S.id); P.marca = P.marca || {}; P.marca.cores = (P.marca.cores && P.marca.cores.length ? P.marca.cores : ['#161514', '#FF5A1F', '#F3F2EE']).concat('#888888'); render(); await salvarProj(P, ['marca']); },
+  poeCor: async () => { const P = proj(S.id); P.marca = P.marca || {}; P.marca.cores = (P.marca.cores && P.marca.cores.length ? P.marca.cores : ['#161514', '#FF6A2B', '#F3F2EE']).concat('#888888'); render(); await salvarProj(P, ['marca']); },
   salvaChave: () => { const v = $('#ckey').value.trim(); v ? localStorage.setItem('sede_claude', v) : localStorage.removeItem('sede_claude'); toast(v ? 'Chave guardada neste navegador.' : 'Chave removida.'); }
 };
 document.addEventListener('click', e => {
@@ -611,7 +707,6 @@ Responda SOMENTE com JSON válido, com as chaves: titulo (curto, sobre o projeto
 
 /* liga os campos depois de cada render */
 function depois() {
-  $$('[data-etapa]').forEach(s => { s.onclick = e => e.stopPropagation(); s.onchange = async () => { const c = cli(s.dataset.etapa); c.etapa = s.value; await sb.from('est_clientes').update({ etapa: s.value }).eq('id', c.id); render(); }; });
   const P = S.view === 'projeto' && proj(S.id);
   if (P) {
     $$('[data-p]').forEach(i => i.oninput = i.onchange = () => { let v = i.value; if (i.dataset.p === 'valor') v = parseFloat(v.replace(/\./g, '').replace(',', '.')) || 0; if (i.dataset.p === 'validade') v = v || null; P[i.dataset.p] = v; marcaSujo(P); if (i.dataset.p === 'cliente_id') render(); });
