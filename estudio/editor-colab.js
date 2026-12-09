@@ -20,13 +20,14 @@ async function fxComentCarrega() {
   if (error) return; ED.coments = data || []; fxTopo(); if (ED.verComent) { fxComentPainel(); ED.canvas.requestRenderAll(); }
 }
 function fxComentAlterna() {
+  if (window.psAlterna && $('#pscm')) return psAlterna('comentarios');
   ED.verComent = !ED.verComent; $('[data-fx=comentarios]').classList.toggle('on', ED.verComent);
   clearInterval(ED.tCm); if (ED.verComent) { fxComentCarrega(); ED.tCm = setInterval(fxComentCarrega, 20000); }
   fxProps(); ED.canvas.requestRenderAll();
 }
 function fxComentRaiz() { return (ED.coments || []).filter(c => !c.pai && c.pagina === ED.pag); }
 function fxComentPainel() {
-  const el = $('#fxprops'); if (!el) return; const raiz = (ED.coments || []).filter(c => !c.pai); const filhos = id => ED.coments.filter(c => c.pai === id);
+  const el = $('#pscm') || $('#fxprops'); if (!el) return; const raiz = (ED.coments || []).filter(c => !c.pai); const filhos = id => ED.coments.filter(c => c.pai === id);
   const abertos = raiz.filter(c => !c.resolvido), feitos = raiz.filter(c => c.resolvido);
   const card = (c, i) => `<div class="cm ${c.resolvido ? 'ok' : ''} ${ED.cmSel === c.id ? 'sel' : ''}" data-cm="${c.id}"><div class="cm-h"><span class="cmpin">${i + 1}</span><b>${esc(c.nome)}</b><span class="mut2">${fxQuando(c.created_at)}</span>${c.pagina !== ED.pag ? `<span class="tagp">${esc((ED.paginas[c.pagina] || {}).nome || 'Outra página')}</span>` : ''}<button data-cm-ok="${c.id}" title="${c.resolvido ? 'Reabrir' : 'Marcar como resolvido'}">${fxi(c.resolvido ? '<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/>' : '<path d="M5 12l4 4 10-10"/>')}</button></div><p>${esc(c.texto)}</p>${filhos(c.id).map(r => `<div class="cm-r"><b>${esc(r.nome)}${r.do_dono ? ' · você' : ''}</b><p>${esc(r.texto)}</p></div>`).join('')}<form class="cm-f" data-cm-resp="${c.id}"><input class="in" name="t" placeholder="Responder"><button class="btn sm">${ic('send')}</button></form></div>`;
   el.innerHTML = `<div class="fx-h">Comentários<button class="fxmini" data-cm-fecha title="Fechar">${fxi('<path d="M6 6l12 12M18 6 6 18"/>')}</button></div>

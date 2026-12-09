@@ -59,7 +59,7 @@ window.SEDE = (function () {
   };
   const erro = e => { const m = (e && (e.message || e.msg)) || String(e || ''); const k = Object.keys(ERROS).find(k => m.includes(k)); return k ? ERROS[k] : m; };
 
-  const LOGO = (px, cor, miolo) => `<svg width="${px || 28}" height="${px || 28}" viewBox="0 0 36 36" aria-label="Mesa Criativa" style="display:block;color:${cor || 'currentColor'}"><path class="lg-c" d="M2.5 11V2.5H11M25 2.5h8.5V11M33.5 25v8.5H25M11 33.5H2.5V25" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect class="lg-m" x="11" y="11" width="14" height="14" rx="4" fill="${miolo || '#FF6A2B'}"/></svg>`;
+  const LOGO = (px, cor, miolo) => `<svg width="${px || 28}" height="${px || 28}" viewBox="0 0 36 36" aria-label="Mesa Criativa" style="display:block;color:${cor || 'currentColor'}"><g class="lg-c" fill="currentColor"><rect x="4" y="6" width="6" height="25" rx="1.6"/><rect x="26" y="6" width="6" height="25" rx="1.6"/></g><path class="lg-m" d="M12.6 6h10.8L18 17.2z" fill="${miolo || 'currentColor'}" stroke="${miolo || 'currentColor'}" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
   const MARCA = px => `<span class="marca">${LOGO(px)}<span>mesa criativa</span></span>`;
   (function () { const l = document.createElement('link'); l.rel = 'icon'; l.href = 'data:image/svg+xml,' + encodeURIComponent(LOGO(64, '#EDEDED').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')); document.head.appendChild(l); })();
   return { LOGO, MARCA, APP, sb, esc, brl, dataBR, hoje, linhas, soDig, zap, pix, qrSvg, copiar, toast, erro };

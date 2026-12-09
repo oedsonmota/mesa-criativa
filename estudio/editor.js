@@ -115,7 +115,7 @@ function fxAbre(it) {
   ED.onResize = tamanho; window.addEventListener('resize', tamanho); tamanho();
   const pronto = () => { try { pronto2(); } catch (e) { console.error(e); toast('Abri o design, mas algo não carregou direito: ' + e.message); } };
   const pronto2 = () => {
-    $('#fxload').remove(); fxHist(true); fxEventos(); fxGuiasLiga(); fxAbasLiga(); fxPaginas(); fxFerramenta('select'); fxCamadas(); fxProps(); setTimeout(() => fxZoomFit(), 30); fxVideoLoop();
+    $('#fxload').remove(); fxHist(true); fxEventos(); fxGuiasLiga(); fxAbasLiga(); if (window.psMonta) psMonta(); fxPaginas(); fxFerramenta('select'); fxCamadas(); fxProps(); setTimeout(() => fxZoomFit(), 30); fxVideoLoop();
     fxFontesDaConta().then(() => { const fs = new Set(canvas.getObjects().filter(o => o.type === 'textbox').map(o => o.fontFamily)); Promise.all([...fs].map(fxCarregaFonte)).then(() => { canvas.getObjects().forEach(o => { if (o.type === 'textbox') { o.initDimensions(); o.dirty = true; } }); canvas.requestRenderAll(); }); });
     if (window.__psdPendente) { const f = window.__psdPendente; window.__psdPendente = null; fxImagem(f); }
   };
@@ -171,7 +171,7 @@ function fxEventos() {
   });
   c.on('object:scaling', e => { fxEncaixeEscala(e); fxPropsLeve(); }); c.on('object:rotating', e => { if (!e.e.shiftKey) { const a = e.target.angle % 360; for (const s of [0, 90, 180, 270, 360]) if (Math.abs(a - s) < 3) e.target.set('angle', s % 360); } fxPropsLeve(); });
   c.on('before:render', () => { if (ED && ED.exportando) return; });
-  c.on('after:render', () => { if (ED && !ED.exportando) fxDesenhaExtras(); });
+  c.on('after:render', () => { if (ED && !ED.exportando) { fxDesenhaExtras(); if (window.psDesenhaExtras) psDesenhaExtras(c.getContext()); } });
   c.on('mouse:wheel', opt => {
     const e = opt.e; e.preventDefault(); e.stopPropagation();
     if (e.ctrlKey || e.metaKey || e.altKey) { let z = c.getZoom() * Math.pow(e.ctrlKey && !e.metaKey && Math.abs(e.deltaY) < 50 ? 0.985 : 0.998, e.deltaY); z = Math.min(64, Math.max(0.02, z)); c.zoomToPoint({ x: e.offsetX, y: e.offsetY }, z); }
@@ -187,6 +187,7 @@ function fxEventos() {
     if (ED.nos) return fxNosDown(opt);
     if (t === 'direct') { const alvo = opt.target || fxAcha(p, o => fxEhVetor(o)); if (alvo && fxEhVetor(alvo)) return fxNosEntra(alvo); return toast('Clique num vetor, forma ou traço para editar os pontos.'); }
     if (ED.crop) return;
+    if (typeof FX_SELF !== 'undefined' && FX_SELF.includes(t)) return psSelDown(opt);
     if (FX_RASTER.includes(t)) return fxPixDown(opt);
     if (t === 'crop') { const im = (opt.target && opt.target.type === 'image') ? opt.target : fxAcha(p, o => o.type === 'image'); if (im) return fxCropEntra(im); return toast('Clique numa imagem para recortar.'); }
     if (t === 'eyedrop') return fxContaGotas();
@@ -217,6 +218,7 @@ function fxEventos() {
     if (ED.nos) return fxNosMove(opt);
     if (ED.arrFrame) { const a = ED.arrFrame, p = c.getPointer(e); let dx = p.x - a.p0.x, dy = p.y - a.p0.y; a.f.set({ left: a.x0 + dx, top: a.y0 + dy }); const ajuste = fxEncaixeMove({ target: a.f, e, manual: true }); a.filhos.forEach(([o, x, y]) => { o.set({ left: x + (a.f.left - a.x0), top: y + (a.f.top - a.y0) }); o.setCoords(); }); a.f.setCoords(); c.requestRenderAll(); fxPropsLeve(); return; }
     if (pan) { const v = c.viewportTransform; v[4] += e.clientX - pan.x; v[5] += e.clientY - pan.y; pan = { x: e.clientX, y: e.clientY }; c.setViewportTransform(v); return; }
+    if (typeof FX_SELF !== 'undefined' && FX_SELF.includes(ED.tool)) return psSelMove(opt);
     if (FX_RASTER.includes(ED.tool)) return fxPixMove(opt);
     if (ED.tool === 'pen') return fxCanetaMove(c.getPointer(e), e.buttons === 1);
     if (e.altKey && ED.tool === 'select') fxMedidaAtualiza(opt);
@@ -236,6 +238,7 @@ function fxEventos() {
     if (ED.nos) return fxNosUp(opt);
     if (ED.arrFrame) { ED.arrFrame = null; ED.guias = []; c.selection = true; fxHist(); fxSalva(); c.requestRenderAll(); return; }
     if (pan) { pan = null; c.selection = ED.tool === 'select'; c.setCursor(ED.tool === 'hand' ? 'grab' : 'default'); return; }
+    if (typeof FX_SELF !== 'undefined' && FX_SELF.includes(ED.tool)) return psSelUp(opt);
     if (FX_RASTER.includes(ED.tool)) return fxPixUp(opt);
     if (ED.tool === 'pen') return fxCanetaSolta();
     if (ED.guias.length) { ED.guias = []; c.requestRenderAll(); }
@@ -266,6 +269,8 @@ function fxEventos() {
     const k = e.key.toLowerCase(), mod = e.metaKey || e.ctrlKey;
     if (ED.crop) { if (k === 'enter') { e.preventDefault(); return fxCropAplica(); } if (k === 'escape') { e.preventDefault(); return fxCropSai(false); } }
     if (ED.nos) { if (k === 'enter' || k === 'escape') { e.preventDefault(); return fxNosSai(); } if (k === 'delete' || k === 'backspace') { e.preventDefault(); return fxNosApaga(); } }
+    if ((k === 'backspace' || k === 'delete') && (e.altKey || mod) && window.psPreenche) { e.preventDefault(); return psPreenche(e.altKey ? ED.cor : ED.corFundo); }
+    if (mod && k === 'j' && ED.sel && window.psSelCamada) { e.preventDefault(); return psSelCamada(); }
     if (ED.sel) { if (k === 'delete' || k === 'backspace') { e.preventDefault(); return fxSelApaga(); } if (k === 'escape') { ED.sel = null; c.requestRenderAll(); return; } if (mod && k === 'i' && e.shiftKey) { e.preventDefault(); return fxSelInverte(); } }
     if (mod && k === 'd' && ED.sel) { e.preventDefault(); ED.sel = null; c.requestRenderAll(); return fxProps(); }
     if (mod && e.altKey && k === 'z') { e.preventDefault(); return fxVolta(false); }
@@ -287,12 +292,22 @@ function fxEventos() {
     if (mod && e.shiftKey && k === '[') { e.preventDefault(); return fxAcao('fundo'); }
     if (k === 'tab' && !mod) { e.preventDefault(); ED.el.classList.toggle('sem-paineis'); setTimeout(ED.onResize, 0); return; }
     if (mod && e.code === 'Backslash') { e.preventDefault(); ED.el.classList.toggle('sem-paineis'); setTimeout(ED.onResize, 0); return; }
-    if (k === 'x' && !mod && e.shiftKey === false && at && !at.isFrame) { e.preventDefault(); fxSelecao().forEach(o => { const f = o.fill, s = o.stroke; if (typeof f === 'object' && f) return; o.set({ fill: s || '', stroke: f || null }); if (o.stroke && !o.strokeWidth) o.set('strokeWidth', 2); }); c.requestRenderAll(); fxHist(); fxSalva(); return fxProps(); }
-    if (k === 'd' && !mod && !at) { ED.cor = '#000000'; return toast('Cor padrão: preto.'); }
+    if (k === 'x' && !mod && e.shiftKey && at && !at.isFrame) { e.preventDefault(); fxSelecao().forEach(o => { const f = o.fill, s = o.stroke; if (typeof f === 'object' && f) return; o.set({ fill: s || '', stroke: f || null }); if (o.stroke && !o.strokeWidth) o.set('strokeWidth', 2); }); c.requestRenderAll(); fxHist(); fxSalva(); return fxProps(); }
+    if (k === 'd' && !mod) { e.preventDefault(); return psCoresPadrao(); }
+    if (k === 'x' && !mod) { e.preventDefault(); return psTrocaCores(); }
+    if (k === 'f' && !mod) { e.preventDefault(); ED.el.classList.toggle('sem-paineis'); setTimeout(ED.onResize, 0); return; }
     if ((k === '{' || k === '}' || (e.shiftKey && (e.code === 'BracketLeft' || e.code === 'BracketRight'))) && FX_RASTER.includes(ED.tool)) { e.preventDefault(); ED.opt.dureza = Math.max(0, Math.min(1, ED.opt.dureza + (e.code === 'BracketRight' ? .25 : -.25))); fxProps(); return fxCursorPixel(); }
     if (mod && k === 'y') { e.preventDefault(); return fxVolta(true); }
-    if (mod && k === 'd') { e.preventDefault(); return fxAcao('duplicar'); }
+    if (mod && k === 'd') { e.preventDefault(); return psDesmarca(); }
     if (e.ctrlKey && !e.metaKey && k === 'g' && /Mac/.test(navigator.platform)) { e.preventDefault(); ED.semGrade = !ED.semGrade; c.requestRenderAll(); return toast(ED.semGrade ? 'Grades de layout ocultas.' : 'Grades de layout visíveis.'); }
+    if (mod && e.shiftKey && k === 's') { e.preventDefault(); return fxSalvaArquivo(); }
+    if (mod && e.altKey && e.shiftKey && k === 'w') { e.preventDefault(); return fxExportar(); }
+    if (mod && e.altKey && e.shiftKey && k === 'k') { e.preventDefault(); return psAtalhos(); }
+    if (mod && e.altKey && k === 'c') { e.preventDefault(); return psTamPrancheta(); }
+    if (mod && e.altKey && k === '3') { e.preventDefault(); return psMostraTodas(); }
+    if (mod && k === 'o') { e.preventDefault(); return $('#fxabrir').click(); }
+    if (mod && k === 't') { e.preventDefault(); return fxFerramenta('select'); }
+    if (mod && k === 'u' && !e.shiftKey) { e.preventDefault(); return psMostra('ajustes'); }
     if (mod && k === 's') { e.preventDefault(); fxSalvaAgora(); return toast('Salvo na nuvem. Para um arquivo no computador: Exportar > Arquivo da Mesa.'); }
     if (mod && e.altKey && k === 'g') { e.preventDefault(); return fxAcao('envolver'); }
     if (mod && k === 'g') { e.preventDefault(); return fxAcao(e.shiftKey ? 'desagrupar' : 'agrupar'); }
@@ -319,7 +334,7 @@ function fxEventos() {
     if (k === 'enter') { if (ED.pen) return fxCanetaFim(false); if (at && at.type === 'textbox') { e.preventDefault(); at.enterEditing(); at.selectAll(); return; } if (at && fxEhVetor(at)) { e.preventDefault(); return fxNosEntra(at); } if (at && at.type === 'image') { e.preventDefault(); return fxCropEntra(at); } }
     if (k.startsWith('arrow') && at) { e.preventDefault(); const n = e.shiftKey ? 10 : 1; const dx = k === 'arrowleft' ? -n : k === 'arrowright' ? n : 0, dy = k === 'arrowup' ? -n : k === 'arrowdown' ? n : 0; at.set({ left: at.left + dx, top: at.top + dy }); at.setCoords(); if (at.isFrame) fxDentro(at, true).forEach(o => { o.set({ left: o.left + dx, top: o.top + dy }); o.setCoords(); }); c.requestRenderAll(); fxPropsLeve(); return fxSalva(); }
     if (/^[0-9]$/.test(k) && at && !mod && !e.shiftKey) { const v = k === '0' ? 1 : +k / 10; (at.type === 'activeSelection' ? at.getObjects() : [at]).forEach(o => o.set('opacity', v)); c.requestRenderAll(); fxProps(); return fxSalva(); }
-    const f = FERR.find(x => x !== '|' && x[1].toLowerCase() === k); if (f && !mod && !e.altKey) { e.preventDefault(); f[0] === 'image' ? $('#fxfile').click() : fxFerramenta(f[0]); }
+    if (!mod && !e.altKey && /^[a-z]$/.test(k) && psTecla(k, e)) e.preventDefault();
   };
   ED.onKeyUp = e => { if (!ED) return; if (e.key === 'z' && ED.zoomTemp) { } if (e.code === 'Space') { ED.espaco = false; c.defaultCursor = fxCursorBase(); c.setCursor(c.defaultCursor); } if (e.key === 'Alt') { ED.alt = false; ED.medidas = null; c.requestRenderAll(); } };
   ED.onBlur = () => { if (!ED) return; ED.espaco = false; ED.alt = false; ED.medidas = null; };
@@ -367,7 +382,8 @@ function fxFerramenta(t, silencioso) {
   c.getObjects().forEach(o => { if (!o.bloqueado) o.evented = !o.isFrame && ['select', 'text', 'direct', 'crop'].includes(t); });
   if (t === 'brush') { c.freeDrawingBrush = new fabric.PencilBrush(c); c.freeDrawingBrush.width = ED.pincel || 6; c.freeDrawingBrush.color = ED.cor; c.freeDrawingBrush.decimate = 2.5; c.freeDrawingBrush.strokeLineCap = 'round'; c.freeDrawingBrush.strokeLineJoin = 'round'; }
   $$('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
-  if (!FX_RASTER.includes(t)) { ED.sel = t === 'wand' ? ED.sel : ED.sel; c.clearContext(c.contextTop); }
+  if (!FX_RASTER.includes(t)) { c.clearContext(c.contextTop); }
+  if (window.psFerrUI) psFerrUI(t);
   const dicas = { iarem: 'Pinte por cima do que quer apagar. Ao soltar, a IA preenche.', select: 'Arraste perto das bordas para encaixar. ⌥ arrastando duplica. Segure ⌥ e passe o mouse para ver distâncias.', direct: 'Clique num vetor. Arraste pontos e alças. Clique na linha para criar ponto. Duplo clique alterna canto e curva. Delete apaga o ponto.', pen: 'Clique para criar pontos. Arraste para fazer curva. Clique no primeiro ponto para fechar, ou Enter para terminar.', brush: 'Desenhe à mão livre. Sai um traço vetorial suavizado.', frame: 'Arraste para criar uma prancheta, ou escolha um tamanho pronto à direita.', text: 'Clique onde quer escrever.', hand: 'Arraste para mover a tela. Dica: segure espaço em qualquer ferramenta.', poly: 'Arraste para desenhar. Pontas e formato no painel da direita.', crop: 'Clique numa imagem. Ajuste a caixa e aperte Enter.', eraser: 'Apaga pixels da imagem. [ e ] mudam o tamanho.', pixbrush: 'Pinta direto nos pixels da imagem. [ e ] mudam o tamanho.', clone: '⌥ clique para escolher de onde copiar. Depois pinte por cima.', heal: 'Passe por cima de manchas, fios e marcas pequenas.', blurb: 'Pinte para desfocar só aquela parte.', dodge: 'Clareia ou escurece onde você pintar. Modo no painel.', wand: 'Clique numa cor da imagem para selecionar. Shift soma. Delete apaga o que foi selecionado.' };
   const d = $('#fxdica'); if (d && !silencioso) { d.textContent = dicas[t] || ''; d.classList.toggle('on', !!dicas[t]); clearTimeout(ED.tDica); ED.tDica = setTimeout(() => d.classList.remove('on'), 5500); }
   if (!['select', 'crop', 'direct', 'zoom'].includes(t) && !FX_RASTER.includes(t)) { c.discardActiveObject(); }
@@ -544,7 +560,7 @@ const FX_MODOS = [['source-over', 'Normal'], ['multiply', 'Multiplicar'], ['scre
 function fxPropsLeve() { const o = ED && ED.canvas.getActiveObject(); if (!o) return; const set = (k, v) => { const i = $(`[data-p="${k}"]`); if (i && document.activeElement !== i) i.value = v; }; set('left', num(o.left)); set('top', num(o.top)); set('w', num(o.getScaledWidth())); set('h', num(o.getScaledHeight())); set('angle', num(o.angle)); }
 function fxCoresDoc() { const s = new Set(); ED.canvas.getObjects().forEach(o => { [o.fill, o.stroke].forEach(v => { if (typeof v === 'string' && v && !/^rgba?\(.*,\s*0\)$/.test(v)) try { s.add('#' + new fabric.Color(v).toHex()); } catch (e) { } }); if (o.grad) { s.add(o.grad.c1); s.add(o.grad.c2); } }); return [...s].filter(Boolean).slice(0, 14); }
 function fxProps() {
-  const el = $('#fxprops'); if (!el || !ED) return; if (ED.verComent) return fxComentPainel(); const c = ED.canvas; const o = c.getActiveObject(); const op = ED.opt;
+  const el = $('#fxprops'); if (!el || !ED) return; if (ED.verComent) { fxComentPainel(); if (!$('#pscm')) return; } const c = ED.canvas; const o = c.getActiveObject(); const op = ED.opt;
   const cor = (k, v, lbl) => `<label class="pc"><span>${lbl}</span><span class="cw"><input type="color" data-c="${k}" value="${fxHex(v)}"><input class="in" data-ch="${k}" value="${v ? fxHex(v).toUpperCase() : 'Nenhum'}"><button class="gota" data-gota="${k}" title="Conta-gotas">${fxi('<path d="M14 5l5 5M16.5 2.5a2.1 2.1 0 0 1 3 3L17 8l-1-1-9 9-3 1 1-3 9-9-1-1z"/>')}</button></span></label>`;
   const sl = (k, v, min, max, step, lbl, suf) => `<label class="sl"><span>${lbl}<b>${v}${suf || ''}</b></span><input type="range" data-s="${k}" min="${min}" max="${max}" step="${step}" value="${v}"></label>`;
   const slo = (k, v, min, max, step, lbl, suf) => sl('opt-' + k, v, min, max, step, lbl, suf);
