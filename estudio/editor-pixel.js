@@ -36,6 +36,7 @@ let FX_TMP = null; function fxTmp(w, h) { if (!FX_TMP) FX_TMP = document.createE
 /* ---------- pincéis de pixel ---------- */
 function fxPixAlvo(p) { const at = ED.canvas.getActiveObject(); if (at && at.type === 'image' && at.containsPoint(new fabric.Point(p.x, p.y), null, true)) return at; return fxAcha(p, o => o.type === 'image'); }
 function fxPixDown(opt) {
+  if (ED.tool === 'iarem') return fxIaDown(opt);
   const c = ED.canvas, e = opt.e, p = c.getPointer(e), t = ED.tool;
   if (t === 'wand') return fxVarinha(p, e.shiftKey);
   const img = fxPixAlvo(p); if (!img) return toast('Passe o pincel em cima de uma imagem.');
@@ -49,14 +50,14 @@ function fxPixDown(opt) {
   fxDabEm(ED.traco, q); fxPixAtualiza(img);
 }
 function fxPixMove(opt) {
-  const c = ED.canvas; fxCursorPixel(opt.e);
+  const c = ED.canvas; fxCursorPixel(opt.e); if (ED.tool === 'iarem') return fxIaMove(opt);
   const tr = ED.traco; if (!tr || !(opt.e.buttons & 1)) return;
   const q = fxPixPonto(tr.img, c.getPointer(opt.e)); const r = ED.opt.tam / 2 / Math.abs(tr.img.scaleX); const passo = Math.max(1, r * 0.22);
   const dx = q.x - tr.ult.x, dy = q.y - tr.ult.y, d = Math.hypot(dx, dy); if (d < passo) return;
   const n = Math.floor(d / passo); for (let i = 1; i <= n; i++) fxDabEm(tr, { x: tr.ult.x + dx * i / n, y: tr.ult.y + dy * i / n });
   tr.ult = q; fxPixAtualiza(tr.img);
 }
-function fxPixUp() { const tr = ED.traco; if (!tr) return; ED.traco = null; fxPixGrava(tr.img); }
+function fxPixUp() { if (ED.tool === 'iarem') return fxIaUp(); const tr = ED.traco; if (!tr) return; ED.traco = null; fxPixGrava(tr.img); }
 function fxDabEm(tr, q) {
   const t = ED.tool, o = ED.opt, cv = tr.cv, ctx = cv.getContext('2d', { willReadFrequently: true });
   const r = Math.max(1, o.tam / 2 / Math.abs(tr.img.scaleX)); const dab = fxDab(r, o.dureza); const a = o.forca / 100;

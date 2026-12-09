@@ -177,8 +177,10 @@ function fxDesenhaExtras() {
   if (ED.medida) fxPilula(ctx, X(ED.medida.x) + 12, Y(ED.medida.y) + 12, ED.medida.txt, '#FF6A2B');
   ctx.restore();
   if (ED.sel) fxSelDesenha(ctx);
+  if (ED.iaMask) fxIaMascaraDesenha(ctx);
   if (ED.crop) fxCropDesenha(ctx);
   if (ED.nos) fxNosDesenha(ctx);
+  fxComentDesenha(ctx);
   fxReguasDesenha();
   if (ED.cloneOrig && ED.tool === 'clone') { const p = ED.cloneOrig.tela; if (p) { ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), 6, 0, 7); ctx.moveTo(X(p.x) - 10, Y(p.y)); ctx.lineTo(X(p.x) + 10, Y(p.y)); ctx.moveTo(X(p.x), Y(p.y) - 10); ctx.lineTo(X(p.x), Y(p.y) + 10); ctx.stroke(); ctx.restore(); } }
 }
@@ -199,7 +201,7 @@ function fxMenu(opt) {
     h += it('agrupar', 'Agrupar', '⌘G', sel.length > 1) + it('desagrupar', 'Desagrupar', '⇧⌘G', !!um && um.type === 'group') + it('envolver', 'Envolver em prancheta', '⌥⌘G') + it('mascara', 'Usar como máscara', '⌥⌘M', sel.length > 1) + it('soltaMascara', 'Soltar máscara', '', !!um && !!um.mascara);
     if (vet.length > 1) h += '<hr>' + it('unir', 'Unir formas') + it('subtrair', 'Subtrair') + it('intersecao', 'Interseção') + it('excluir', 'Excluir sobreposição') + it('dividir', 'Dividir');
     if (um && fxEhVetor(um) && !um.isFrame) h += '<hr>' + it('pontos', 'Editar pontos', 'Enter', um.type !== 'textbox') + it('curvas', um.type === 'textbox' ? 'Converter texto em curvas' : 'Converter em vetor', '', um.type !== 'path');
-    if (um && um.type === 'image') h += '<hr>' + it('recortar', 'Recortar imagem', 'C') + it('semFundo', 'Remover fundo de cor lisa') + it('vetorizar', 'Vetorizar imagem') + it('achatar', 'Aplicar ajustes nos pixels');
+    if (um && um.type === 'image') h += '<hr>' + it('iaFundo', 'Remover fundo com IA') + it('iaAssunto', 'Selecionar assunto com IA') + it('recortar', 'Recortar imagem', 'C') + it('semFundo', 'Remover fundo de cor lisa') + it('vetorizar', 'Vetorizar imagem') + it('achatar', 'Aplicar ajustes nos pixels');
     h += '<hr>' + it('virarH', 'Espelhar na horizontal', '⇧H') + it('virarV', 'Espelhar na vertical', '⇧V') + it('ocultar', 'Ocultar', '⇧⌘H') + it('travar', 'Travar', '⇧⌘L') + it('renomear', 'Renomear', '', !!um) + '<hr>' + it('exportarSel', 'Exportar seleção...', '');
   } else {
     h += it('colar', 'Colar aqui', '⌘V', !!ED.clip) + it('tudo', 'Selecionar tudo', '⌘A') + '<hr>' + it('zfit', 'Ver tudo', '⇧1') + it('z100', 'Zoom 100%', '⌘0') + '<hr>' + it('img', 'Inserir imagem', '⇧⌘K') + it('abrir', 'Abrir PSD ou SVG', '');

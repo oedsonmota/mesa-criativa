@@ -75,7 +75,10 @@ VIEWS.tela = () => {
   <div class="fx-top"><a class="btn ghost sm" href="#/canvas" title="Voltar">${ic('left')}</a><input class="fx-nome" id="fxnome" value="${esc(c.titulo)}"><span class="saved" id="saved">Salvo</span><span style="flex:1"></span>
     <button class="btn ghost sm" data-fx="undo" title="Desfazer (⌘Z)">${fxi('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>')}</button><button class="btn ghost sm" data-fx="redo" title="Refazer (⇧⌘Z)">${fxi('<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>')}</button>
     <div class="fx-zoom"><button class="btn ghost sm" data-fx="zout" title="Afastar (⌘−)">−</button><button class="btn ghost sm" data-fx="zfit" id="zlbl" title="Ver tudo (⇧1)">100%</button><button class="btn ghost sm" data-fx="zin" title="Aproximar (⌘+)">+</button></div>
-    <button class="btn sm" data-fx="abrir" title="Abrir PSD com camadas, SVG ou imagem">${fxi('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')}Abrir</button>
+    <button class="btn ghost sm" data-fx="plugins" title="Plugins">${fxi('<path d="M9 3h6v4a2 2 0 1 0 4 0h2v6h-2a2 2 0 1 0 0 4h2v4H3v-4h2a2 2 0 1 0 0-4H3V7h6z"/>')}<span class="tx">Plugins</span></button>
+    <button class="btn ghost sm" data-fx="comentarios" title="Comentários">${fxi('<path d="M4 5h16v11H9l-5 4z"/>')}<i class="bdg" id="cmn" hidden></i></button>
+    <button class="btn sm" data-fx="abrir" title="Abrir PSD com camadas, .mesa, SVG ou imagem">${fxi('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>')}Abrir</button>
+    <button class="btn sm" data-fx="compartilhar">${fxi('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>')}Compartilhar</button>
     <button class="btn pri sm" data-fx="exportar">${ic('down')}Exportar</button></div>
   <div class="fx-body">
     <div class="fx-tools">${FERR.map(f => f === '|' ? '<i class="sep"></i>' : `<button data-tool="${f[0]}" data-tip="${f[2]}" data-k="${f[1]}">${fxi(f[3])}</button>`).join('')}</div>
@@ -97,7 +100,7 @@ DEPOIS.push(() => {
 
 function fxFecha() {
   try { fxSalvaAgora(); ED.canvas.dispose(); } catch (e) { }
-  window.removeEventListener('resize', ED.onResize); document.removeEventListener('keydown', ED.onKey, true); document.removeEventListener('keyup', ED.onKeyUp, true); document.removeEventListener('paste', ED.onPaste); window.removeEventListener('blur', ED.onBlur);
+  window.removeEventListener('resize', ED.onResize); document.removeEventListener('keydown', ED.onKey, true); document.removeEventListener('keyup', ED.onKeyUp, true); document.removeEventListener('paste', ED.onPaste); window.removeEventListener('blur', ED.onBlur); clearInterval(ED.tCm); const pl = $('#plgpn'); if (pl) pl.remove();
   const m = $('#fxmenu'); if (m) m.remove(); ED = null;
 }
 
@@ -110,20 +113,21 @@ function fxAbre(it) {
   ED = { id: it.id, it, canvas, el: $('#fx'), tool: 'select', hist: [], fut: [], restaurando: false, cor: '#FF6A2B', clip: null, guias: [], guiasFixas: (it.dados && it.dados.guias) || [], verGuias: true, reguas: (it.dados && it.dados.reguas) !== false, opt: { tam: 40, dureza: 0.5, forca: 100, tol: 32, contiguo: true, ratio: 'livre', lados: 5, estrela: true, interno: 45, modoDodge: 'clarear', borda: 0 } };
   const tamanho = () => { canvas.setWidth(stage.clientWidth); canvas.setHeight(stage.clientHeight); canvas.calcOffset(); canvas.requestRenderAll(); };
   ED.onResize = tamanho; window.addEventListener('resize', tamanho); tamanho();
-  const pronto = () => {
+  const pronto = () => { try { pronto2(); } catch (e) { console.error(e); toast('Abri o design, mas algo não carregou direito: ' + e.message); } };
+  const pronto2 = () => {
     $('#fxload').remove(); fxHist(true); fxEventos(); fxGuiasLiga(); fxAbasLiga(); fxPaginas(); fxFerramenta('select'); fxCamadas(); fxProps(); setTimeout(() => fxZoomFit(), 30); fxVideoLoop();
     fxFontesDaConta().then(() => { const fs = new Set(canvas.getObjects().filter(o => o.type === 'textbox').map(o => o.fontFamily)); Promise.all([...fs].map(fxCarregaFonte)).then(() => { canvas.getObjects().forEach(o => { if (o.type === 'textbox') { o.initDimensions(); o.dirty = true; } }); canvas.requestRenderAll(); }); });
     if (window.__psdPendente) { const f = window.__psdPendente; window.__psdPendente = null; fxImagem(f); }
   };
   const d = fxPaginasIni(it);
-  if (d.fabric) { canvas.loadFromJSON(d.fabric, () => { fxPosCarga(); canvas.renderAll(); pronto(); }); }
+  if (d.fabric) { canvas.loadFromJSON(d.fabric, () => { try { fxPosCarga(); canvas.renderAll(); } catch (e) { console.error(e); } pronto(); }); }
   else {
     (d.novo || []).forEach(f => canvas.add(fxNovoFrame(f.nome, f.x, f.y, f.w, f.h)));
     (d.notas || []).forEach(n => canvas.add(new fabric.Textbox(n.t || 'Nota', { left: n.x, top: n.y, width: 180, fontSize: 16, fill: '#EDEDED', backgroundColor: n.cor || '#2A2A2A', fontFamily: 'Geist', padding: 12 })));
     pronto(); fxSalva();
   }
 }
-function fxPosCarga() { ED.canvas.getObjects().forEach(o => { if (o.isFrame) fxFrameEstilo(o); if (o.bloqueado) fxTrava(o, true); }); }
+function fxPosCarga() { ED.canvas.getObjects().forEach(o => { if (o.type === 'textbox' && (!o.styles || typeof o.styles !== 'object' || Array.isArray(o.styles))) o.styles = {}; if (o.isFrame) fxFrameEstilo(o); if (o.bloqueado) fxTrava(o, true); }); }
 function fxFrameEstilo(o) { o.set({ hasRotatingPoint: false, lockRotation: true, strokeWidth: 0, objectCaching: false }); o.setControlsVisibility({ mtr: false }); return o; }
 function fxNovoFrame(nome, x, y, w, h) { return fxFrameEstilo(new fabric.Rect({ left: x, top: y, width: w, height: h, fill: '#FFFFFF', nome, isFrame: true })); }
 
@@ -335,7 +339,8 @@ function fxEventos() {
   $('#fxabrir').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; /\.mesa$/i.test(f.name) ? fxAbreArquivo(f) : /\.ps[db]$/i.test(f.name) ? fxAbrePSD(f) : fxImagem(f); };
   $('#fxnome').oninput = e => { ED.it.titulo = e.target.value; salvaItem(ED.it); };
   $$('[data-tool]').forEach(b => { b.onclick = () => b.dataset.tool === 'image' ? $('#fxfile').click() : fxFerramenta(b.dataset.tool); b.onmouseenter = () => fxTip(b, `${b.dataset.tip} <kbd>${b.dataset.k}</kbd>`); b.onmouseleave = () => fxTip(null); });
-  $$('[data-fx]').forEach(b => b.onclick = () => ({ undo: () => fxVolta(false), redo: () => fxVolta(true), zin: () => fxZoom(1.25), zout: () => fxZoom(.8), zfit: fxZoomFit, exportar: () => fxExportar(), abrir: () => $('#fxabrir').click() })[b.dataset.fx]());
+  $$('[data-fx]').forEach(b => b.onclick = () => ({ undo: () => fxVolta(false), redo: () => fxVolta(true), zin: () => fxZoom(1.25), zout: () => fxZoom(.8), zfit: fxZoomFit, exportar: () => fxExportar(), abrir: () => $('#fxabrir').click(), compartilhar: fxCompartilhar, comentarios: fxComentAlterna, plugins: () => fxPluginsMenu(b) })[b.dataset.fx]());
+  fxComentCarrega(); fxTopo();
 }
 function fxTip(b, html) { const t = $('#fxtip'); if (!t) return; if (!b) return t.classList.remove('on'); const r = b.getBoundingClientRect(), s = $('#fxstage').getBoundingClientRect(); t.innerHTML = html; t.style.top = (r.top - s.top + r.height / 2) + 'px'; t.classList.add('on'); }
 function fxCola() {
@@ -363,7 +368,7 @@ function fxFerramenta(t, silencioso) {
   if (t === 'brush') { c.freeDrawingBrush = new fabric.PencilBrush(c); c.freeDrawingBrush.width = ED.pincel || 6; c.freeDrawingBrush.color = ED.cor; c.freeDrawingBrush.decimate = 2.5; c.freeDrawingBrush.strokeLineCap = 'round'; c.freeDrawingBrush.strokeLineJoin = 'round'; }
   $$('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
   if (!FX_RASTER.includes(t)) { ED.sel = t === 'wand' ? ED.sel : ED.sel; c.clearContext(c.contextTop); }
-  const dicas = { select: 'Arraste perto das bordas para encaixar. ⌥ arrastando duplica. Segure ⌥ e passe o mouse para ver distâncias.', direct: 'Clique num vetor. Arraste pontos e alças. Clique na linha para criar ponto. Duplo clique alterna canto e curva. Delete apaga o ponto.', pen: 'Clique para criar pontos. Arraste para fazer curva. Clique no primeiro ponto para fechar, ou Enter para terminar.', brush: 'Desenhe à mão livre. Sai um traço vetorial suavizado.', frame: 'Arraste para criar uma prancheta, ou escolha um tamanho pronto à direita.', text: 'Clique onde quer escrever.', hand: 'Arraste para mover a tela. Dica: segure espaço em qualquer ferramenta.', poly: 'Arraste para desenhar. Pontas e formato no painel da direita.', crop: 'Clique numa imagem. Ajuste a caixa e aperte Enter.', eraser: 'Apaga pixels da imagem. [ e ] mudam o tamanho.', pixbrush: 'Pinta direto nos pixels da imagem. [ e ] mudam o tamanho.', clone: '⌥ clique para escolher de onde copiar. Depois pinte por cima.', heal: 'Passe por cima de manchas, fios e marcas pequenas.', blurb: 'Pinte para desfocar só aquela parte.', dodge: 'Clareia ou escurece onde você pintar. Modo no painel.', wand: 'Clique numa cor da imagem para selecionar. Shift soma. Delete apaga o que foi selecionado.' };
+  const dicas = { iarem: 'Pinte por cima do que quer apagar. Ao soltar, a IA preenche.', select: 'Arraste perto das bordas para encaixar. ⌥ arrastando duplica. Segure ⌥ e passe o mouse para ver distâncias.', direct: 'Clique num vetor. Arraste pontos e alças. Clique na linha para criar ponto. Duplo clique alterna canto e curva. Delete apaga o ponto.', pen: 'Clique para criar pontos. Arraste para fazer curva. Clique no primeiro ponto para fechar, ou Enter para terminar.', brush: 'Desenhe à mão livre. Sai um traço vetorial suavizado.', frame: 'Arraste para criar uma prancheta, ou escolha um tamanho pronto à direita.', text: 'Clique onde quer escrever.', hand: 'Arraste para mover a tela. Dica: segure espaço em qualquer ferramenta.', poly: 'Arraste para desenhar. Pontas e formato no painel da direita.', crop: 'Clique numa imagem. Ajuste a caixa e aperte Enter.', eraser: 'Apaga pixels da imagem. [ e ] mudam o tamanho.', pixbrush: 'Pinta direto nos pixels da imagem. [ e ] mudam o tamanho.', clone: '⌥ clique para escolher de onde copiar. Depois pinte por cima.', heal: 'Passe por cima de manchas, fios e marcas pequenas.', blurb: 'Pinte para desfocar só aquela parte.', dodge: 'Clareia ou escurece onde você pintar. Modo no painel.', wand: 'Clique numa cor da imagem para selecionar. Shift soma. Delete apaga o que foi selecionado.' };
   const d = $('#fxdica'); if (d && !silencioso) { d.textContent = dicas[t] || ''; d.classList.toggle('on', !!dicas[t]); clearTimeout(ED.tDica); ED.tDica = setTimeout(() => d.classList.remove('on'), 5500); }
   if (!['select', 'crop', 'direct', 'zoom'].includes(t) && !FX_RASTER.includes(t)) { c.discardActiveObject(); }
   c.requestRenderAll(); fxProps();
@@ -486,6 +491,8 @@ function fxAcao(a, extra) {
   if (a === 'vetorizar' && at) return fxVetorizar(at);
   if (a === 'recortar' && at) return fxCropEntra(at);
   if (a === 'semFundo' && at) return fxRemoveFundo(at);
+  if (a === 'iaFundo' && at) return fxIaFundo(at);
+  if (a === 'iaAssunto' && at) return fxIaAssunto(at);
   if (a === 'achatar' && at) return fxAchata(at);
   if (a === 'exportarSel' && sel.length) return fxExportar(sel, true);
   if (a.startsWith('dist-') && sel.length > 2) {
@@ -537,7 +544,7 @@ const FX_MODOS = [['source-over', 'Normal'], ['multiply', 'Multiplicar'], ['scre
 function fxPropsLeve() { const o = ED && ED.canvas.getActiveObject(); if (!o) return; const set = (k, v) => { const i = $(`[data-p="${k}"]`); if (i && document.activeElement !== i) i.value = v; }; set('left', num(o.left)); set('top', num(o.top)); set('w', num(o.getScaledWidth())); set('h', num(o.getScaledHeight())); set('angle', num(o.angle)); }
 function fxCoresDoc() { const s = new Set(); ED.canvas.getObjects().forEach(o => { [o.fill, o.stroke].forEach(v => { if (typeof v === 'string' && v && !/^rgba?\(.*,\s*0\)$/.test(v)) try { s.add('#' + new fabric.Color(v).toHex()); } catch (e) { } }); if (o.grad) { s.add(o.grad.c1); s.add(o.grad.c2); } }); return [...s].filter(Boolean).slice(0, 14); }
 function fxProps() {
-  const el = $('#fxprops'); if (!el || !ED) return; const c = ED.canvas; const o = c.getActiveObject(); const op = ED.opt;
+  const el = $('#fxprops'); if (!el || !ED) return; if (ED.verComent) return fxComentPainel(); const c = ED.canvas; const o = c.getActiveObject(); const op = ED.opt;
   const cor = (k, v, lbl) => `<label class="pc"><span>${lbl}</span><span class="cw"><input type="color" data-c="${k}" value="${fxHex(v)}"><input class="in" data-ch="${k}" value="${v ? fxHex(v).toUpperCase() : 'Nenhum'}"><button class="gota" data-gota="${k}" title="Conta-gotas">${fxi('<path d="M14 5l5 5M16.5 2.5a2.1 2.1 0 0 1 3 3L17 8l-1-1-9 9-3 1 1-3 9-9-1-1z"/>')}</button></span></label>`;
   const sl = (k, v, min, max, step, lbl, suf) => `<label class="sl"><span>${lbl}<b>${v}${suf || ''}</b></span><input type="range" data-s="${k}" min="${min}" max="${max}" step="${step}" value="${v}"></label>`;
   const slo = (k, v, min, max, step, lbl, suf) => sl('opt-' + k, v, min, max, step, lbl, suf);
@@ -548,9 +555,10 @@ function fxProps() {
   // opções da ferramenta
   const t = ED.tool;
   if (FX_RASTER.includes(t) || t === 'poly' || t === 'brush' || t === 'pen') {
-    const nomes = { eraser: 'Borracha', pixbrush: 'Pincel de pixel', clone: 'Carimbo', heal: 'Corretivo', blurb: 'Desfocar', dodge: 'Clarear e escurecer', wand: 'Varinha mágica', poly: 'Polígono e estrela', brush: 'Lápis', pen: 'Caneta' };
+    const nomes = { iarem: 'Remover com IA', eraser: 'Borracha', pixbrush: 'Pincel de pixel', clone: 'Carimbo', heal: 'Corretivo', blurb: 'Desfocar', dodge: 'Clarear e escurecer', wand: 'Varinha mágica', poly: 'Polígono e estrela', brush: 'Lápis', pen: 'Caneta' };
     h += `<div class="fx-h">${nomes[t]}</div><div class="pp">`;
-    if (t === 'wand') h += slo('tol', op.tol, 0, 128, 1, 'Tolerância') + `<label class="ck"><input type="checkbox" data-opt="contiguo" ${op.contiguo ? 'checked' : ''}> Só a área conectada</label>` + (ED.sel ? `<div class="tbt" style="margin-top:10px"><button data-ac="sel-apaga">${fxi('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')}<span>Apagar o selecionado</span></button><button data-ac="sel-mantem">${fxi('<path d="M5 12l4 4 10-10"/>')}<span>Manter só o selecionado</span></button><button data-ac="sel-inverte">${fxi('<path d="M4 12a8 8 0 0 1 14-5M20 12a8 8 0 0 1-14 5M18 3v4h-4M6 21v-4h4"/>')}<span>Inverter seleção (⇧⌘I)</span></button><button data-ac="sel-limpa">${fxi('<path d="M6 6l12 12M18 6 6 18"/>')}<span>Desfazer seleção</span></button></div>` : '<p class="mut2 small" style="margin:8px 0 0">Clique na imagem. Shift soma áreas. Delete apaga o selecionado.</p>');
+    if (t === 'iarem') h += slo('tam', op.tam, 4, 600, 1, 'Tamanho do pincel (use [ e ])', 'px') + `<p class="mut2 small" style="margin:10px 0 0;line-height:1.5">Pinte por cima do que quer tirar: pessoa, fio, mancha, texto. Ao soltar, a IA apaga e preenche com o que estaria atrás. Roda no seu computador, nada é enviado.</p>`;
+    else if (t === 'wand') h += slo('tol', op.tol, 0, 128, 1, 'Tolerância') + `<label class="ck"><input type="checkbox" data-opt="contiguo" ${op.contiguo ? 'checked' : ''}> Só a área conectada</label>` + (ED.sel ? `<div class="tbt" style="margin-top:10px"><button data-ac="sel-apaga">${fxi('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')}<span>Apagar o selecionado</span></button><button data-ac="sel-ia">${fxi('<path d="M18 2.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9zM4 20 15 9"/>')}<span>Apagar e preencher com IA</span></button><button data-ac="sel-mantem">${fxi('<path d="M5 12l4 4 10-10"/>')}<span>Manter só o selecionado</span></button><button data-ac="sel-inverte">${fxi('<path d="M4 12a8 8 0 0 1 14-5M20 12a8 8 0 0 1-14 5M18 3v4h-4M6 21v-4h4"/>')}<span>Inverter seleção (⇧⌘I)</span></button><button data-ac="sel-limpa">${fxi('<path d="M6 6l12 12M18 6 6 18"/>')}<span>Desfazer seleção</span></button></div>` : '<p class="mut2 small" style="margin:8px 0 0">Clique na imagem. Shift soma áreas. Delete apaga o selecionado.</p>');
     else if (t === 'poly') h += slo('lados', op.lados, 3, 24, 1, 'Pontas') + `<label class="ck"><input type="checkbox" data-opt="estrela" ${op.estrela ? 'checked' : ''}> Estrela</label>` + (op.estrela ? slo('interno', op.interno, 10, 95, 1, 'Raio interno', '%') : '');
     else if (t === 'brush' || t === 'pen') h += cor('pincelcor', ED.cor, 'Cor') + (t === 'brush' ? sl('pincel', ED.pincel || 6, 1, 120, 1, 'Espessura') : '');
     else {
@@ -615,8 +623,8 @@ function fxProps() {
     if (o.clipPath && o.mascara) h += `<div class="fx-h">Máscara</div><div class="pp">${tbt([['soltaMascara', 'Soltar máscara', '<circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5" stroke-dasharray="2 2"/>']])}</div>`;
     if (o.type === 'image') {
       const a = o.ajustes || {};
-      h += `<div class="fx-h">Editar imagem</div><div class="pp">${tbt([['recortar', 'Recortar (C)', '<path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/>'], ['semFundo', 'Remover fundo de cor lisa', '<rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 2"/><circle cx="12" cy="11" r="3.5"/><path d="M6 21c1-3.5 3.3-5.5 6-5.5s5 2 6 5.5"/>'], ['vetorizar', 'Vetorizar imagem', '<path d="M4 18C8 4 16 20 20 6"/><rect x="2.5" y="16.5" width="3" height="3"/><rect x="18.5" y="4.5" width="3" height="3"/>'], ['achatar', 'Aplicar ajustes nos pixels', '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>']])}
-      <div class="pxt">${[['eraser', 'Borracha'], ['pixbrush', 'Pincel'], ['clone', 'Carimbo'], ['heal', 'Corretivo'], ['blurb', 'Desfocar'], ['dodge', 'Clarear'], ['wand', 'Varinha']].map(([k, n]) => `<button data-tl="${k}">${fxi(FERR.find(f => f[0] === k)[3])}<span>${n}</span></button>`).join('')}</div></div>
+      h += `<div class="fx-h">Editar imagem</div><div class="pp">${tbt([['recortar', 'Recortar (C)', '<path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/>'], ['iaFundo', 'Remover fundo com IA', '<path d="M18 2.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/><circle cx="10" cy="12" r="3.5"/><path d="M4 21c1-3.5 3.3-5.5 6-5.5s5 2 6 5.5"/>'], ['iaAssunto', 'Selecionar assunto com IA', '<path d="M18 2.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/><path d="M4 8V5a1 1 0 0 1 1-1h3M4 16v3a1 1 0 0 0 1 1h3M16 20h3a1 1 0 0 0 1-1v-3"/><circle cx="12" cy="12" r="3"/>'], ['semFundo', 'Remover fundo de cor lisa', '<rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 2"/><circle cx="12" cy="11" r="3.5"/><path d="M6 21c1-3.5 3.3-5.5 6-5.5s5 2 6 5.5"/>'], ['vetorizar', 'Vetorizar imagem', '<path d="M4 18C8 4 16 20 20 6"/><rect x="2.5" y="16.5" width="3" height="3"/><rect x="18.5" y="4.5" width="3" height="3"/>'], ['achatar', 'Aplicar ajustes nos pixels', '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>']])}
+      <div class="pxt">${[['iarem', 'Remover IA'], ['eraser', 'Borracha'], ['pixbrush', 'Pincel'], ['clone', 'Carimbo'], ['heal', 'Corretivo'], ['blurb', 'Desfocar'], ['dodge', 'Clarear'], ['wand', 'Varinha']].map(([k, n]) => `<button data-tl="${k}">${fxi(FERR.find(f => f[0] === k)[3])}<span>${n}</span></button>`).join('')}</div></div>
       <div class="fx-h">Ajustes</div><div class="pp">${sl('brilho', a.brilho || 0, -100, 100, 1, 'Brilho')}${sl('exposicao', a.exposicao || 0, -100, 100, 1, 'Exposição')}${sl('contraste', a.contraste || 0, -100, 100, 1, 'Contraste')}${sl('saturacao', a.saturacao || 0, -100, 100, 1, 'Saturação')}${sl('vibracao', a.vibracao || 0, -100, 100, 1, 'Vibração')}${sl('temperatura', a.temperatura || 0, -100, 100, 1, 'Temperatura')}${sl('matiz', a.matiz || 0, -180, 180, 1, 'Matiz')}${sl('nitidez', a.nitidez || 0, 0, 100, 1, 'Nitidez')}${sl('desfoque', a.desfoque || 0, 0, 100, 1, 'Desfoque')}${sl('ruido', a.ruido || 0, 0, 300, 5, 'Grão')}${sl('pixel', a.pixel || 0, 0, 40, 1, 'Pixelar')}
       <div class="chips">${[['pb', 'P&B'], ['sepia', 'Sépia'], ['inverter', 'Inverter'], ['vintage', 'Vintage'], ['kodachrome', 'Kodachrome'], ['polaroid', 'Polaroid'], ['tecnicolor', 'Technicolor']].map(([k, n]) => `<button data-fl="${k}" class="${a[k] ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="row" style="margin-top:10px"><button class="btn sm" data-ac="reset-img">Zerar ajustes</button></div></div>`;
@@ -697,7 +705,7 @@ function fxLigaProps() {
     const a = b.dataset.ac;
     if (a === 'reset-img') { o.ajustes = {}; fxFiltros(o); fxHist(); fxSalva(); return fxProps(); }
     if (a === 'qexp') return fxExportaRapido(fxSelecao(), $('#qxf').value, +$('#qxm').value);
-    if (a.startsWith('sel-')) return ({ 'sel-apaga': fxSelApaga, 'sel-mantem': () => fxSelApaga(true), 'sel-inverte': fxSelInverte, 'sel-limpa': () => { ED.sel = null; c.requestRenderAll(); fxProps(); } })[a]();
+    if (a.startsWith('sel-')) return ({ 'sel-ia': fxIaApagaSelecao, 'sel-apaga': fxSelApaga, 'sel-mantem': () => fxSelApaga(true), 'sel-inverte': fxSelInverte, 'sel-limpa': () => { ED.sel = null; c.requestRenderAll(); fxProps(); } })[a]();
     if (a.startsWith('crop-')) return a === 'crop-ok' ? fxCropAplica() : fxCropSai(false);
     if (a.startsWith('no-')) return fxNosAcao(a);
     if (a === 'salvaArq') return fxSalvaArquivo();
