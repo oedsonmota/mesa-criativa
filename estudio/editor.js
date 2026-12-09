@@ -145,7 +145,7 @@ function fxVolta(fut) {
 }
 function fxRestaura(j) { ED.restaurando = true; ED.sel = null; ED.canvas.loadFromJSON(JSON.parse(j), () => { fxPosCarga(); fxFerramenta(ED.tool, true); ED.canvas.renderAll(); ED.restaurando = false; fxCamadas(); fxProps(); fxSalva(); }); }
 let fxT = null;
-function fxSalva() { if (!ED) return; const s = $('#saved'); if (s) s.textContent = 'Salvando...'; clearTimeout(fxT); fxT = setTimeout(fxSalvaAgora, 900); }
+function fxSalva() { if (!ED) return; const s = $('#saved'); if (s) s.textContent = 'Salvando...'; clearTimeout(fxT); fxT = setTimeout(() => window.requestIdleCallback ? requestIdleCallback(fxSalvaAgora, { timeout: 2500 }) : fxSalvaAgora(), 900); }
 function fxSalvaAgora() {
   if (!ED) return; clearTimeout(fxT); const it = ED.it;
   it.dados = { versao: 3, paginas: fxPaginasGrava(), pagina: ED.pag, thumb: fxThumb(), reguas: ED.reguas }; salvaItem(it, true);

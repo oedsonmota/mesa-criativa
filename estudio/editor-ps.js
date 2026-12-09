@@ -17,6 +17,7 @@ const PS_GRUPOS = [['select', 'frame'], ['mrect', 'mel'], ['laco', 'lacop'], ['o
 const PS_TECLA = { select: 'V', frame: 'V', mrect: 'M', mel: 'M', laco: 'L', lacop: 'L', objsel: 'W', wand: 'W', crop: 'C', eyedrop: 'I', regua: 'I', heal: 'J', iarem: 'J', pixbrush: 'B', brush: 'B', clone: 'S', eraser: 'E', degrade: 'G', balde: 'G', blurb: '', dodge: 'O', pen: 'P', direct: 'A', text: 'T', rect: 'U', ellipse: 'U', poly: 'U', line: 'U', image: 'K', hand: 'H', zoom: 'Z' };
 const psF = id => FERR.find(f => f !== '|' && f[0] === id) || [id, '', id, ''];
 let PS_GRUPO_ATUAL = {};
+let PS_2COL = (() => { try { return !!localStorage.getItem('mesa-tools2'); } catch (e) { return false; } })();
 
 /* ---------- painéis ---------- */
 const PS_PAINEIS = {
@@ -137,7 +138,8 @@ function psFerramentas() {
   const el = $('#pstools'); let h = '';
   PS_GRUPOS.forEach((g, gi) => { if (g === '|') { h += '<i class="sep"></i>'; return; } const id = PS_GRUPO_ATUAL[gi] || g[0]; const f = psF(id); h += `<button class="ps-t" data-g="${gi}" data-tool="${id}">${fxi(f[3])}${g.length > 1 ? '<i class="tri"></i>' : ''}</button>`; });
   h += `<div class="ps-cores"><button class="cf" id="pscf" title="Cor de frente (clique para escolher)"></button><button class="cb" id="pscb" title="Cor de fundo"></button><button class="cx" id="pscx" title="Trocar (X)">${fxi('<path d="M7 7h10l-3-3M17 17H7l3 3"/>')}</button><button class="cd" id="pscd" title="Padrão: preto e branco (D)"></button></div>`;
-  el.innerHTML = h; psCoresUI();
+  el.innerHTML = `<button class="ps-col" id="pscol" title="${PS_2COL ? 'Uma coluna' : 'Duas colunas'}">${fxi(PS_2COL ? '<path d="m15 6-6 6 6 6"/>' : '<path d="m9 6 6 6-6 6"/><path d="m4 6 6 6-6 6" opacity=".5"/>')}</button>` + h; el.classList.toggle('dupla', PS_2COL); psCoresUI();
+  $('#pscol').onclick = () => { PS_2COL = !PS_2COL; try { localStorage.setItem('mesa-tools2', PS_2COL ? '1' : ''); } catch (e) { } psFerramentas(); fxFerramenta(ED.tool, true); setTimeout(() => ED && ED.onResize(), 0); };
   $$('.ps-t').forEach(b => {
     const gi = +b.dataset.g, g = PS_GRUPOS[gi]; let t = null;
     b.onpointerdown = e => { if (g.length > 1) t = setTimeout(() => { t = null; psFlyout(b, gi); }, 320); };
@@ -466,8 +468,9 @@ function psDesenhaExtras(ctx) {
   if (ED.regua && ED.tool === 'regua') { linha(ED.regua, '#22D3EE'); fxPilula(ctx, (X(ED.regua.x1) + X(ED.regua.x2)) / 2 + 8, (Y(ED.regua.y1) + Y(ED.regua.y2)) / 2 + 8, Math.round(Math.hypot(ED.regua.x2 - ED.regua.x1, ED.regua.y2 - ED.regua.y1)) + ' px · ' + (-Math.atan2(ED.regua.y2 - ED.regua.y1, ED.regua.x2 - ED.regua.x1) * 180 / Math.PI).toFixed(1) + '°', '#0E7490'); }
   if (ED.grad) linha(ED.grad, '#FF6A2B');
   if (ED.laco && ED.tool !== 'lacop') psSelPrevia();
-  psNavegador(false);
+  if (psVisivel('navegador')) { clearTimeout(psNavT2); psNavT2 = setTimeout(() => psNavegador(true), 350); }
 }
+let psNavT2 = 0;
 
 /* ---------- nomes no histórico e painéis que acompanham a seleção ---------- */
 const PS_ACAO_NOME = { duplicar: 'Duplicar', apagar: 'Apagar', agrupar: 'Agrupar', desagrupar: 'Desagrupar', envolver: 'Envolver em prancheta', mascara: 'Máscara de recorte', soltaMascara: 'Soltar máscara', unir: 'Unir formas', subtrair: 'Subtrair formas', intersecao: 'Interseção', excluir: 'Excluir sobreposição', dividir: 'Dividir formas', curvas: 'Converter em curvas', travar: 'Travar', ocultar: 'Ocultar', frente: 'Trazer para a frente', fundo: 'Enviar para trás', subir: 'Avançar', descer: 'Recuar', virarH: 'Espelhar na horizontal', virarV: 'Espelhar na vertical', vetorizar: 'Vetorizar', achatar: 'Aplicar ajustes', iaFundo: 'Remover fundo', semFundo: 'Remover fundo' };
@@ -480,6 +483,8 @@ const PS_TIPO_NOME = { rect: 'Retângulo', ellipse: 'Elipse', textbox: 'Texto', 
   };
   const rest0 = fxRestaura; fxRestaura = function (j) { rest0(j); setTimeout(() => { if (ED) { ED.__nObj = ED.canvas.getObjects().length; if (psVisivel('historico')) psHistorico(); } }, 60); };
   const acao0 = fxAcao; fxAcao = function (a) { if (ED) ED.acaoNome = PS_ACAO_NOME[a] || null; return acao0.apply(this, arguments); };
+  const cam0 = fxCamadas; let camPend = 0, camSujo = false;
+  fxCamadas = function () { if (!ED) return; if (PSL && $('#psdock') && !psVisivel('camadas')) { camSujo = true; return; } if (camPend) return; camPend = requestAnimationFrame(() => { camPend = 0; camSujo = false; if (ED) cam0(); }); };
   const props0 = fxProps; fxProps = function () {
     if (!ED || !PSL || !$('#psdock')) return props0.apply(this, arguments);
     if (psVisivel('ajustes')) psAjustes(); if (psVisivel('caractere')) psCaractere();
