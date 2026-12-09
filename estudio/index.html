@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sede · o seu estúdio num lugar só</title>
+<meta name="description" content="Clientes, propostas, aceite, cobrança Pix e a sala do cliente. Feito para estúdios criativos brasileiros.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<style>
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 14px;border-right:1px solid var(--line);background:#F8F7F4}
+.brand{display:flex;align-items:baseline;gap:8px;padding:0 10px 22px}
+.brand b{font:400 30px/1 var(--serif);letter-spacing:-.02em}
+.brand i{width:8px;height:8px;border-radius:50%;background:var(--ac);display:inline-block}
+.studio-n{padding:0 10px 14px;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav a{display:flex;align-items:center;gap:11px;height:40px;padding:0 10px;border-radius:10px;text-decoration:none;color:var(--ink2);font-weight:500;font-size:14.5px}
+.nav a svg{width:18px;height:18px;opacity:.7}
+.nav a:hover{background:rgba(22,21,20,.04)}
+.nav a.on{background:var(--card);box-shadow:var(--sh);color:var(--ink)}
+.nav a.on svg{opacity:1;color:var(--ac)}
+.nav .badge{margin-left:auto;font-size:11.5px;background:var(--ac);color:#fff;border-radius:999px;padding:1px 7px}
+.side .grow{flex:1}
+.plan{margin:0 4px 12px;padding:14px;border-radius:12px;background:var(--ink);color:#fff}
+.plan .t{font-size:12px;opacity:.6;text-transform:uppercase;letter-spacing:.06em}
+.plan .v{font:400 22px/1.15 var(--serif);margin:4px 0 10px}
+.plan .btn{width:100%;height:34px;font-size:13px}
+.me{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:13px;color:var(--mut)}
+.me span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{padding:34px 44px 80px;max-width:1180px;width:100%}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+.head h1{font:400 44px/1 var(--serif);letter-spacing:-.02em}
+.head p{margin:8px 0 0;color:var(--mut)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px}
+.tile{padding:18px 18px 16px}
+.tile .k{font-size:13px;color:var(--mut);font-weight:500}
+.tile .v{font:400 34px/1.1 var(--serif);margin:8px 0 2px}
+.tile .d{font-size:12.5px;color:var(--mut)}
+.tile.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tile.dark .k,.tile.dark .d{color:rgba(255,255,255,.6)}
+.sec-t{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 12px}
+.list{overflow:hidden}
+.li{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--line2)}
+.li:first-child{border-top:0}
+.li .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--line2)}
+.li .ic svg{width:18px;height:18px}
+.li .tx{flex:1;min-width:0}
+.li .tx b{font-weight:500;display:block}
+.li .tx span{font-size:13px;color:var(--mut)}
+.empty{padding:34px;text-align:center;color:var(--mut)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.step{padding:18px;position:relative}
+.step .n{font:400 30px/1 var(--serif);color:var(--ac)}
+.step b{display:block;margin:10px 0 4px;font-weight:600}
+.step p{margin:0 0 14px;font-size:13.5px;color:var(--mut)}
+.step.done{opacity:.55}
+.step.done .n::after{content:" ✓";font-family:var(--sans);font-size:16px;color:var(--ok)}
+/* clientes */
+.kan{display:grid;grid-template-columns:repeat(5,minmax(180px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.col{background:rgba(22,21,20,.035);border-radius:var(--r);padding:10px;min-height:200px}
+.col h4{margin:4px 6px 10px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;color:var(--ink2)}
+.kc{padding:12px 13px;margin-bottom:8px;cursor:pointer;border-radius:12px}
+.kc:hover{border-color:#cfcac2}
+.kc b{display:block;font-weight:500}
+.kc span{font-size:12.5px;color:var(--mut)}
+/* tabela */
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;font-size:12.5px;font-weight:500;color:var(--mut);padding:12px 16px;border-bottom:1px solid var(--line)}
+.tbl td{padding:14px 16px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tr.clk{cursor:pointer}
+.tbl tr.clk:hover td{background:#FBFAF8}
+.tbl .r{text-align:right}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:22px;overflow-x:auto}
+.tabs a{padding:10px 14px;text-decoration:none;color:var(--mut);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;cursor:pointer}
+.tabs a.on{color:var(--ink);border-color:var(--ink)}
+.filters{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.filters button{height:32px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:13px}
+.filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* editor */
+.ed{display:grid;grid-template-columns:1fr 320px;gap:22px;align-items:start}
+.ed .pane{padding:22px}
+.ed .aside{position:sticky;top:20px;display:flex;flex-direction:column;gap:14px}
+.ed .aside .card{padding:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.ia{background:linear-gradient(180deg,#FFF6F1,#fff);border:1px solid #FFD9C7;border-radius:var(--r);padding:18px;margin-bottom:20px}
+.ia h3{font:400 22px/1.2 var(--serif);margin-bottom:4px}
+.ia p{margin:0 0 12px;font-size:13.5px;color:var(--mut)}
+.saved{font-size:12.5px;color:var(--mut)}
+.titlein{border:0;background:transparent;font:400 40px/1.1 var(--serif);letter-spacing:-.02em;width:100%;padding:0;outline:none;color:var(--ink)}
+.titlein:focus{background:rgba(255,255,255,.6)}
+.etapa{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line2)}
+.etapa:first-child{border-top:0}
+.etapa .dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;cursor:pointer;background:#fff}
+.etapa .dot.and{border-color:var(--ac);background:var(--ac-soft)}
+.etapa .dot.ok{border-color:var(--ok);background:var(--ok);color:#fff}
+.etapa .dot svg{width:14px;height:14px}
+.etapa .in{height:36px}
+.bar{height:8px;background:var(--line2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:99px;transition:width .4s}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw label{display:flex;flex-direction:column;gap:6px;align-items:center;font-size:12px;color:var(--mut)}
+.sw input[type=color]{width:64px;height:64px;border:1px solid var(--line);border-radius:14px;padding:0;background:none;cursor:pointer}
+.sw input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.sw input[type=color]::-webkit-color-swatch{border:0;border-radius:13px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line2);font-size:14px}
+.kv:first-child{border-top:0}
+.kv span{color:var(--mut)}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(22,21,20,.35);display:grid;place-items:center;padding:20px;z-index:50;animation:fi .15s}
+.md{width:min(540px,100%);max-height:90vh;overflow:auto;padding:26px;border-radius:18px;background:#fff;box-shadow:0 30px 80px -20px rgba(0,0,0,.35);animation:pu .2s}
+.md h2{font:400 30px/1.1 var(--serif);margin-bottom:6px}
+.md .sub{color:var(--mut);margin:0 0 20px}
+.md .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+@keyframes fi{from{opacity:0}}@keyframes pu{from{opacity:0;transform:translateY(8px) scale(.98)}}
+/* auth */
+.auth{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.auth .art{background:var(--ink);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.auth .art h1{font:400 64px/1 var(--serif);letter-spacing:-.03em;max-width:560px}
+.auth .art h1 em{color:var(--ac)}
+.auth .art ul{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:10px;color:rgba(255,255,255,.75)}
+.auth .art li::before{content:"→ ";color:var(--ac)}
+.auth .art .ring{position:absolute;right:-180px;bottom:-180px;width:520px;height:520px;border-radius:50%;border:1px solid rgba(255,255,255,.08);box-shadow:0 0 0 60px rgba(255,255,255,.02),0 0 0 120px rgba(255,255,255,.015)}
+.auth .frm{display:grid;place-items:center;padding:40px}
+.auth form{width:min(380px,100%)}
+.auth form h2{font:400 36px/1.1 var(--serif);margin-bottom:6px}
+.auth .sw2{margin-top:16px;font-size:14px;color:var(--mut)}
+.auth .sw2 a{color:var(--ink);font-weight:500;cursor:pointer}
+#boot{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);font:400 32px var(--serif)}
+.mob{display:none}
+@media (max-width:980px){.tiles{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}.ed{grid-template-columns:1fr}.ed .aside{position:static}}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}.side{display:none}
+  .mob{display:flex;position:fixed;bottom:0;left:0;right:0;background:rgba(248,247,244,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:40;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .mob a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);text-decoration:none;padding:4px}
+  .mob a svg{width:20px;height:20px}.mob a.on{color:var(--ac)}
+  main{padding:22px 16px 100px}.head h1{font-size:34px}.two,.three{grid-template-columns:1fr}
+  .auth{grid-template-columns:1fr}.auth .art{padding:32px 24px}.auth .art h1{font-size:44px}
+  .tbl .hm{display:none}
+}
+</style>
+</head>
+<body>
+<div id="boot">Sede</div>
+<div id="root"></div>
+<div id="modal"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
+<script src="comum.js"></script>
+<script>
+const { APP, sb, esc, brl, dataBR, hoje, linhas, soDig, zap, pix, qrSvg, copiar, toast, erro } = SEDE;
+const FUNDADOR_LINK = 'mailto:contato@edsonmota.com?subject=' + encodeURIComponent('Quero ser Fundador da Sede');
+const ETAPAS_PADRAO = 'Imersão | 1 semana\nEstratégia | 1 semana\nCriação | 2 semanas\nApresentação | 3 dias\nAjustes e entrega | 1 semana';
+const FUNIL = ['Lead', 'Conversa', 'Proposta', 'Fechado', 'Perdido'];
+const ST = {
+  rascunho: ['Rascunho', ''], enviada: ['Proposta enviada', 'info'], em_andamento: ['Em andamento', 'ac'],
+  concluido: ['Concluído', 'ok'], recusada: ['Recusada', 'bad']
+};
+const I = {
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.3-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.6.8 2.7 2.6 3 5.2"/>',
+  doc: '<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
+  wallet: '<rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M3 10h18M16 15h2"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  zap: '<path d="M3.5 20.5 5 16a8.5 8.5 0 1 1 3.2 3.1z"/><path d="M9 9.5c.3 2.5 2.5 4.8 5 5.2l1.2-1.3 2 1-.5 1.8c-4 .4-8.6-3.9-8.4-8l1.8-.6 1 2z"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', out: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/>',
+  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', left: '<path d="M15 5l-7 7 7 7"/>', eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', alert: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>'
+};
+const ic = (n, s) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"${s ? ` style="${s}"` : ''}>${I[n] || ''}</svg>`;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+const S = { user: null, studio: null, clientes: [], projetos: [], cobrancas: [], view: 'inicio', id: null, tab: 'proposta', filtro: 'todos', authMode: 'entrar' };
+const cli = id => S.clientes.find(c => c.id === id) || {};
+const proj = id => S.projetos.find(p => p.id === id);
+const salaUrl = p => new URL('sala.html?t=' + p.token, location.href).href;
+const gratis = () => !S.studio || S.studio.plano === 'gratis';
+const statusCob = b => b.status === 'paga' ? ['Paga', 'ok'] : b.avisou_pago_em ? ['Cliente avisou que pagou', 'warn'] : b.vencimento < hoje() ? ['Vencida', 'bad'] : ['Aberta', ''];
+const pixDe = (valor, txid) => pix({ tipo: S.studio.pix_tipo, chave: S.studio.pix_chave, nome: S.studio.pix_nome || S.studio.nome, cidade: S.studio.pix_cidade, valor, txid });
+
+/* ---------- dados ---------- */
+async function carregar() {
+  const [s, c, p, b] = await Promise.all([
+    sb.from('est_studios').select('*').maybeSingle(),
+    sb.from('est_clientes').select('*').order('created_at'),
+    sb.from('est_projetos').select('*').order('updated_at', { ascending: false }),
+    sb.from('est_cobrancas').select('*').order('vencimento')
+  ]);
+  const e = s.error || c.error || p.error || b.error; if (e) throw e;
+  S.studio = s.data; S.clientes = c.data || []; S.projetos = p.data || []; S.cobrancas = b.data || [];
+  if (!S.studio) {
+    const r = await sb.from('est_studios').insert({ email: S.user.email }).select().single();
+    if (r.error) throw r.error; S.studio = r.data;
+  }
+}
+async function salvarProj(P, campos) {
+  const patch = {}; (campos || Object.keys(P)).forEach(k => { if (!['id', 'user_id', 'token', 'created_at'].includes(k)) patch[k] = P[k]; });
+  patch.updated_at = new Date().toISOString();
+  const { error } = await sb.from('est_projetos').update(patch).eq('id', P.id);
+  if (error) { toast('Não salvou: ' + erro(error)); return false; } P.updated_at = patch.updated_at; return true;
+}
+
+/* ---------- navegação ---------- */
+function rota() {
+  const h = location.hash.replace(/^#\/?/, '').split('/');
+  S.view = h[0] || 'inicio'; S.id = h[1] || null;
+  if (S.view === 'projeto' && h[2]) S.tab = h[2];
+  render();
+}
+window.addEventListener('hashchange', rota);
+const ir = h => { location.hash = '#/' + h; };
+
+/* ---------- casca ---------- */
+const NAV = [['inicio', 'Início', 'home'], ['clientes', 'Clientes', 'users'], ['projetos', 'Propostas e projetos', 'doc'], ['cobrancas', 'Cobranças', 'wallet'], ['estudio', 'Meu estúdio', 'gear']];
+function render() {
+  const r = $('#root');
+  if (!S.user) { r.innerHTML = vAuth(); return bindAuth(); }
+  if (!S.studio) { r.innerHTML = `<div class="empty" style="padding:80px 20px">Não conseguimos carregar seus dados. Confira a internet e <a href="" onclick="location.reload()">tente de novo</a>.</div>`; return; }
+  if (!S.studio.nome) { r.innerHTML = vBoasVindas(); return; }
+  const vencidas = S.cobrancas.filter(b => b.status === 'aberta' && (b.avisou_pago_em || b.vencimento < hoje())).length;
+  const navAtivo = S.view === 'projeto' ? 'projetos' : S.view;
+  const views = { inicio: vInicio, clientes: vClientes, projetos: vProjetos, projeto: vProjeto, cobrancas: vCobrancas, estudio: vEstudio };
+  const body = (views[S.view] || vInicio)();
+  r.innerHTML = `<div class="app">
+  <aside class="side">
+    <div class="brand"><b>${APP}</b><i></i></div>
+    <div class="studio-n">${esc(S.studio.nome)}</div>
+    <nav class="nav">${NAV.map(([k, n, i]) => `<a href="#/${k}" class="${navAtivo === k ? 'on' : ''}">${ic(i)}${n}${k === 'cobrancas' && vencidas ? `<span class="badge">${vencidas}</span>` : ''}</a>`).join('')}</nav>
+    <div class="grow"></div>
+    ${gratis() ? `<div class="plan"><div class="t">Plano grátis</div><div class="v">${S.clientes.length} de 1 cliente</div><a class="btn ac" href="${FUNDADOR_LINK}">Virar Fundador</a></div>`
+      : `<div class="plan"><div class="t">Plano</div><div class="v">${esc(S.studio.plano[0].toUpperCase() + S.studio.plano.slice(1))}</div></div>`}
+    <div class="me"><span>${esc(S.user.email)}</span><button class="btn ghost sm" data-a="sair" title="Sair">${ic('out')}</button></div>
+  </aside>
+  <main>${body}</main>
+  <nav class="mob">${NAV.map(([k, n, i]) => `<a href="#/${k}" class="${navAtivo === k ? 'on' : ''}">${ic(i)}${n.split(' ')[0]}</a>`).join('')}</nav>
+  </div>`;
+  depois();
+}
+
+/* ---------- auth ---------- */
+function vAuth() {
+  const m = S.authMode;
+  const t = { entrar: ['Entrar', 'Bom te ver de novo.'], criar: ['Criar conta grátis', 'Seu primeiro cliente é por nossa conta.'], esqueci: ['Recuperar senha', 'Mandamos um link para o seu e-mail.'], nova: ['Nova senha', 'Escolha uma senha nova.'] }[m];
+  return `<div class="auth">
+  <div class="art"><div class="brand" style="padding:0"><b style="color:#fff">${APP}</b><i></i></div>
+    <div><h1>O estúdio inteiro, <em>do primeiro oi ao Pix.</em></h1>
+    <ul><li>Proposta pronta a partir da conversa com o cliente</li><li>Aceite com nome e CPF, sem imprimir nada</li><li>Cobrança por Pix direto na sua conta</li><li>Uma sala para o cliente acompanhar o projeto</li></ul></div>
+    <div class="small" style="color:rgba(255,255,255,.45)">Versão de teste. Feito no Brasil para estúdios criativos.</div><div class="ring"></div></div>
+  <div class="frm"><form id="fa">
+    <h2>${t[0]}</h2><p class="mut" style="margin:0 0 22px">${t[1]}</p>
+    ${m !== 'nova' ? `<label class="f"><span>E-mail</span><input class="in" type="email" name="email" required autocomplete="email"></label>` : ''}
+    ${m !== 'esqueci' ? `<label class="f"><span>Senha</span><input class="in" type="password" name="senha" required minlength="6" autocomplete="${m === 'entrar' ? 'current' : 'new'}-password"></label>` : ''}
+    <button class="btn pri" style="width:100%;height:46px;margin-top:4px">${t[0]}</button>
+    <div class="sw2">${m === 'entrar' ? `Novo por aqui? <a data-m="criar">Criar conta grátis</a><br><a data-m="esqueci" style="font-weight:400">Esqueci minha senha</a>` : m === 'nova' ? '' : `Já tem conta? <a data-m="entrar">Entrar</a>`}</div>
+    <div id="amsg" class="small" style="margin-top:14px"></div>
+  </form></div></div>`;
+}
+function bindAuth() {
+  $$('[data-m]').forEach(a => a.onclick = () => { S.authMode = a.dataset.m; render(); });
+  $('#fa').onsubmit = async e => {
+    e.preventDefault(); const f = new FormData(e.target); const msg = $('#amsg'); const bt = e.target.querySelector('button'); bt.disabled = true; msg.textContent = '';
+    const email = f.get('email'), senha = f.get('senha'); let r;
+    try {
+      if (S.authMode === 'entrar') r = await sb.auth.signInWithPassword({ email, password: senha });
+      else if (S.authMode === 'criar') { r = await sb.auth.signUp({ email, password: senha, options: { emailRedirectTo: location.origin + location.pathname } }); if (!r.error && !r.data.session) { msg.innerHTML = '<b>Quase lá.</b> Abra o e-mail de confirmação que acabamos de mandar e depois entre aqui.'; bt.disabled = false; return; } }
+      else if (S.authMode === 'esqueci') { r = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }); if (!r.error) { msg.textContent = 'Pronto. Confira seu e-mail.'; bt.disabled = false; return; } }
+      else if (S.authMode === 'nova') { r = await sb.auth.updateUser({ password: senha }); if (!r.error) { S.authMode = 'entrar'; toast('Senha trocada.'); } }
+      if (r.error) throw r.error;
+      await entrar((await sb.auth.getSession()).data.session);
+    } catch (err) { msg.textContent = /Invalid login/.test(err.message) ? 'E-mail ou senha não conferem.' : /already registered/.test(err.message) ? 'Esse e-mail já tem conta. Entre com ele.' : err.message; bt.disabled = false; }
+  };
+}
+async function entrar(session) {
+  if (!session) return;
+  S.user = session.user;
+  try { await carregar(); } catch (e) { toast('Erro ao carregar: ' + erro(e)); }
+  rota();
+}
+
+/* ---------- boas-vindas ---------- */
+function vBoasVindas() {
+  return `<div style="min-height:100vh;display:grid;place-items:center;padding:24px"><form class="card" id="fbv" style="width:min(520px,100%);padding:30px">
+  <div class="brand" style="padding:0 0 18px"><b>${APP}</b><i></i></div>
+  <h2 class="serif" style="font-size:36px;line-height:1.05;margin-bottom:6px">Vamos montar a sede do seu estúdio.</h2>
+  <p class="mut" style="margin:0 0 22px">Leva um minuto. Dá para mudar tudo depois em Meu estúdio.</p>
+  <label class="f"><span>Nome do estúdio ou seu nome profissional</span><input class="in" name="nome" required autofocus placeholder="Ex.: Estúdio Prumo"></label>
+  <label class="f"><span>Seu WhatsApp</span><input class="in" name="whatsapp" inputmode="tel" placeholder="(11) 99999-9999"><small>Aparece para o cliente na sala do projeto.</small></label>
+  <button class="btn pri" style="width:100%;height:46px">Entrar na minha sede</button></form></div>`;
+}
+
+/* ---------- início ---------- */
+function vInicio() {
+  const mes = hoje().slice(0, 7);
+  const abertas = S.cobrancas.filter(b => b.status === 'aberta');
+  const recebido = S.cobrancas.filter(b => b.status === 'paga' && (b.paga_em || '').slice(0, 7) === mes).reduce((a, b) => a + +b.valor, 0);
+  const rua = S.projetos.filter(p => p.status === 'enviada');
+  const andam = S.projetos.filter(p => p.status === 'em_andamento');
+  const h = new Date().getHours(); const oi = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  const at = [];
+  S.cobrancas.filter(b => b.status === 'aberta' && b.avisou_pago_em).forEach(b => { const p = proj(b.projeto_id) || {}; at.push(['check', 'var(--warn-soft)', 'var(--warn)', `${esc(cli(p.cliente_id).nome)} avisou que pagou ${brl(b.valor)}`, `Confira no banco e confirme · ${esc(b.descricao)}`, `<button class="btn sm pri" data-a="pagar" data-id="${b.id}">Confirmar recebimento</button>`]); });
+  abertas.filter(b => !b.avisou_pago_em && b.vencimento < hoje()).forEach(b => { const p = proj(b.projeto_id) || {}; const c = cli(p.cliente_id); at.push(['alert', 'var(--bad-soft)', 'var(--bad)', `${esc(c.nome)}: ${brl(b.valor)} vencido`, `${esc(b.descricao)} · venceu em ${dataBR(b.vencimento)}`, `<a class="btn sm zap" target="_blank" href="${zap(c.whatsapp, msgCobranca(b, p, c))}">${ic('zap')}Cobrar</a>`]); });
+  rua.filter(p => p.enviada_em && (Date.now() - new Date(p.enviada_em)) > 3 * 864e5).forEach(p => { const c = cli(p.cliente_id); at.push(['clock', 'var(--info-soft)', 'var(--info)', `${esc(c.nome)} ainda não respondeu a proposta`, `${esc(p.titulo)} · enviada em ${dataBR(p.enviada_em)}`, `<a class="btn sm zap" target="_blank" href="${zap(c.whatsapp, `Oi, ${c.nome.split(' ')[0]}! Passando para saber se conseguiu ver a proposta. Qualquer dúvida, me chama. ${salaUrl(p)}`)}">${ic('zap')}Lembrar</a>`]); });
+  S.projetos.filter(p => p.status === 'rascunho').forEach(p => at.push(['doc', 'var(--line2)', 'var(--ink2)', `Proposta em rascunho: ${esc(p.titulo)}`, esc(cli(p.cliente_id).nome || 'Sem cliente'), `<a class="btn sm" href="#/projeto/${p.id}">Continuar</a>`]));
+  const s = S.studio;
+  const passos = [
+    ['Configure seu Pix', 'Para o QR Code sair com a sua chave.', !!s.pix_chave, '#/estudio', 'Configurar'],
+    ['Cadastre um cliente', 'Quem você está atendendo agora.', S.clientes.length > 0, null, 'Novo cliente', 'novoCliente'],
+    ['Monte a proposta', 'Cole a conversa e a IA escreve.', S.projetos.length > 0, null, 'Nova proposta', 'novaProposta'],
+    ['Envie pelo WhatsApp', 'O cliente aceita e paga pela sala.', S.projetos.some(p => p.status !== 'rascunho'), '#/projetos', 'Ver propostas']
+  ];
+  const fezTudo = passos.every(p => p[2]);
+  return `<div class="head"><div><h1>${oi}, ${esc(s.nome.split(' ')[0])}.</h1><p>${at.length ? `Tem ${at.length} ${at.length > 1 ? 'coisas pedindo' : 'coisa pedindo'} atenção hoje.` : 'Tudo em ordem por aqui.'}</p></div>
+    <div class="row"><button class="btn" data-a="novoCliente">${ic('plus')}Cliente</button><button class="btn pri" data-a="novaProposta">${ic('plus')}Proposta</button></div></div>
+  <div class="tiles">
+    <div class="card tile dark"><div class="k">A receber</div><div class="v num">${brl(abertas.reduce((a, b) => a + +b.valor, 0))}</div><div class="d">${abertas.length} cobrança${abertas.length !== 1 ? 's' : ''} em aberto</div></div>
+    <div class="card tile"><div class="k">Recebido no mês</div><div class="v num">${brl(recebido)}</div><div class="d">confirmado por você</div></div>
+    <div class="card tile"><div class="k">Propostas na rua</div><div class="v num">${brl(rua.reduce((a, p) => a + +p.valor, 0))}</div><div class="d">${rua.length} esperando resposta</div></div>
+    <div class="card tile"><div class="k">Projetos em andamento</div><div class="v num">${andam.length}</div><div class="d">${S.projetos.filter(p => p.status === 'concluido').length} concluídos</div></div>
+  </div>
+  ${fezTudo ? '' : `<div class="sec-t">Primeiros passos</div><div class="steps" style="margin-bottom:28px">${passos.map((p, i) => `<div class="card step ${p[2] ? 'done' : ''}"><div class="n">${i + 1}</div><b>${p[0]}</b><p>${p[1]}</p>${p[2] ? '' : p[5] ? `<button class="btn sm" data-a="${p[5]}">${p[4]}</button>` : `<a class="btn sm" href="${p[3]}">${p[4]}</a>`}</div>`).join('')}</div>`}
+  <div class="sec-t">O que pede atenção</div>
+  <div class="card list">${at.length ? at.map(a => `<div class="li"><div class="ic" style="background:${a[1]};color:${a[2]}">${ic(a[0])}</div><div class="tx"><b>${a[3]}</b><span>${a[4]}</span></div>${a[5]}</div>`).join('') : `<div class="empty">Nada pendente. Quando um cliente aceitar uma proposta ou avisar que pagou, aparece aqui.</div>`}</div>`;
+}
+
+/* ---------- clientes ---------- */
+function vClientes() {
+  return `<div class="head"><div><h1>Clientes</h1><p>Do primeiro contato ao fechamento. Mude a etapa pelo seletor do card.</p></div><button class="btn pri" data-a="novoCliente">${ic('plus')}Novo cliente</button></div>
+  <div class="kan">${FUNIL.map(f => { const cs = S.clientes.filter(c => c.etapa === f); return `<div class="col"><h4>${f}<span class="mut">${cs.length}</span></h4>${cs.map(c => { const ps = S.projetos.filter(p => p.cliente_id === c.id); return `<div class="card kc" data-a="verCliente" data-id="${c.id}"><b>${esc(c.nome)}</b><span>${esc(c.empresa || c.origem || '')}</span>${ps.length ? `<div class="small" style="margin-top:6px">${brl(ps.reduce((a, p) => a + +p.valor, 0))}</div>` : ''}<select class="in" data-etapa="${c.id}" style="height:30px;margin-top:8px;font-size:12.5px">${FUNIL.map(x => `<option ${x === c.etapa ? 'selected' : ''}>${x}</option>`).join('')}</select></div>`; }).join('')}</div>`; }).join('')}</div>`;
+}
+function formCliente(c) {
+  c = c || {};
+  return `<div class="two"><label class="f"><span>Nome de quem decide</span><input class="in" name="nome" required value="${esc(c.nome)}"></label><label class="f"><span>Empresa</span><input class="in" name="empresa" value="${esc(c.empresa)}"></label></div>
+  <div class="two"><label class="f"><span>WhatsApp</span><input class="in" name="whatsapp" inputmode="tel" value="${esc(c.whatsapp)}" placeholder="(11) 99999-9999"></label><label class="f"><span>E-mail</span><input class="in" type="email" name="email" value="${esc(c.email)}"></label></div>
+  <div class="two"><label class="f"><span>Como chegou</span><select class="in" name="origem">${['', 'Instagram', 'Indicação', 'WhatsApp', 'Site', 'LinkedIn', 'Outro'].map(o => `<option ${o === (c.origem || '') ? 'selected' : ''} value="${o}">${o || 'Escolha'}</option>`).join('')}</select></label><label class="f"><span>Etapa</span><select class="in" name="etapa">${FUNIL.map(o => `<option ${o === (c.etapa || 'Lead') ? 'selected' : ''}>${o}</option>`).join('')}</select></label></div>
+  <label class="f"><span>Anotações</span><textarea class="in" name="notas" rows="3">${esc(c.notas)}</textarea></label>`;
+}
+
+/* ---------- projetos ---------- */
+function vProjetos() {
+  const F = { todos: () => true, rascunho: p => p.status === 'rascunho', enviada: p => p.status === 'enviada', em_andamento: p => p.status === 'em_andamento', concluido: p => ['concluido', 'recusada'].includes(p.status) };
+  const ps = S.projetos.filter(F[S.filtro] || F.todos);
+  return `<div class="head"><div><h1>Propostas e projetos</h1><p>Toda proposta aceita vira projeto, com etapas, entregas e cobranças.</p></div><button class="btn pri" data-a="novaProposta">${ic('plus')}Nova proposta</button></div>
+  <div class="filters">${[['todos', 'Todos'], ['rascunho', 'Rascunhos'], ['enviada', 'Enviadas'], ['em_andamento', 'Em andamento'], ['concluido', 'Encerrados']].map(([k, n]) => `<button data-f="${k}" class="${S.filtro === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+  <div class="card">${ps.length ? `<table class="tbl"><thead><tr><th>Projeto</th><th class="hm">Cliente</th><th>Status</th><th class="r">Valor</th><th class="hm r">Atualizado</th></tr></thead><tbody>${ps.map(p => `<tr class="clk" data-a="abrir" data-id="${p.id}"><td><b style="font-weight:500">${esc(p.titulo)}</b></td><td class="hm">${esc(cli(p.cliente_id).nome || '')}</td><td><span class="chip ${ST[p.status][1]}">${ST[p.status][0]}</span></td><td class="r num">${brl(p.valor)}</td><td class="hm r mut small">${dataBR(p.updated_at)}</td></tr>`).join('')}</tbody></table>` : `<div class="empty">Nenhuma proposta aqui ainda.<br><br><button class="btn pri" data-a="novaProposta">${ic('plus')}Montar a primeira</button></div>`}</div>`;
+}
+
+function vProjeto() {
+  const P = proj(S.id); if (!P) return `<div class="empty">Projeto não encontrado. <a href="#/projetos">Voltar</a></div>`;
+  const c = cli(P.cliente_id); const tab = S.tab;
+  const aceito = !!P.aceite;
+  const tabs = [['proposta', 'Proposta'], ['andamento', 'Etapas e entregas'], ['cobrancas', 'Cobranças'], ['marca', 'Kit de marca']];
+  return `<div class="row" style="margin-bottom:14px"><a class="btn ghost sm" href="#/projetos">${ic('left')}Propostas e projetos</a></div>
+  <div class="head" style="align-items:flex-start"><div style="flex:1;min-width:280px">
+    <input class="titlein" data-p="titulo" value="${esc(P.titulo)}" aria-label="Título do projeto">
+    <div class="row" style="margin-top:10px"><span class="chip ${ST[P.status][1]}">${ST[P.status][0]}</span><span class="mut">${esc(c.nome || 'Sem cliente')}${c.empresa ? ' · ' + esc(c.empresa) : ''}</span><span class="saved" id="saved"></span></div></div>
+    <div class="row">${P.status === 'rascunho' ? `<button class="btn pri" data-a="enviar">${ic('zap')}Enviar proposta</button>` : `<a class="btn" target="_blank" href="${salaUrl(P)}">${ic('eye')}Ver sala do cliente</a><button class="btn" data-a="compartilhar">${ic('link')}Compartilhar</button>`}</div></div>
+  <div class="tabs">${tabs.map(([k, n]) => `<a data-tab="${k}" class="${tab === k ? 'on' : ''}">${n}</a>`).join('')}</div>
+  ${tab === 'proposta' ? tProposta(P, c, aceito) : tab === 'andamento' ? tAndamento(P) : tab === 'cobrancas' ? tCobrancas(P, c) : tMarca(P)}`;
+}
+function tProposta(P, c, aceito) {
+  const pr = P.proposta || {}; const pg = P.pagamento || {};
+  const trava = aceito || ['recusada', 'concluido'].includes(P.status);
+  const dis = trava ? 'disabled' : '';
+  return `<div class="ed"><div>
+  ${trava ? '' : `<div class="ia"><h3>${ic('spark', 'width:18px;height:18px;vertical-align:-2px;color:var(--ac)')} Montar com IA</h3><p>Cole a conversa com o cliente (WhatsApp, e-mail ou anotações da reunião). A IA escreve o texto e você revisa.</p>
+    <textarea class="in" id="conversa" rows="4" placeholder="Cole aqui a conversa...">${esc(pr.conversa || '')}</textarea>
+    <div class="row" style="margin-top:10px"><button class="btn ac" data-a="ia">${ic('spark')}Escrever a proposta</button><span class="small mut" id="iamsg">${localStorage.getItem('sede_claude') ? '' : 'Precisa da sua chave do Claude (em Meu estúdio).'}</span></div></div>`}
+  <div class="card pane">
+    <label class="f"><span>O que você ouviu do cliente</span><textarea class="in" data-pp="contexto" rows="4" ${dis} placeholder="O momento do negócio, a dor, o que ele contou.">${esc(pr.contexto)}</textarea></label>
+    <label class="f"><span>O que o projeto resolve</span><textarea class="in" data-pp="objetivo" rows="3" ${dis}>${esc(pr.objetivo)}</textarea></label>
+    <label class="f"><span>Entregas</span><textarea class="in" data-pp="entregas" rows="5" ${dis} placeholder="Uma por linha">${esc((pr.entregas || []).join('\n'))}</textarea><small>Uma por linha.</small></label>
+    <label class="f"><span>Etapas e prazos</span><textarea class="in" data-pp="etapas_txt" rows="5" ${dis}>${esc(pr.etapas_txt ?? ETAPAS_PADRAO)}</textarea><small>Uma por linha, no formato Etapa | prazo. Viram o cronograma da sala do cliente.</small></label>
+    <label class="f"><span>Observações</span><textarea class="in" data-pp="obs" rows="2" ${dis} placeholder="O que não está incluso, número de rodadas de ajuste...">${esc(pr.obs)}</textarea></label>
+  </div></div>
+  <div class="aside">
+    <div class="card"><div class="sec-t">Investimento</div>
+      <label class="f"><span>Valor total (R$)</span><input class="in num" data-p="valor" inputmode="decimal" value="${P.valor ? String(P.valor).replace('.', ',') : ''}" placeholder="0,00" ${dis}></label>
+      <label class="f"><span>Forma de pagamento</span><select class="in" data-pg="tipo" ${dis}>${[['avista', 'À vista'], ['entrada', 'Entrada + saldo'], ['parcelado', 'Parcelado']].map(([k, n]) => `<option value="${k}" ${pg.tipo === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      ${pg.tipo === 'entrada' ? `<div class="two"><label class="f"><span>Entrada (%)</span><input class="in" data-pg="entrada" type="number" min="1" max="99" value="${pg.entrada ?? 50}" ${dis}></label><label class="f"><span>Saldo em (dias)</span><input class="in" data-pg="saldo_dias" type="number" min="1" value="${pg.saldo_dias ?? 30}" ${dis}></label></div>` : ''}
+      ${pg.tipo === 'parcelado' ? `<label class="f"><span>Parcelas</span><input class="in" data-pg="parcelas" type="number" min="2" max="12" value="${pg.parcelas ?? 3}" ${dis}></label>` : ''}
+      <div class="two"><label class="f"><span>Prazo total</span><input class="in" data-pp="prazo" value="${esc(pr.prazo || '')}" placeholder="6 semanas" ${dis}></label><label class="f"><span>Vale até</span><input class="in" type="date" data-p="validade" value="${P.validade || ''}" ${dis}></label></div>
+      <div class="small mut">${resumoPg(P)}</div>
+    </div>
+    ${aceito ? `<div class="card"><div class="sec-t">Aceite</div><div class="kv"><span>Nome</span><b style="font-weight:500">${esc(P.aceite.nome)}</b></div><div class="kv"><span>CPF/CNPJ</span>${esc(P.aceite.doc)}</div><div class="kv"><span>Quando</span>${new Date(P.aceite.em).toLocaleString('pt-BR')}</div>${P.aceite.ip ? `<div class="kv"><span>IP</span>${esc(String(P.aceite.ip).split(',')[0])}</div>` : ''}</div>` : ''}
+    ${P.status === 'recusada' ? `<div class="card"><div class="sec-t">Recusada</div><p style="margin:0">${esc((P.recusa || {}).motivo || 'Sem motivo informado.')}</p></div>` : ''}
+    <div class="card"><div class="sec-t">Cliente</div><select class="in" data-p="cliente_id" ${dis}>${S.clientes.map(x => `<option value="${x.id}" ${x.id === P.cliente_id ? 'selected' : ''}>${esc(x.nome)}${x.empresa ? ' · ' + esc(x.empresa) : ''}</option>`).join('')}</select>
+      <div class="row" style="margin-top:12px">${P.status === 'enviada' ? `<button class="btn sm" data-a="voltarRascunho">Voltar a rascunho</button>` : ''}<button class="btn sm ghost" data-a="excluirProj" style="color:var(--bad)">${ic('trash')}Excluir</button></div></div>
+  </div></div>`;
+}
+function resumoPg(P) {
+  const v = +P.valor || 0, pg = P.pagamento || {}; if (!v) return 'Defina o valor para ver as cobranças.';
+  if (pg.tipo === 'entrada') { const e = Math.round(v * (pg.entrada || 50)) / 100; return `Ao aceitar, o cliente recebe o Pix de ${brl(e)} de entrada. O saldo de ${brl(v - e)} vence em ${pg.saldo_dias || 30} dias.`; }
+  if (pg.tipo === 'parcelado') { const n = pg.parcelas || 3; return `${n} parcelas de cerca de ${brl(v / n)}, uma por mês, a primeira 2 dias após o aceite.`; }
+  return `Ao aceitar, o cliente recebe o Pix de ${brl(v)}.`;
+}
+function tAndamento(P) {
+  const et = P.etapas || []; const feitas = et.filter(e => e.status === 'concluida').length; const pct = et.length ? Math.round(feitas / et.length * 100) : 0;
+  return `<div class="ed"><div class="card pane">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="sec-t" style="margin:0">Etapas</div><span class="small mut">${feitas} de ${et.length} · ${pct}%</span></div>
+    <div class="bar" style="margin-bottom:10px"><i style="width:${pct}%"></i></div>
+    ${et.map((e, i) => `<div class="etapa"><div class="dot ${e.status === 'concluida' ? 'ok' : e.status === 'andamento' ? 'and' : ''}" data-a="ciclaEtapa" data-i="${i}" title="Clique para mudar">${e.status === 'concluida' ? ic('check') : ''}</div><input class="in" data-et="${i}" value="${esc(e.nome)}"><input class="in" data-etp="${i}" value="${esc(e.prazo || '')}" style="width:130px" placeholder="prazo"><button class="btn ghost sm" data-a="tiraEtapa" data-i="${i}">${ic('trash')}</button></div>`).join('') || '<div class="mut small" style="padding:10px 0">Sem etapas. Elas vêm da proposta, ou adicione aqui.</div>'}
+    <button class="btn sm" data-a="poeEtapa" style="margin-top:10px">${ic('plus')}Etapa</button>
+    <p class="small mut" style="margin:14px 0 0">Clique na bolinha: vazia (a fazer) → laranja (em andamento) → verde (concluída). O cliente vê na hora.</p>
+  </div>
+  <div class="aside"><div class="card"><div class="sec-t">Entregas e arquivos</div>
+    ${(P.entregas || []).map((e, i) => `<div class="kv"><a href="${esc(e.url)}" target="_blank" style="font-weight:500">${esc(e.nome)}</a><button class="btn ghost sm" data-a="tiraEntrega" data-i="${i}">${ic('trash')}</button></div>`).join('') || '<p class="small mut" style="margin:0 0 10px">Links do Drive, Figma, WeTransfer. Aparecem na sala do cliente.</p>'}
+    <form id="fent" style="margin-top:10px"><input class="in" name="nome" placeholder="Nome (ex.: Manual da marca)" required style="margin-bottom:8px"><input class="in" name="url" type="url" placeholder="https://" required style="margin-bottom:8px"><button class="btn sm">${ic('plus')}Adicionar</button></form></div>
+    ${P.status === 'em_andamento' ? `<button class="btn pri" data-a="concluir">${ic('check')}Marcar projeto como concluído</button>` : P.status === 'concluido' ? `<button class="btn" data-a="reabrir">Reabrir projeto</button>` : ''}
+  </div></div>`;
+}
+function tCobrancas(P, c) {
+  const bs = S.cobrancas.filter(b => b.projeto_id === P.id);
+  return `<div class="card" style="margin-bottom:16px">${bs.length ? tabelaCob(bs, false) : `<div class="empty">${P.aceite ? 'Sem cobranças neste projeto.' : 'As cobranças são criadas sozinhas quando o cliente aceita a proposta, conforme a forma de pagamento.'}</div>`}</div>
+  ${P.status !== 'rascunho' ? `<form id="fcob" class="card" style="padding:18px"><div class="sec-t">Cobrança avulsa</div><div class="three"><label class="f"><span>Descrição</span><input class="in" name="descricao" required placeholder="Ex.: Rodada extra de ajustes"></label><label class="f"><span>Valor (R$)</span><input class="in" name="valor" required inputmode="decimal"></label><label class="f"><span>Vencimento</span><input class="in" type="date" name="vencimento" required value="${hoje()}"></label></div><button class="btn sm">${ic('plus')}Criar cobrança</button></form>` : ''}`;
+}
+function tabelaCob(bs, comProj) {
+  return `<table class="tbl"><thead><tr>${comProj ? '<th>Cliente</th>' : ''}<th>Descrição</th><th class="r">Valor</th><th class="hm">Vencimento</th><th>Status</th><th></th></tr></thead><tbody>${bs.map(b => {
+    const p = proj(b.projeto_id) || {}; const c = cli(p.cliente_id); const [sn, sc] = statusCob(b);
+    return `<tr>${comProj ? `<td><b style="font-weight:500">${esc(c.nome || '')}</b><div class="small mut">${esc(p.titulo || '')}</div></td>` : ''}<td>${esc(b.descricao)}</td><td class="r num">${brl(b.valor)}</td><td class="hm">${dataBR(b.vencimento)}</td><td><span class="chip ${sc}">${sn}</span></td>
+    <td class="r"><div class="row" style="justify-content:flex-end;gap:6px">${b.status === 'aberta' ? `<a class="btn sm zap" target="_blank" href="${zap(c.whatsapp, msgCobranca(b, p, c))}" title="Cobrar no WhatsApp">${ic('zap')}</a><button class="btn sm" data-a="pagar" data-id="${b.id}">Recebi</button>` : `<button class="btn sm ghost" data-a="reabrirCob" data-id="${b.id}">Desfazer</button>`}<button class="btn sm ghost" data-a="tiraCob" data-id="${b.id}" title="Excluir">${ic('trash')}</button></div></td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+function msgCobranca(b, p, c) {
+  const code = pixDe(b.valor, 'SEDE' + b.id.slice(0, 8));
+  return `Oi, ${(c.nome || '').split(' ')[0]}! Segue o Pix de ${brl(b.valor)} (${b.descricao}) do projeto ${p.titulo}.\n\nPix copia e cola:\n${code}\n\nOu pague pela sala do projeto: ${salaUrl(p)}`;
+}
+function tMarca(P) {
+  const m = P.marca || {}; const cores = m.cores && m.cores.length ? m.cores : ['#161514', '#FF5A1F', '#F3F2EE'];
+  return `<div class="ed"><div class="card pane">
+    <div class="sec-t">Cores</div><div class="sw" style="margin-bottom:18px">${cores.map((c, i) => `<label><input type="color" data-cor="${i}" value="${esc(c)}">${esc(c.toUpperCase())}</label>`).join('')}<label><button class="btn" data-a="poeCor" style="width:64px;height:64px;border-radius:14px">${ic('plus')}</button>&nbsp;</label></div>
+    <label class="f"><span>Tipografia</span><textarea class="in" data-mk="fontes" rows="2" placeholder="Uma por linha. Ex.: Geist (textos)">${esc((m.fontes || []).join('\n'))}</textarea></label>
+    <div class="two"><label class="f"><span>Link do logo</span><input class="in" data-mk="logo" type="url" value="${esc(m.logo || '')}" placeholder="https://"></label><label class="f"><span>Pasta com os arquivos</span><input class="in" data-mk="pasta" type="url" value="${esc(m.pasta || '')}" placeholder="https://drive..."></label></div>
+    <label class="f"><span>Como usar</span><textarea class="in" data-mk="notas" rows="4" placeholder="Tom de voz, área de proteção, o que não fazer...">${esc(m.notas || '')}</textarea></label>
+    <div class="row"><label class="row small" style="gap:8px"><input type="checkbox" data-mk="publico" ${m.publico ? 'checked' : ''}> Mostrar o kit na sala do cliente</label></div>
+  </div><div class="aside"><div class="card"><p class="small mut" style="margin:0">O kit de marca fica na sala do cliente quando você liga a opção. Ele vira a referência que o cliente passa para quem for produzir peças depois.</p></div></div></div>`;
+}
+
+/* ---------- cobranças ---------- */
+function vCobrancas() {
+  const ab = S.cobrancas.filter(b => b.status === 'aberta'); const venc = ab.filter(b => b.vencimento < hoje());
+  const mes = hoje().slice(0, 7); const rec = S.cobrancas.filter(b => b.status === 'paga' && (b.paga_em || '').slice(0, 7) === mes);
+  const ord = [...S.cobrancas].sort((a, b) => (a.status === 'paga') - (b.status === 'paga') || (!!b.avisou_pago_em) - (!!a.avisou_pago_em) || a.vencimento.localeCompare(b.vencimento));
+  return `<div class="head"><div><h1>Cobranças</h1><p>O Pix cai direto na sua conta. Quando o dinheiro entrar, clique em Recebi.</p></div></div>
+  <div class="tiles" style="grid-template-columns:repeat(3,1fr)"><div class="card tile dark"><div class="k">A receber</div><div class="v num">${brl(ab.reduce((a, b) => a + +b.valor, 0))}</div><div class="d">${ab.length} em aberto</div></div>
+  <div class="card tile"><div class="k">Vencido</div><div class="v num" style="color:${venc.length ? 'var(--bad)' : 'inherit'}">${brl(venc.reduce((a, b) => a + +b.valor, 0))}</div><div class="d">${venc.length} cobrança${venc.length !== 1 ? 's' : ''}</div></div>
+  <div class="card tile"><div class="k">Recebido no mês</div><div class="v num">${brl(rec.reduce((a, b) => a + +b.valor, 0))}</div><div class="d">${rec.length} pagamento${rec.length !== 1 ? 's' : ''}</div></div></div>
+  <div class="card">${ord.length ? tabelaCob(ord, true) : '<div class="empty">Nenhuma cobrança ainda. Elas nascem quando um cliente aceita uma proposta.</div>'}</div>`;
+}
+
+/* ---------- meu estúdio ---------- */
+function vEstudio() {
+  const s = S.studio; const teste = s.pix_chave ? pixDe(1, 'TESTESEDE') : '';
+  return `<div class="head"><div><h1>Meu estúdio</h1><p>O que o cliente vê na sala do projeto e o que vai no Pix.</p></div></div>
+  <div class="ed"><form id="fest" class="card pane">
+    <div class="sec-t">Estúdio</div>
+    <div class="two"><label class="f"><span>Nome do estúdio</span><input class="in" name="nome" required value="${esc(s.nome)}"></label><label class="f"><span>WhatsApp</span><input class="in" name="whatsapp" value="${esc(s.whatsapp)}" inputmode="tel"></label></div>
+    <div class="two"><label class="f"><span>E-mail de contato</span><input class="in" name="email" type="email" value="${esc(s.email)}"></label><label class="f"><span>Cor de destaque na sala</span><input class="in" name="cor" type="color" value="${esc(s.cor || '#FF5A1F')}" style="padding:4px"></label></div>
+    <label class="f"><span>Link do seu logo (opcional)</span><input class="in" name="logo_url" type="url" value="${esc(s.logo_url)}" placeholder="https://"></label>
+    <div class="sec-t" style="margin-top:10px">Pix</div>
+    <div class="two"><label class="f"><span>Tipo de chave</span><select class="in" name="pix_tipo">${[['cpf', 'CPF'], ['cnpj', 'CNPJ'], ['telefone', 'Celular'], ['email', 'E-mail'], ['aleatoria', 'Chave aleatória']].map(([k, n]) => `<option value="${k}" ${s.pix_tipo === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label class="f"><span>Chave Pix</span><input class="in" name="pix_chave" value="${esc(s.pix_chave)}"></label></div>
+    <div class="two"><label class="f"><span>Nome de quem recebe</span><input class="in" name="pix_nome" value="${esc(s.pix_nome)}" placeholder="Como está no banco"></label><label class="f"><span>Cidade</span><input class="in" name="pix_cidade" value="${esc(s.pix_cidade)}" placeholder="São Paulo"></label></div>
+    <button class="btn pri">Salvar</button>
+  </form>
+  <div class="aside">
+    ${teste ? `<div class="card"><div class="sec-t">Teste o seu Pix</div><p class="small mut" style="margin:0 0 12px">Leia este QR de R$ 1,00 no app do seu banco. Se aparecer o seu nome, está certo. Não precisa pagar.</p><div class="pixbox" style="grid-template-columns:1fr"><div class="qr" style="margin:0 auto">${qrSvg(teste, 168)}</div></div></div>` : `<div class="card"><div class="sec-t">Pix</div><p class="small mut" style="margin:0">Coloque sua chave para os clientes pagarem pela sala do projeto. O dinheiro vai direto para a sua conta: a ${APP} não toca nele.</p></div>`}
+    <div class="card"><div class="sec-t">IA para propostas</div><p class="small mut" style="margin:0 0 10px">Cole sua chave da API do Claude (console.anthropic.com). Ela fica só neste navegador. Cada proposta custa centavos.</p>
+      <input class="in" id="ckey" type="password" placeholder="sk-ant-..." value="${esc(localStorage.getItem('sede_claude') || '')}"><button class="btn sm" data-a="salvaChave" style="margin-top:8px">Guardar chave</button></div>
+    <div class="card"><div class="sec-t">Plano</div>${gratis() ? `<p style="margin:0 0 4px;font-weight:500">Grátis · 1 cliente</p><p class="small mut" style="margin:0 0 12px">Fundador: clientes ilimitados por R$ 397/ano, preço travado. Só 100 vagas.</p><a class="btn ac sm" href="${FUNDADOR_LINK}">Quero ser Fundador</a>` : `<p style="margin:0">${esc(s.plano)}</p>`}</div>
+  </div></div>`;
+}
+
+/* ---------- modais ---------- */
+function modal(html, onsubmit) {
+  const m = $('#modal'); m.innerHTML = `<div class="ov"><form class="md">${html}</form></div>`;
+  const ov = m.firstChild; ov.onclick = e => { if (e.target === ov) fecha(); };
+  const f = m.querySelector('form'); f.querySelectorAll('[data-x]').forEach(b => b.onclick = e => { e.preventDefault(); fecha(); });
+  f.onsubmit = async e => { e.preventDefault(); const bt = f.querySelector('button.pri,button.ac'); if (bt) bt.disabled = true; try { await onsubmit(Object.fromEntries(new FormData(f)), f); } finally { if (bt) bt.disabled = false; } };
+  const a = f.querySelector('[autofocus],input,textarea'); if (a) a.focus();
+}
+const fecha = () => { $('#modal').innerHTML = ''; };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecha(); });
+function upsell() {
+  modal(`<h2>Seu primeiro cliente já está aqui.</h2><p class="sub">No plano grátis você trabalha com 1 cliente. Para atender quantos quiser, vire Fundador: R$ 397 por ano, com o preço travado enquanto renovar. São só 100 vagas.</p><div class="acts"><button class="btn" data-x>Agora não</button><a class="btn ac" href="${FUNDADOR_LINK}">Quero ser Fundador</a></div>`, async () => { });
+}
+async function criaCliente(d) {
+  const { data, error } = await sb.from('est_clientes').insert({ nome: d.nome.trim(), empresa: d.empresa || '', whatsapp: d.whatsapp || '', email: d.email || '', origem: d.origem || '', etapa: d.etapa || 'Lead', notas: d.notas || '' }).select().single();
+  if (error) { if (/PLANO_GRATIS_LIMITE/.test(error.message)) { upsell(); return null; } toast(erro(error)); return null; }
+  S.clientes.push(data); return data;
+}
+function novoCliente(depoisDe) {
+  if (gratis() && S.clientes.length >= 1) return upsell();
+  modal(`<h2>Novo cliente</h2><p class="sub">Só o nome já basta. O resto ajuda na hora de mandar mensagem.</p>${formCliente({})}<div class="acts"><button class="btn" data-x>Cancelar</button><button class="btn pri">Salvar cliente</button></div>`, async d => {
+    const c = await criaCliente(d); if (!c) return; fecha(); toast('Cliente salvo.'); if (depoisDe) depoisDe(c); else render();
+  });
+}
+function novaProposta(clienteId) {
+  if (!S.clientes.length) return novoCliente(c => novaProposta(c.id));
+  modal(`<h2>Nova proposta</h2><p class="sub">Para quem é?</p>
+  <label class="f"><span>Cliente</span><select class="in" name="cliente_id">${S.clientes.map(c => `<option value="${c.id}" ${c.id === clienteId ? 'selected' : ''}>${esc(c.nome)}${c.empresa ? ' · ' + esc(c.empresa) : ''}</option>`).join('')}</select></label>
+  <label class="f"><span>Nome do projeto</span><input class="in" name="titulo" required placeholder="Ex.: Identidade visual da Doce Lar" autofocus></label>
+  <div class="acts"><button class="btn" data-x>Cancelar</button><button class="btn pri">Começar</button></div>`, async d => {
+    const val = new Date(); val.setDate(val.getDate() + 15);
+    const { data, error } = await sb.from('est_projetos').insert({ cliente_id: d.cliente_id, titulo: d.titulo.trim(), proposta: { etapas_txt: ETAPAS_PADRAO, entregas: [] }, validade: val.toISOString().slice(0, 10) }).select().single();
+    if (error) return toast(erro(error));
+    S.projetos.unshift(data); const c = cli(d.cliente_id); if (['Lead', 'Conversa'].includes(c.etapa)) { c.etapa = 'Proposta'; sb.from('est_clientes').update({ etapa: 'Proposta' }).eq('id', c.id); }
+    fecha(); S.tab = 'proposta'; ir('projeto/' + data.id);
+  });
+}
+function verCliente(id) {
+  const c = cli(id); const ps = S.projetos.filter(p => p.cliente_id === id);
+  modal(`<h2>${esc(c.nome)}</h2><p class="sub">${esc(c.empresa || '')}</p>${formCliente(c)}
+  ${ps.length ? `<div class="sec-t">Projetos</div><div style="margin-bottom:14px">${ps.map(p => `<div class="kv"><a href="#/projeto/${p.id}" data-x2>${esc(p.titulo)}</a><span class="chip ${ST[p.status][1]}">${ST[p.status][0]}</span></div>`).join('')}</div>` : ''}
+  <div class="acts" style="justify-content:space-between"><button class="btn ghost" type="button" id="delc" style="color:var(--bad)">${ic('trash')}Excluir</button><div class="row">${c.whatsapp ? `<a class="btn zap" target="_blank" href="${zap(c.whatsapp, 'Oi, ' + c.nome.split(' ')[0] + '!')}">${ic('zap')}</a>` : ''}<button class="btn" type="button" id="npc">Nova proposta</button><button class="btn pri">Salvar</button></div></div>`, async d => {
+    const { error } = await sb.from('est_clientes').update(d).eq('id', id); if (error) return toast(erro(error));
+    Object.assign(c, d); fecha(); render(); toast('Salvo.');
+  });
+  $('#npc').onclick = () => { fecha(); novaProposta(id); };
+  $$('[data-x2]').forEach(a => a.onclick = fecha);
+  $('#delc').onclick = async () => {
+    if (!confirm(`Excluir ${c.nome}? Os projetos e cobranças dele também somem.`)) return;
+    const { error } = await sb.from('est_clientes').delete().eq('id', id); if (error) return toast(erro(error));
+    S.clientes = S.clientes.filter(x => x.id !== id); const pids = S.projetos.filter(p => p.cliente_id === id).map(p => p.id);
+    S.projetos = S.projetos.filter(p => p.cliente_id !== id); S.cobrancas = S.cobrancas.filter(b => !pids.includes(b.projeto_id)); fecha(); render();
+  };
+}
+function compartilhar(P) {
+  const c = cli(P.cliente_id); const url = salaUrl(P);
+  const txt = P.status === 'enviada' ? `Oi, ${(c.nome || '').split(' ')[0]}! Preparei a proposta do projeto "${P.titulo}". Está tudo aqui, e dá para aceitar por lá mesmo: ${url}` : `Oi, ${(c.nome || '').split(' ')[0]}! Este é o link do nosso projeto. Lá você acompanha as etapas, as entregas e os pagamentos: ${url}`;
+  modal(`<h2>${P.status === 'enviada' ? 'Proposta pronta.' : 'Link do projeto'}</h2><p class="sub">Mande o link para ${esc(c.nome || 'o cliente')}. Quem tem o link entra sem senha.</p>
+  <div class="pixcode" style="margin-bottom:14px">${esc(url)}</div>
+  <div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><a class="btn zap" target="_blank" href="${zap(c.whatsapp, txt)}">${ic('zap')}Mandar no WhatsApp</a><button class="btn" type="button" id="cpl">${ic('copy')}Copiar link</button><a class="btn" target="_blank" href="${url}">${ic('eye')}Ver como o cliente</a></div>
+  ${!c.whatsapp ? '<p class="small mut">Sem WhatsApp no cadastro: o WhatsApp vai abrir para você escolher o contato.</p>' : ''}`, async () => { });
+  $('#cpl').onclick = async () => { await copiar(url); toast('Link copiado.'); };
+}
+
+/* ---------- ações ---------- */
+const A = {
+  sair: async () => { await sb.auth.signOut(); location.hash = ''; location.reload(); },
+  novoCliente: () => novoCliente(), novaProposta: () => novaProposta(), verCliente: el => verCliente(el.dataset.id),
+  abrir: el => { S.tab = 'proposta'; ir('projeto/' + el.dataset.id); },
+  compartilhar: () => compartilhar(proj(S.id)),
+  enviar: async () => {
+    const P = proj(S.id); await flushProj();
+    if (!(+P.valor > 0)) return toast('Coloque o valor antes de enviar.');
+    if (!P.cliente_id) return toast('Escolha o cliente.');
+    P.status = 'enviada'; P.enviada_em = new Date().toISOString(); P.etapas = etapasDe(P);
+    if (await salvarProj(P, ['status', 'enviada_em', 'etapas'])) { render(); compartilhar(P); }
+  },
+  voltarRascunho: async () => { const P = proj(S.id); P.status = 'rascunho'; await salvarProj(P, ['status']); render(); toast('Voltou a rascunho. O link fica fora do ar até enviar de novo.'); },
+  excluirProj: async () => {
+    const P = proj(S.id); if (!confirm('Excluir este projeto e as cobranças dele?')) return;
+    const { error } = await sb.from('est_projetos').delete().eq('id', P.id); if (error) return toast(erro(error));
+    S.projetos = S.projetos.filter(p => p.id !== P.id); S.cobrancas = S.cobrancas.filter(b => b.projeto_id !== P.id); ir('projetos');
+  },
+  ia: () => propostaIA(proj(S.id)),
+  ciclaEtapa: async el => { const P = proj(S.id); const e = P.etapas[+el.dataset.i]; e.status = e.status === 'pendente' || !e.status ? 'andamento' : e.status === 'andamento' ? 'concluida' : 'pendente'; render(); await salvarProj(P, ['etapas']); },
+  tiraEtapa: async el => { const P = proj(S.id); P.etapas.splice(+el.dataset.i, 1); render(); await salvarProj(P, ['etapas']); },
+  poeEtapa: async () => { const P = proj(S.id); P.etapas = P.etapas || []; P.etapas.push({ nome: 'Nova etapa', prazo: '', status: 'pendente' }); render(); await salvarProj(P, ['etapas']); },
+  tiraEntrega: async el => { const P = proj(S.id); P.entregas.splice(+el.dataset.i, 1); render(); await salvarProj(P, ['entregas']); },
+  concluir: async () => { const P = proj(S.id); P.status = 'concluido'; P.etapas = (P.etapas || []).map(e => ({ ...e, status: 'concluida' })); await salvarProj(P, ['status', 'etapas']); render(); toast('Projeto concluído.'); },
+  reabrir: async () => { const P = proj(S.id); P.status = 'em_andamento'; await salvarProj(P, ['status']); render(); },
+  pagar: async el => { const b = S.cobrancas.find(x => x.id === el.dataset.id); const { error } = await sb.from('est_cobrancas').update({ status: 'paga', paga_em: new Date().toISOString() }).eq('id', b.id); if (error) return toast(erro(error)); b.status = 'paga'; b.paga_em = new Date().toISOString(); render(); toast('Recebido. ' + brl(b.valor) + ' no caixa.'); },
+  reabrirCob: async el => { const b = S.cobrancas.find(x => x.id === el.dataset.id); await sb.from('est_cobrancas').update({ status: 'aberta', paga_em: null }).eq('id', b.id); b.status = 'aberta'; b.paga_em = null; render(); },
+  tiraCob: async el => { if (!confirm('Excluir esta cobrança?')) return; const id = el.dataset.id; const { error } = await sb.from('est_cobrancas').delete().eq('id', id); if (error) return toast(erro(error)); S.cobrancas = S.cobrancas.filter(b => b.id !== id); render(); },
+  poeCor: async () => { const P = proj(S.id); P.marca = P.marca || {}; P.marca.cores = (P.marca.cores && P.marca.cores.length ? P.marca.cores : ['#161514', '#FF5A1F', '#F3F2EE']).concat('#888888'); render(); await salvarProj(P, ['marca']); },
+  salvaChave: () => { const v = $('#ckey').value.trim(); v ? localStorage.setItem('sede_claude', v) : localStorage.removeItem('sede_claude'); toast(v ? 'Chave guardada neste navegador.' : 'Chave removida.'); }
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if (t && !e.target.closest('select')) { e.preventDefault(); A[t.dataset.a] && A[t.dataset.a](t); return; }
+  const tb = e.target.closest('[data-tab]'); if (tb) { S.tab = tb.dataset.tab; history.replaceState(null, '', '#/projeto/' + S.id + '/' + S.tab); render(); return; }
+  const fb = e.target.closest('[data-f]'); if (fb && fb.tagName === 'BUTTON') { S.filtro = fb.dataset.f; render(); }
+});
+
+function etapasDe(P) {
+  const velhas = P.etapas || [];
+  return linhas((P.proposta || {}).etapas_txt ?? ETAPAS_PADRAO).map(l => { const [nome, prazo] = l.split('|').map(x => (x || '').trim()); const v = velhas.find(e => e.nome === nome); return { nome, prazo: prazo || '', status: v ? v.status : 'pendente' }; });
+}
+let tSave = null, sujo = null;
+async function flushProj() {
+  clearTimeout(tSave); if (!sujo) return; const P = sujo; sujo = null;
+  if (P.status === 'enviada') P.etapas = etapasDe(P);
+  const ok = await salvarProj(P, ['titulo', 'proposta', 'valor', 'pagamento', 'validade', 'cliente_id', 'etapas', 'marca']);
+  const s = $('#saved'); if (s) s.textContent = ok ? 'Salvo' : '';
+}
+function marcaSujo(P) { sujo = P; const s = $('#saved'); if (s) s.textContent = 'Salvando...'; clearTimeout(tSave); tSave = setTimeout(flushProj, 900); }
+window.addEventListener('beforeunload', () => { if (sujo) flushProj(); });
+
+async function propostaIA(P) {
+  const key = localStorage.getItem('sede_claude'); const conv = ($('#conversa') || {}).value || '';
+  if (!key) { toast('Guarde sua chave do Claude em Meu estúdio.'); return ir('estudio'); }
+  if (conv.trim().length < 30) return toast('Cole a conversa com o cliente primeiro.');
+  const msg = $('#iamsg'); msg.textContent = 'Escrevendo... leva uns 20 segundos.'; const c = cli(P.cliente_id);
+  const system = `Você escreve propostas comerciais curtas e diretas para ${S.studio.nome}, um estúdio criativo brasileiro. Português do Brasil, linguagem de gente, sem floreio, sem frase de efeito, sem travessão, sem prometer resultado de vendas. Não invente fatos que não estão na conversa.
+Responda SOMENTE com JSON válido, com as chaves: titulo (curto, sobre o projeto), contexto (2 a 4 frases: o que você ouviu do cliente), objetivo (1 a 3 frases: o que o projeto resolve), entregas (lista de strings), etapas (lista de strings no formato "Nome | prazo"), prazo (string, prazo total), observacao (string curta ou vazia), valor (número em reais se a conversa citar um valor fechado, senão 0).`;
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 2000, system, messages: [{ role: 'user', content: `Cliente: ${c.nome || ''} ${c.empresa ? '(' + c.empresa + ')' : ''}\n\nConversa:\n\n` + conv.slice(0, 60000) }] }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error((j.error && j.error.message) || 'erro ' + r.status);
+    const txt = (j.content || []).map(x => x.text || '').join(''); const o = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+    P.titulo = o.titulo || P.titulo;
+    P.proposta = { ...(P.proposta || {}), conversa: conv, contexto: o.contexto || '', objetivo: o.objetivo || '', entregas: o.entregas || [], etapas_txt: (o.etapas || []).join('\n') || ETAPAS_PADRAO, prazo: o.prazo || '', obs: o.observacao || '' };
+    if (o.valor > 0 && !(+P.valor > 0)) P.valor = o.valor;
+    sujo = P; await flushProj(); render(); toast('Proposta escrita. Revise antes de enviar.');
+  } catch (e) { msg.textContent = 'A IA não respondeu: ' + e.message; }
+}
+
+/* liga os campos depois de cada render */
+function depois() {
+  $$('[data-etapa]').forEach(s => { s.onclick = e => e.stopPropagation(); s.onchange = async () => { const c = cli(s.dataset.etapa); c.etapa = s.value; await sb.from('est_clientes').update({ etapa: s.value }).eq('id', c.id); render(); }; });
+  const P = S.view === 'projeto' && proj(S.id);
+  if (P) {
+    $$('[data-p]').forEach(i => i.oninput = i.onchange = () => { let v = i.value; if (i.dataset.p === 'valor') v = parseFloat(v.replace(/\./g, '').replace(',', '.')) || 0; if (i.dataset.p === 'validade') v = v || null; P[i.dataset.p] = v; marcaSujo(P); if (i.dataset.p === 'cliente_id') render(); });
+    $$('[data-pp]').forEach(i => i.oninput = () => { P.proposta = P.proposta || {}; P.proposta[i.dataset.pp] = i.dataset.pp === 'entregas' ? linhas(i.value) : i.value; marcaSujo(P); });
+    $$('[data-pg]').forEach(i => i.onchange = () => { P.pagamento = { ...(P.pagamento || {}), [i.dataset.pg]: i.type === 'number' ? +i.value : i.value }; marcaSujo(P); render(); });
+    $$('[data-et]').forEach(i => i.onchange = () => { P.etapas[+i.dataset.et].nome = i.value; salvarProj(P, ['etapas']); });
+    $$('[data-etp]').forEach(i => i.onchange = () => { P.etapas[+i.dataset.etp].prazo = i.value; salvarProj(P, ['etapas']); });
+    $$('[data-cor]').forEach(i => i.onchange = () => { P.marca = P.marca || {}; P.marca.cores = $$('[data-cor]').map(x => x.value); salvarProj(P, ['marca']); render(); });
+    $$('[data-mk]').forEach(i => i.onchange = () => { P.marca = P.marca || {}; const k = i.dataset.mk; P.marca[k] = i.type === 'checkbox' ? i.checked : k === 'fontes' ? linhas(i.value) : i.value; if (!P.marca.cores) P.marca.cores = $$('[data-cor]').map(x => x.value); salvarProj(P, ['marca']); toast('Salvo.'); });
+    const fe = $('#fent'); if (fe) fe.onsubmit = async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(fe)); P.entregas = (P.entregas || []).concat({ nome: d.nome, url: d.url }); await salvarProj(P, ['entregas']); render(); toast('Entrega adicionada.'); };
+    const fc = $('#fcob'); if (fc) fc.onsubmit = async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(fc)); const valor = parseFloat(String(d.valor).replace(/\./g, '').replace(',', '.')); if (!(valor > 0)) return toast('Valor inválido.'); const { data, error } = await sb.from('est_cobrancas').insert({ projeto_id: P.id, descricao: d.descricao, valor, vencimento: d.vencimento }).select().single(); if (error) return toast(erro(error)); S.cobrancas.push(data); render(); toast('Cobrança criada. Ela já aparece na sala do cliente.'); };
+  }
+  const fs = $('#fest'); if (fs) fs.onsubmit = async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(fs)); const { data, error } = await sb.from('est_studios').update(d).eq('user_id', S.user.id).select().single(); if (error) return toast(erro(error)); S.studio = data; render(); toast('Salvo.'); };
+}
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'fbv') return; e.preventDefault(); const d = Object.fromEntries(new FormData(e.target));
+  const { data, error } = await sb.from('est_studios').update({ nome: d.nome.trim(), whatsapp: d.whatsapp || '', pix_nome: d.nome.trim() }).eq('user_id', S.user.id).select().single();
+  if (error) return toast(erro(error)); S.studio = data; ir('inicio'); render();
+});
+
+/* ---------- início ---------- */
+(async () => {
+  sb.auth.onAuthStateChange((ev, session) => { if (ev === 'PASSWORD_RECOVERY') { S.user = null; S.authMode = 'nova'; render(); } });
+  const { data: { session } } = await sb.auth.getSession();
+  $('#boot').remove();
+  if (/type=recovery/.test(location.hash)) { S.authMode = 'nova'; return render(); }
+  if (session) await entrar(session); else render();
+})();
+</script>
+</body>
+</html>
