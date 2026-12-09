@@ -57,6 +57,12 @@ body{background:var(--bg)}
 .foot a{color:var(--ink);font-weight:500}
 .center{min-height:80vh;display:grid;place-items:center;text-align:center;font-size:20px;font-weight:500;color:var(--mut)}
 .details summary{cursor:pointer;font-weight:500;padding:4px 0}
+.msn{columns:3 160px;column-gap:10px}.msn img,.msn .cr,.msn .nt{display:block;width:100%;break-inside:avoid;margin:0 0 10px;border-radius:10px}
+.msn .cr{height:90px;display:flex;align-items:flex-end;padding:8px}.msn .cr span{font-size:11px;background:rgba(0,0,0,.5);padding:2px 6px;border-radius:5px;color:#fff}
+.msn .nt{background:#1C1C1C;padding:14px;font-size:14px;white-space:pre-line;border:1px solid var(--line)}
+.docv{color:var(--ink2);line-height:1.7;font-size:15px}.docv h2{font-size:17px;color:var(--ink);margin:18px 0 6px}
+.coms{margin-top:14px;display:flex;flex-direction:column;gap:8px}.cmm{padding:10px 12px;border-radius:10px;background:#1C1C1C;font-size:13.5px}.cmm.eu{background:var(--ac-soft)}
+.cmm b{font-weight:500}.cmm span{font-size:11px;color:var(--mut);margin-left:6px}.cmm p{margin:4px 0 0;white-space:pre-line}
 @media (max-width:600px){#fac .two{grid-template-columns:1fr!important}}
 @media print{.noprint{display:none!important}body{background:#fff;color:#111}.card,.inv{box-shadow:none;background:#fff!important;border-color:#ddd}.wrap{padding:0}}
 </style>
@@ -122,6 +128,7 @@ function render() {
     ${abertas.length ? `<div class="blk"><h2>Pagamentos</h2><div class="card">${B.map(b => cobranca(b, E)).join('')}</div></div>` : B.length ? `<div class="blk"><h2>Pagamentos</h2><div class="card"><p style="margin:0">Tudo pago. Obrigado!</p></div></div>` : ''}
     ${et.length ? `<div class="blk"><h2>Etapas</h2><div class="card"><div class="tl">${et.map((e, i) => `<div class="e"><div class="d ${e.status === 'concluida' ? 'ok' : e.status === 'andamento' ? 'and' : ''}">${e.status === 'concluida' ? ok : i + 1}</div><b>${esc(e.nome)}</b><span class="small ${e.status === 'andamento' ? '' : 'mut'}" style="${e.status === 'andamento' ? 'color:var(--ac);font-weight:500' : ''}">${e.status === 'concluida' ? 'Concluída' : e.status === 'andamento' ? 'Em andamento' : esc(e.prazo || '')}</span></div>`).join('')}</div></div></div>` : ''}
     ${(P.entregas || []).length ? `<div class="blk"><h2>Entregas</h2><div class="card">${P.entregas.map(x => `<div class="kv" style="display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line2)"><b style="font-weight:500">${esc(x.nome)}</b><a class="btn sm" href="${esc(x.url)}" target="_blank" rel="noopener">Abrir</a></div>`).join('')}</div></div>` : ''}
+    ${materiais(D.itens || [], C)}
     ${marca(P.marca)}
     <div class="blk"><details class="details card"><summary>Proposta aceita</summary>${proposta}<p class="small mut" style="margin-top:20px">Aceita por ${esc(P.aceite.nome)} (doc. final ${esc(String(P.aceite.doc).slice(-4))}) em ${new Date(P.aceite.em).toLocaleString('pt-BR')}.</p></details></div>`;
   }
@@ -137,6 +144,16 @@ function render() {
   liga();
 }
 
+function sanitiza(html) { const d = new DOMParser().parseFromString('<div>' + (html || '') + '</div>', 'text/html'); d.querySelectorAll('script,style,iframe,object,embed').forEach(n => n.remove()); d.querySelectorAll('*').forEach(n => [...n.attributes].forEach(a => { if (/^on/i.test(a.name) || (/^(href|src)$/i.test(a.name) && /^\s*javascript:/i.test(a.value))) n.removeAttribute(a.name); })); return d.body.firstChild.innerHTML; }
+function materiais(its, C) {
+  if (!its.length) return '';
+  const quem = (C && C.nome) || '';
+  return `<div class="blk"><h2>Para você ver e comentar</h2>${its.map(i => `<div class="card mat" style="padding:20px;margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px"><b style="font-size:16px;font-weight:500">${esc(i.titulo)}</b><span class="chip ${i.tipo === 'quadro' ? 'ac' : 'info'}">${i.tipo === 'quadro' ? 'Referências' : 'Documento'}</span></div>
+    ${i.tipo === 'quadro' ? `<div class="msn">${(i.dados.cards || []).map(c => c.tipo === 'img' ? `<img src="${esc(c.url)}" alt="" loading="lazy">` : c.tipo === 'cor' ? `<div class="cr" style="background:${esc(c.cor)}"><span>${esc(c.cor.toUpperCase())}</span></div>` : `<p class="nt">${esc(c.texto)}</p>`).join('')}</div>` : `<div class="docv">${sanitiza(i.dados.html)}</div>`}
+    <div class="coms">${(i.dados.comentarios || []).map(c => `<div class="cmm ${c.cliente ? 'eu' : ''}"><b>${esc(c.nome)}</b><span>${new Date(c.em).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span><p>${esc(c.texto)}</p></div>`).join('')}</div>
+    <form class="fcm noprint" data-item="${i.id}" style="display:flex;gap:8px;margin-top:10px"><input class="in" name="t" placeholder="Escreva um comentário para o estúdio..." required><input type="hidden" name="n" value="${esc(quem)}"><button class="btn pri">Enviar</button></form></div>`).join('')}</div>`;
+}
 function cobranca(b, E) {
   const paga = b.status === 'paga';
   const code = paga ? '' : pix({ tipo: E.pix_tipo, chave: E.pix_chave, nome: E.pix_nome || E.nome, cidade: E.pix_cidade, valor: b.valor, txid: 'SEDE' + b.id.replace(/-/g, '').slice(0, 8) });
@@ -167,6 +184,7 @@ function liga() {
     if (error) { document.getElementById('amsg').textContent = erro(error); bt.disabled = false; bt.textContent = 'Aceitar proposta'; return; }
     D = data; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); toast('Proposta aceita. Bem-vindo ao projeto!');
   };
+  document.querySelectorAll('.fcm').forEach(f => f.onsubmit = async e => { e.preventDefault(); const b = f.querySelector('button'); b.disabled = true; const { data, error } = await sb.rpc('est_comentar', { p_token: TOKEN, p_item: f.dataset.item, p_nome: f.n.value, p_texto: f.t.value }); if (error) { b.disabled = false; return toast(erro(error)); } D = data; render(); toast('Comentário enviado ao estúdio.'); });
   const r = document.getElementById('rec');
   if (r) r.onclick = async () => {
     const motivo = prompt('Se puder, conte por quê. Ajuda o estúdio a melhorar. (opcional)'); if (motivo === null) return;
