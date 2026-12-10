@@ -1,0 +1,85 @@
+/* Mesa Criativa · Reuniões: transcrições do Google Meet que a extensão "Notas do Meet" guarda no seu Chrome */
+
+const EXT_ID = 'jallhejcfkkbgdkjhgnljaekmeihlmak';
+I.mic = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>';
+PAI.reuniao = 'reunioes';
+const ext = m => new Promise(ok => { try { if (!window.chrome || !chrome.runtime || !chrome.runtime.sendMessage) return ok(null); chrome.runtime.sendMessage(EXT_ID, m, r => { if (chrome.runtime.lastError) return ok(null); ok(r || null); }); } catch (e) { ok(null); } });
+let EXT_OK = null, IMPORTANDO = false;
+
+async function importaReunioes(silencio) {
+  if (IMPORTANDO) return; IMPORTANDO = true;
+  try {
+    const p = await ext({ tipo: 'ping' }); const antes = EXT_OK; EXT_OK = !!(p && p.ok); if (!EXT_OK) { if (antes !== EXT_OK && S.view === 'reunioes') render(); return; }
+    const l = await ext({ tipo: 'listar' }); const novas = ((l && l.reunioes) || []).filter(r => !r.importada && r.fim && !itens('reuniao').some(i => (i.dados || {}).extId === r.id));
+    let n = 0;
+    for (const r of novas) {
+      const full = await ext({ tipo: 'pegar', id: r.id }); const x = full && full.reuniao; if (!x) continue;
+      const pessoas = [...new Set((x.falas || []).map(f => f.nome))];
+      const it = await criaItem({ user_id: S.user.id, tipo: 'reuniao', titulo: x.titulo || x.codigo, data: x.inicio.slice(0, 10), hora: new Date(x.inicio).toTimeString().slice(0, 5), status: 'nova', dados: { extId: x.id, codigo: x.codigo, inicio: x.inicio, fim: x.fim, pessoas, falas: x.falas || [], chat: x.chat || [] } });
+      if (it) { n++; await ext({ tipo: 'importada', ids: [x.id] }); }
+    }
+    if (n) { if (!silencio || S.view === 'reunioes') toast(n === 1 ? 'Uma reunião nova chegou da extensão.' : `${n} reuniões novas chegaram da extensão.`); if (['reunioes', 'inicio'].includes(S.view)) render(); }
+    else if (antes !== EXT_OK && S.view === 'reunioes') render();
+  } finally { IMPORTANDO = false; }
+}
+DEPOIS.push(() => { if (!window.__rimp) { window.__rimp = true; setTimeout(() => importaReunioes(true), 1500); setInterval(() => { if (!document.hidden) importaReunioes(true); }, 60000); } });
+addEventListener('focus', () => importaReunioes(true));
+
+const durTxt = (a, b) => { if (!a || !b) return ''; const m = Math.max(1, Math.round((new Date(b) - new Date(a)) / 60000)); return m >= 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}` : `${m} min`; };
+const horaTxt = t => t ? new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+const corPessoa = n => { let h = 0; for (const ch of String(n)) h = (h * 31 + ch.charCodeAt(0)) % 360; return `hsl(${h} 55% 62%)`; };
+
+VIEWS.reunioes = () => {
+  const rs = itens('reuniao').slice().sort((a, b) => ((b.dados || {}).inicio || '').localeCompare((a.dados || {}).inicio || ''));
+  const instala = `<div class="card rn-inst"><div class="rn-ic">${ic('mic')}</div><div style="flex:1"><h3>Instale a extensão Notas do Meet</h3><p>Ela liga as legendas do Meet só na sua tela e guarda tudo o que cada pessoa fala e o chat. Ninguém na reunião vê, não entra robô e não grava áudio. Quando a reunião termina, a transcrição aparece aqui sozinha.</p>
+    <ol><li><a class="lnkp" href="../extensao/mesa-notas.zip" download>Baixe a extensão</a> e abra o arquivo .zip (vira uma pasta).</li><li>No Chrome, abra <b>chrome://extensions</b> e ligue o <b>Modo do desenvolvedor</b>, no canto de cima.</li><li>Clique em <b>Carregar sem compactação</b> e escolha a pasta <b>mesa-notas</b>.</li><li>Volte aqui e recarregue a página.</li></ol></div></div>`;
+  return `<div class="head"><div><h1>Reuniões</h1><p>Transcrições do Google Meet com o nome de quem falou e o chat.</p></div>${EXT_OK ? `<span class="rn-ok">${ic('check')}Extensão ligada</span>` : ''}</div>
+  ${EXT_OK === false || EXT_OK === null && !rs.length ? instala : ''}
+  ${rs.length ? `<div class="rn-l">${rs.map((r, i) => { const d = r.dados || {}; const c = r.cliente_id ? cli(r.cliente_id) : null; return `<a class="card rn-c rise" style="animation-delay:${i * .03}s" href="#/reuniao/${r.id}"><div class="rn-d"><b>${new Date(d.inicio || r.created_at).toLocaleDateString('pt-BR', { day: '2-digit' })}</b><span>${new Date(d.inicio || r.created_at).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</span></div><div class="rn-t"><b>${esc(r.titulo)}</b><span>${[horaTxt(d.inicio), durTxt(d.inicio, d.fim), `${(d.falas || []).length} falas`, (d.chat || []).length ? `${d.chat.length} no chat` : '', c ? esc(c.nome) : ''].filter(Boolean).join(' · ')}</span></div><div class="rn-p">${(d.pessoas || []).slice(0, 4).map(p => `<i style="background:${corPessoa(p)}" title="${esc(p)}">${esc(p[0] || '?')}</i>`).join('')}</div>${r.status === 'nova' ? '<span class="rn-nova">Nova</span>' : ''}</a>`; }).join('')}</div>`
+    : EXT_OK ? `<div class="card vz">Nenhuma reunião ainda. Entre numa chamada do Google Meet: a extensão começa a guardar sozinha e a transcrição chega aqui quando você sair.</div>` : ''}
+  ${EXT_OK && rs.length ? `<details class="rn-aj"><summary>Como funciona</summary><p class="small mut">A extensão liga as legendas automáticas do Meet só na sua tela e copia o texto, com o nome de quem falou. No popup dela dá para esconder as legendas e colocar o seu nome no lugar de "Você". Para o português sair certo, deixe as legendas do Meet em Português.</p></details>` : ''}`;
+};
+
+VIEWS.reuniao = () => {
+  const r = item(S.id); if (!r) return `<div class="empty">Reunião não encontrada. <a href="#/reunioes">Voltar</a></div>`;
+  const d = r.dados || {}; const aba = S.rnAba || 'fala'; const q = (S.rnBusca || '').trim().toLowerCase();
+  if (r.status === 'nova') { r.status = 'lida'; salvaItem(r, true); }
+  const falas = (d.falas || []).filter(f => !q || (f.nome + ' ' + f.texto).toLowerCase().includes(q));
+  const marca = t => q ? esc(t).replace(new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), '<mark>$1</mark>') : esc(t);
+  return `<div class="head"><div style="min-width:0;flex:1"><input class="rn-tit" id="rnTit" value="${esc(r.titulo)}"><p>${new Date(d.inicio || r.created_at).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })} · ${horaTxt(d.inicio)}${d.fim ? ' às ' + horaTxt(d.fim) : ''} · ${durTxt(d.inicio, d.fim)}</p></div>
+    <div class="row" style="align-self:center"><button class="btn" data-a="rnCopia">${ic('copy')}Copiar</button><button class="btn" data-a="rnBaixa">${ic('down')}Baixar .txt</button><button class="btn pri" data-a="rnAta">${ic('spark')}Fazer a ata</button></div></div>
+  <div class="rn-meta"><div class="rn-pess">${(d.pessoas || []).map(p => `<span><i style="background:${corPessoa(p)}">${esc(p[0] || '?')}</i>${esc(p)}</span>`).join('')}</div>
+    <div class="row"><select class="in sm" id="rnCli"><option value="">Sem cliente</option>${S.clientes.map(c => `<option value="${c.id}" ${c.id === r.cliente_id ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select><select class="in sm" id="rnProj"><option value="">Sem projeto</option>${S.projetos.filter(p => !r.cliente_id || p.cliente_id === r.cliente_id).map(p => `<option value="${p.id}" ${p.id === r.projeto_id ? 'selected' : ''}>${esc(p.titulo)}</option>`).join('')}</select></div></div>
+  ${d.ata ? `<div class="card rn-ata"><div class="sec-t" style="display:flex;justify-content:space-between">Ata<button class="btn ghost sm" data-a="rnCopiaAta">${ic('copy')}Copiar ata</button></div><div class="rn-ata-t">${esc(d.ata)}</div></div>` : ''}
+  <div class="tabs"><a class="${aba === 'fala' ? 'on' : ''}" data-a="rnAba" data-v="fala">Transcrição <span class="mut">${(d.falas || []).length}</span></a><a class="${aba === 'chat' ? 'on' : ''}" data-a="rnAba" data-v="chat">Chat <span class="mut">${(d.chat || []).length}</span></a><span style="flex:1"></span><input class="in sm rn-bus" id="rnBus" placeholder="Buscar na reunião" value="${esc(S.rnBusca || '')}"></div>
+  <div class="card rn-tx">${aba === 'fala' ? (falas.length ? falas.map(f => `<div class="rn-f"><div class="rn-fh"><i style="background:${corPessoa(f.nome)}"></i><b>${esc(f.nome)}</b><span>${horaTxt(f.t0)}</span></div><p>${marca(f.texto)}</p></div>`).join('') : `<p class="mut">${q ? 'Nada com essa palavra.' : 'Sem falas registradas. Confira se as legendas do Meet estavam ligadas.'}</p>`)
+    : ((d.chat || []).length ? d.chat.map(c => `<div class="rn-f"><div class="rn-fh"><i style="background:${corPessoa(c.nome)}"></i><b>${esc(c.nome)}</b><span>${horaTxt(c.t)}</span></div><p>${esc(c.texto).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')}</p></div>`).join('') : '<p class="mut">Ninguém escreveu no chat.</p>')}</div>
+  <p class="small mut" style="margin-top:14px"><a data-a="rnApaga" style="cursor:pointer">Apagar esta reunião</a></p>`;
+};
+const txtReuniao = r => { const d = r.dados || {}; return `${r.titulo}\n${new Date(d.inicio).toLocaleString('pt-BR')} · ${durTxt(d.inicio, d.fim)}\nParticipantes: ${(d.pessoas || []).join(', ')}\n\n` + (d.falas || []).map(f => `[${horaTxt(f.t0)}] ${f.nome}: ${f.texto}`).join('\n') + ((d.chat || []).length ? `\n\nCHAT\n` + d.chat.map(c => `[${horaTxt(c.t)}] ${c.nome}: ${c.texto}`).join('\n') : ''); };
+Object.assign(A, {
+  rnAba: el => { S.rnAba = el.dataset.v; render(); },
+  rnCopia: async () => { await copiar(txtReuniao(item(S.id))); toast('Transcrição copiada.'); },
+  rnCopiaAta: async () => { await copiar(item(S.id).dados.ata); toast('Ata copiada.'); },
+  rnBaixa: () => { const r = item(S.id); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txtReuniao(r)], { type: 'text/plain;charset=utf-8' })); a.download = (r.titulo || 'reuniao').replace(/[^\wÀ-ú -]+/g, '').trim() + '.txt'; a.click(); },
+  rnApaga: async () => { const r = item(S.id); if (!confirm(`Apagar a reunião "${r.titulo}"? A transcrição sai da Mesa.`)) return; await apagaItem(r.id); ext({ tipo: 'apagar', ids: [(r.dados || {}).extId] }); location.hash = '#/reunioes'; },
+  rnAta: async () => {
+    const r = item(S.id); const k = (() => { try { return localStorage.getItem('mesa-gkey') || ''; } catch (e) { return ''; } })();
+    const pedido = `Faça a ata desta reunião em português, em texto simples, com: participantes; resumo em 3 a 5 frases; decisões tomadas; tarefas (quem faz, o quê e prazo, se foi dito); pontos em aberto; próximos passos. Seja fiel ao que foi falado, não invente nada.\n\n${txtReuniao(r)}`;
+    if (!k) { await copiar(pedido); return modal(`<h2>Fazer a ata</h2><p class="sub">Copiei a transcrição com o pedido da ata. Cole no Claude e ele devolve a ata pronta.</p><p class="small mut">Se quiser que a Mesa faça a ata sozinha, cole uma chave do Google AI Studio no painel IA Google do Canvas: a Mesa passa a usar essa chave aqui também.</p><div class="acts"><button class="btn pri" data-x>Entendi</button></div>`, () => fecha()); }
+    toast('Fazendo a ata...');
+    try {
+      const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': k }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: pedido }] }] }) });
+      const j = await resp.json(); const t = j.candidates && j.candidates[0] && j.candidates[0].content.parts.map(p => p.text || '').join('').trim();
+      if (!t) throw new Error((j.error && j.error.message) || 'sem resposta');
+      r.dados = { ...r.dados, ata: t }; await salvaItem(r); render(); toast('Ata pronta.');
+    } catch (e) { await copiar(pedido); toast('O Google não respondeu. Copiei a transcrição com o pedido: cole no Claude.'); }
+  }
+});
+DEPOIS.push(() => {
+  if (S.view !== 'reuniao') return; const r = item(S.id); if (!r) return;
+  const t = $('#rnTit'); if (t) { t.onkeydown = e => { if (e.key === 'Enter') t.blur(); }; t.onchange = () => { r.titulo = t.value.trim() || r.titulo; salvaItem(r); }; }
+  const c = $('#rnCli'); if (c) c.onchange = () => { r.cliente_id = c.value || null; if (r.projeto_id && proj(r.projeto_id) && proj(r.projeto_id).cliente_id !== r.cliente_id) r.projeto_id = null; salvaItem(r); render(); };
+  const p = $('#rnProj'); if (p) p.onchange = () => { r.projeto_id = p.value || null; if (r.projeto_id && !r.cliente_id) r.cliente_id = proj(r.projeto_id).cliente_id; salvaItem(r); render(); };
+  const b = $('#rnBus'); if (b) { b.oninput = () => { S.rnBusca = b.value; clearTimeout(window.__rb); window.__rb = setTimeout(() => { const pos = b.selectionStart; render(); const nb = $('#rnBus'); if (nb) { nb.focus(); nb.setSelectionRange(pos, pos); } }, 250); }; }
+});

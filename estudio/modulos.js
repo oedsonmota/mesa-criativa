@@ -56,7 +56,7 @@ function comprimeImagem(file, max = 900) {
 
 /* ---------- navegação nova ---------- */
 NAV.splice(0, NAV.length,
-  ['inicio', 'Início', 'home', ''], ['agenda', 'Agenda', 'cal', ''], ['tarefas', 'Tarefas', 'task', ''],
+  ['inicio', 'Início', 'home', ''], ['agenda', 'Agenda', 'cal', ''], ['reunioes', 'Reuniões', 'mic', ''], ['tarefas', 'Tarefas', 'task', ''],
   ['clientes', 'Clientes', 'users', 'Clientes'], ['projetos', 'Projetos', 'doc', 'Clientes'], ['cobrancas', 'Finanças', 'wallet', 'Clientes'],
   ['documentos', 'Documentos', 'note', 'Criação'], ['biblioteca', 'Biblioteca', 'folder', 'Criação'], ['quadros', 'Quadros', 'grid', 'Criação'], ['canvas', 'Canvas', 'pen', 'Criação'], ['formularios', 'Formulários', 'form', 'Criação'], ['marca', 'Brand Hub', 'gem', 'Criação'],
   ['processo', 'Processo', 'steps', 'Estúdio'], ['equipe', 'Equipe', 'team', 'Estúdio'], ['estudio', 'Configurações', 'gear', 'Estúdio']);
