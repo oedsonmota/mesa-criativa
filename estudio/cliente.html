@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Sua área de projetos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css?v=1796906599">
+<style>
+body{background:var(--bg);min-height:100vh}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.rise{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.ent{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.ent .lado{position:relative;overflow:hidden;padding:48px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--ac) 28%,#111) 0%,#0E0E0E 60%)}
+.ent .lado::after{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+.ent .lado h1{position:relative;font-size:clamp(34px,4.4vw,56px);line-height:1.02;font-weight:500;letter-spacing:-.045em;margin:0 0 16px;max-width:520px}
+.ent .lado p{position:relative;color:var(--ink2);font-size:16px;max-width:440px;margin:0}
+.ent .lado ul{position:relative;list-style:none;padding:0;margin:28px 0 0;display:flex;flex-direction:column;gap:12px}
+.ent .lado li{display:flex;gap:10px;align-items:center;color:var(--ink2);font-size:14.5px}.ent .lado li i{width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.07);display:grid;place-items:center;flex:none}.ent .lado li svg{width:14px;height:14px;color:var(--ac)}
+.marca{position:relative;display:flex;align-items:center;gap:10px;font-weight:600}.marca img{height:32px;max-width:150px;object-fit:contain}.marca .m{width:32px;height:32px;border-radius:9px;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:15px}
+.ent .form{display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.fbox{width:100%;max-width:380px}
+.fbox h2{font-size:26px;font-weight:500;letter-spacing:-.03em;margin:0 0 6px}.fbox .sub{color:var(--mut);margin:0 0 24px;font-size:14.5px}
+.fbox .f{margin-bottom:12px}.fbox .btn.pri{width:100%;height:46px;justify-content:center;font-size:15px;margin-top:6px}
+.gbtn{width:100%;height:46px;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid var(--line);border-radius:12px;background:#151515;color:var(--ink);font:500 14.5px var(--sans);cursor:pointer}.gbtn:hover{border-color:#3A3A3A;background:#1A1A1A}.gbtn svg{width:18px;height:18px}
+.ou{display:flex;align-items:center;gap:12px;color:var(--mut2);font-size:12px;margin:18px 0}.ou::before,.ou::after{content:'';flex:1;height:1px;background:var(--line)}
+.links{display:flex;justify-content:space-between;margin-top:16px;font-size:13.5px}.links a{color:var(--mut);cursor:pointer}.links a:hover{color:var(--ink)}
+.msg{font-size:13.5px;margin-top:12px;padding:10px 12px;border-radius:10px;display:none}.msg.on{display:block}.msg.erro{background:rgba(255,69,58,.1);color:#FF8A80}.msg.ok{background:rgba(70,192,114,.12);color:#8EE2AE}
+.olho{position:relative}.olho button{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--mut);cursor:pointer;font:12px var(--sans)}
+/* lista */
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 80px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:44px}
+.me{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--mut)}.me .av{width:34px;height:34px;border-radius:50%;background:#232323;display:grid;place-items:center;color:var(--ink);font-weight:500}
+.ola h1{font-size:clamp(32px,5vw,48px);font-weight:500;letter-spacing:-.045em;margin:0 0 8px;line-height:1.05}.ola p{color:var(--mut);margin:0 0 34px;font-size:16px}
+.pjs{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.pj{position:relative;display:flex;flex-direction:column;gap:16px;padding:22px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,#181818,#121212);text-decoration:none;color:inherit;overflow:hidden;transition:transform .25s,border-color .25s}.pj:hover{transform:translateY(-3px);border-color:#3A3A3A}
+.pj::before{content:'';position:absolute;inset:0 0 auto 0;height:3px;background:var(--c)}
+.pj .es{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--mut)}.pj .es img{height:22px;max-width:90px;object-fit:contain}.pj .es .m{width:22px;height:22px;border-radius:6px;background:var(--c);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:600}
+.pj h3{font-size:21px;font-weight:500;letter-spacing:-.025em;margin:0}
+.pj .bar{height:6px;background:#242424;border-radius:99px;overflow:hidden}.pj .bar i{display:block;height:100%;background:var(--c);border-radius:99px}
+.pj .ln{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)}
+.pj .tags{display:flex;gap:6px;flex-wrap:wrap}.pj .tg{font-size:11.5px;padding:3px 9px;border-radius:99px;background:#232323;color:var(--ink2)}.pj .tg.q{background:color-mix(in srgb,var(--c) 22%,transparent);color:#fff}
+.vazio{padding:40px;border:1px dashed #333;border-radius:18px;text-align:center;color:var(--mut)}
+.center{min-height:100vh;display:grid;place-items:center;color:var(--mut)}
+@media (max-width:600px){.hide-m{display:none}}
+@media (max-width:860px){.ent{grid-template-columns:1fr}.ent .lado{padding:28px 24px;min-height:auto}.ent .lado ul{display:none}.ent .lado h1{font-size:32px}.ent .lado .rodape{display:none}}
+</style>
+</head>
+<body>
+<div id="app"><div class="center">Abrindo...</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="comum.js?v=1796906599"></script>
+<script>
+const { sb, esc, toast, erro } = SEDE;
+const Q = new URLSearchParams(location.search); const TOKEN = Q.get('t') || '';
+const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const G = '<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+let MODO = 'entrar', ESTUDIO = null, RECUPERANDO = false;
+const volta = () => location.origin + location.pathname + (TOKEN ? '?t=' + encodeURIComponent(TOKEN) : '');
+
+async function inicio() {
+  if (TOKEN) { const { data } = await sb.rpc('est_sala', { p_token: TOKEN }); if (data) { ESTUDIO = data.estudio; ESTUDIO.titulo = data.projeto.titulo; ESTUDIO.cliente = data.cliente; ESTUDIO.email = data.email_cliente; document.documentElement.style.setProperty('--ac', ESTUDIO.cor || '#FF6A2B'); } }
+  sb.auth.onAuthStateChange((ev, ses) => { if (ev === 'PASSWORD_RECOVERY') { RECUPERANDO = true; MODO = 'nova'; telaEntrar(); } });
+  const { data: { session } } = await sb.auth.getSession();
+  if (location.hash.includes('type=recovery')) { RECUPERANDO = true; MODO = 'nova'; return telaEntrar(); }
+  if (session) return depoisDeEntrar(); telaEntrar();
+}
+async function depoisDeEntrar() { if (RECUPERANDO) return; if (TOKEN) { const { data } = await sb.rpc('est_sala', { p_token: TOKEN }); if (data && data.logado) return location.replace('sala.html?t=' + encodeURIComponent(TOKEN)); } telaLista(); }
+
+function telaEntrar() {
+  const E = ESTUDIO; const nome = E && E.cliente ? (E.cliente.nome || '').split(' ')[0] : '';
+  const titulos = { entrar: ['Entrar', 'Use o e-mail que você passou para o estúdio.'], criar: ['Criar seu acesso', 'Use o mesmo e-mail que você passou para o estúdio e escolha uma senha.'], esqueci: ['Esqueci a senha', 'Mandamos um link para você criar uma senha nova.'], nova: ['Senha nova', 'Escolha a senha que você vai usar daqui em diante.'] };
+  const [t, sub] = titulos[MODO];
+  document.getElementById('app').innerHTML = `<div class="ent"><div class="lado"><div class="marca rise">${E ? (E.logo_url ? `<img src="${esc(E.logo_url)}" alt="${esc(E.nome)}">` : `<span class="m">${esc((E.nome || 'E')[0])}</span>`) + `<span>${esc(E.nome)}</span>` : '<span>Sua área de projetos</span>'}</div>
+    <div class="rise" style="animation-delay:.06s"><h1>${E ? `${nome ? esc(nome) + ', o' : 'O'} projeto ${esc(E.titulo)} num lugar só.` : 'Seus projetos criativos num lugar só.'}</h1><p>Acompanhe cada etapa, converse com o estúdio e baixe os arquivos com seu login.</p>
+    <ul><li><i>${ic('<path d="M4 12h4l3-8 4 16 3-8h2"/>')}</i>Etapas e progresso em tempo real</li><li><i>${ic('<path d="M4 5h16v11H9l-5 4z"/>')}</i>Conversa direta com quem está criando</li><li><i>${ic('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>')}</i>Arquivos finais organizados para baixar</li><li><i>${ic('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>')}</i>Pagamentos por Pix, sem sair daqui</li></ul></div>
+    <div class="small mut rodape" style="position:relative">Feito na Mesa Criativa</div></div>
+  <div class="form"><form class="fbox rise" id="fe" style="animation-delay:.1s" novalidate><h2>${t}</h2><p class="sub">${sub}${MODO !== 'nova' && E && E.email ? ` <span style="color:var(--ink2)">(${esc(E.email)})</span>` : ''}</p>
+    ${MODO === 'entrar' || MODO === 'criar' ? `<button type="button" class="gbtn" id="gg">${G}Continuar com Google</button><div class="ou">ou com e-mail</div>` : ''}
+    ${MODO !== 'nova' ? `<label class="f"><span>E-mail</span><input class="in" name="email" type="email" autocomplete="email" required></label>` : ''}
+    ${MODO !== 'esqueci' ? `<label class="f"><span>${MODO === 'entrar' ? 'Senha' : 'Senha (mínimo 8 caracteres)'}</span><div class="olho"><input class="in" name="senha" type="password" autocomplete="${MODO === 'entrar' ? 'current-password' : 'new-password'}" required minlength="${MODO === 'entrar' ? 1 : 8}"><button type="button" id="ver">mostrar</button></div></label>` : ''}
+    <button class="btn pri">${{ entrar: 'Entrar', criar: 'Criar acesso', esqueci: 'Mandar o link', nova: 'Salvar senha' }[MODO]}</button>
+    <div class="msg" id="msg"></div>
+    ${MODO !== 'nova' ? `<div class="links">${MODO === 'entrar' ? '<a data-m="criar">Primeiro acesso? Criar senha</a><a data-m="esqueci">Esqueci a senha</a>' : '<a data-m="entrar">Já tenho acesso</a>'}</div>` : ''}
+  </form></div></div>`;
+  const f = document.getElementById('fe'); const msg = (t, ok) => { const m = document.getElementById('msg'); m.textContent = t; m.className = 'msg on ' + (ok ? 'ok' : 'erro'); };
+  document.querySelectorAll('[data-m]').forEach(a => a.onclick = () => { MODO = a.dataset.m; telaEntrar(); });
+  const ver = document.getElementById('ver'); if (ver) ver.onclick = () => { const i = f.senha; i.type = i.type === 'password' ? 'text' : 'password'; ver.textContent = i.type === 'password' ? 'mostrar' : 'esconder'; };
+  const gg = document.getElementById('gg'); if (gg) gg.onclick = async () => { const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: volta() } }); if (error) msg(/provider is not enabled|Unsupported provider/i.test(error.message) ? 'A entrada com Google ainda não foi ligada. Use e-mail e senha.' : erro(error)); };
+  setTimeout(() => (f.email || f.senha).focus(), 50);
+  f.onsubmit = async e => {
+    e.preventDefault(); const b = f.querySelector('.pri'); const em = f.email ? f.email.value.trim().toLowerCase() : ''; const se = f.senha ? f.senha.value : '';
+    if (f.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return msg('Confira o e-mail.');
+    if (MODO !== 'esqueci' && MODO !== 'entrar' && se.length < 8) return msg('A senha precisa de pelo menos 8 caracteres.');
+    b.disabled = true; const txt = b.textContent; b.textContent = 'Um momento...';
+    try {
+      if (MODO === 'entrar') { const { error } = await sb.auth.signInWithPassword({ email: em, password: se }); if (error) throw error; return depoisDeEntrar(); }
+      if (MODO === 'criar') { const { data, error } = await sb.auth.signUp({ email: em, password: se, options: { emailRedirectTo: volta() } }); if (error) throw error; if (data.session) return depoisDeEntrar(); if (data.user && !(data.user.identities || []).length) { MODO = 'entrar'; telaEntrar(); return document.getElementById('msg') && (document.getElementById('msg').textContent = 'Esse e-mail já tem acesso. Entre com sua senha ou use "Esqueci a senha".', document.getElementById('msg').className = 'msg on ok'); } msg('Pronto! Mandamos um e-mail para ' + em + '. Clique no link dele para confirmar e entrar.', true); }
+      if (MODO === 'esqueci') { const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: volta() }); if (error) throw error; msg('Se esse e-mail tiver acesso, o link chega em instantes. Olhe também o spam.', true); }
+      if (MODO === 'nova') { const { error } = await sb.auth.updateUser({ password: se }); if (error) throw error; RECUPERANDO = false; history.replaceState(null, '', volta()); toast('Senha salva.'); return depoisDeEntrar(); }
+    } catch (x) { msg(/Invalid login/i.test(x.message) ? 'E-mail ou senha não conferem. Se é seu primeiro acesso, clique em "Criar senha".' : /Email not confirmed/i.test(x.message) ? 'Falta confirmar o e-mail: clique no link que mandamos.' : /rate limit|seconds/i.test(x.message) ? 'Muitas tentativas. Espere um minuto e tente de novo.' : erro(x)); }
+    finally { b.disabled = false; b.textContent = txt; }
+  };
+}
+
+async function telaLista() {
+  const { data: { user } } = await sb.auth.getUser(); const { data, error } = await sb.rpc('est_cli_projetos');
+  const ps = data || []; const nome = (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || ''; const ini = (nome || user.email)[0].toUpperCase();
+  const primeiro = ps[0] ? (ps[0].cliente || '').split(' ')[0] : (nome || '').split(' ')[0];
+  document.documentElement.style.setProperty('--ac', (ps[0] && ps[0].estudio && ps[0].estudio.cor) || '#FF6A2B');
+  document.getElementById('app').innerHTML = `<div class="wrap"><div class="top rise"><div class="marca"><span>Seus projetos</span></div><div class="me"><span class="hide-m">${esc(user.email)}</span><span class="av">${esc(ini)}</span><button class="btn sm ghost" id="sair">Sair</button></div></div>
+  <div class="ola rise" style="animation-delay:.05s"><h1>${primeiro ? `Oi, ${esc(primeiro)}.` : 'Oi.'}</h1><p>${ps.length ? `${ps.length === 1 ? 'Seu projeto está' : 'Seus projetos estão'} aqui. ${ps.some(p => p.nao_lidas) ? 'Tem mensagem nova esperando você.' : ''}` : ''}</p></div>
+  ${error ? `<div class="vazio">${esc(erro(error))}</div>` : ps.length ? `<div class="pjs">${ps.map((p, i) => { const et = p.etapas || []; const ok = et.filter(e => e.status === 'concluida').length; const pct = et.length ? Math.round(ok / et.length * 100) : 0; const atual = (et.find(e => e.status === 'andamento') || et.find(e => e.status !== 'concluida') || {}).nome; const E = p.estudio || {};
+    return `<a class="pj rise" style="--c:${esc(E.cor || '#FF6A2B')};animation-delay:${.08 + i * .05}s" href="sala.html?t=${encodeURIComponent(p.token)}"><div class="es">${E.logo_url ? `<img src="${esc(E.logo_url)}" alt="">` : `<span class="m">${esc((E.nome || 'E')[0])}</span>`}${esc(E.nome || '')}</div><h3>${esc(p.titulo)}</h3>
+    <div><div class="ln" style="margin-bottom:8px"><span>${p.status === 'enviada' ? 'Proposta esperando sua resposta' : p.status === 'concluido' ? 'Concluído' : atual ? 'Agora: ' + esc(atual) : 'Em andamento'}</span><b style="font-weight:500;color:var(--ink)">${pct}%</b></div><div class="bar"><i style="width:${pct}%"></i></div></div>
+    <div class="tags">${p.nao_lidas ? `<span class="tg q">${p.nao_lidas} ${p.nao_lidas === 1 ? 'mensagem nova' : 'mensagens novas'}</span>` : ''}${p.cobrancas_abertas ? `<span class="tg">${p.cobrancas_abertas} ${p.cobrancas_abertas === 1 ? 'pagamento' : 'pagamentos'} em aberto</span>` : ''}${p.n_entregas ? `<span class="tg">${p.n_entregas} ${p.n_entregas === 1 ? 'arquivo' : 'arquivos'}</span>` : ''}</div></a>`; }).join('')}</div>`
+    : `<div class="vazio rise"><b style="color:var(--ink);font-weight:500;display:block;margin-bottom:6px">Nenhum projeto ligado a ${esc(user.email)} ainda.</b>Se o estúdio cadastrou você com outro e-mail, peça para ele conferir, ou entre com esse outro e-mail.</div>`}
+  </div>`;
+  document.getElementById('sair').onclick = async () => { await sb.auth.signOut(); MODO = 'entrar'; telaEntrar(); };
+}
+inicio();
+</script>
+</body>
+</html>
