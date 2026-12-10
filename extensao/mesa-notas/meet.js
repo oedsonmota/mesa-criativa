@@ -6,7 +6,7 @@
   const RX_LEG = /legenda|caption|subt[ií]tulo/i;
   const RX_LIGAR = /(ativar|turn on|mostrar|show).*(legenda|caption)|(legendas|captions) \((c|shift)/i;
   const RX_SAIR = /sair da chamada|leave call|sair da reunião|encerrar chamada/i;
-  let R = null, sujo = false, cfg = { esconder: false, meuNome: '' }, tentouLigar = 0, mapa = new WeakMap(), tmr = 0;
+  let R = null, sujo = false, cfg = { esconder: true, meuNome: '' }, tentouLigar = 0, semLeg = 0, idioma = { estado: '', tentativas: 0, ocupado: false }, mapa = new WeakMap(), tmr = 0;
 
   chrome.storage.local.get(['cfg'], d => { cfg = Object.assign(cfg, d.cfg || {}); aplicaEstilo(); });
   chrome.storage.onChanged.addListener(m => { if (m.cfg) { cfg = Object.assign(cfg, m.cfg.newValue || {}); aplicaEstilo(); } });
@@ -26,10 +26,84 @@
     R = { id, codigo: cod, titulo: (document.title || '').replace(/^Meet\s*[-–:]\s*/i, '').trim() || cod, inicio: agora(), fim: null, falas: [], chat: [], versao: 1 };
     sujo = true; salva();
   }
+  // liga as legendas e religa se alguém desligar no meio da reunião
   function ligaLegendas() {
-    if (regiao() || tentouLigar > 12) return; tentouLigar++;
+    if (regiao()) { semLeg = 0; tentouLigar = 0; aviso('leg', ''); return; }
+    semLeg++; if (tentouLigar > 40 || (tentouLigar > 6 && semLeg % 5)) return; tentouLigar++;
     const b = [...document.querySelectorAll('button[aria-label]')].find(x => RX_LIGAR.test(x.getAttribute('aria-label')) && x.getAttribute('aria-pressed') !== 'true');
     if (b) b.click();
+    else if (tentouLigar % 3 === 0 && !/input|textarea/i.test((document.activeElement || {}).tagName || '') && !(document.activeElement || {}).isContentEditable)
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', code: 'KeyC', keyCode: 67, bubbles: true }));
+    if (semLeg > 15) aviso('leg', 'Não consegui ligar as legendas. Aperte a tecla C para eu continuar guardando.');
+  }
+
+  // ---------- idioma: confere se a legenda está saindo em português e troca sozinha se não estiver ----------
+  const PT = new Set('de que não é o a os as uma um para com eu você isso tá está mas então na no do da pra gente aí também ele ela muito vai foi tem ser bem sim agora porque assim'.split(' '));
+  const EN = new Set("the and you is to of that it this we what so but yeah for have just it's don't are was can know like they there with not i'm be".split(' '));
+  function leIdioma() {
+    if (!R || idioma.estado === 'pt') return '';
+    const pal = R.falas.slice(-25).map(f => f.texto).join(' ').toLowerCase().replace(/[^a-zà-ú' ]/g, ' ').split(/\s+/).filter(Boolean).slice(-120);
+    let pt = 0, en = 0; pal.forEach(w => { if (PT.has(w)) pt++; if (EN.has(w)) en++; });
+    if (pt + en < 8) return '';
+    return en > pt * 2 ? 'outro' : pt >= en ? 'pt' : '';
+  }
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  const visivel = el => el && el.getClientRects().length > 0;
+  const acha = (sel, rx, raiz) => [...(raiz || document).querySelectorAll(sel)].filter(visivel).find(el => rx.test((el.getAttribute('aria-label') || '') + ' ' + (el.innerText || '').slice(0, 80)));
+  async function escolhePortugues(raiz) {
+    const campo = acha('[role="combobox"],[aria-haspopup="listbox"],[aria-haspopup="menu"],button[aria-label]', /idioma da (reunião|legenda)|meeting language|caption.{0,12}language|spoken language|idioma falado/i, raiz);
+    if (!campo) return false;
+    if (/portugu/i.test(campo.innerText || campo.getAttribute('aria-label') || '')) return true;
+    campo.click(); await espera(700);
+    const ops = [...document.querySelectorAll('[role="option"],[role="menuitemradio"],[role="menuitem"],li[data-value]')].filter(visivel).filter(o => /portugu/i.test(o.innerText || ''));
+    const op = ops.find(o => /brasil|brazil/i.test(o.innerText)) || ops[0];
+    if (!op) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return false; }
+    op.click(); await espera(500); return true;
+  }
+  async function trocaIdioma() {
+    if (idioma.ocupado) return; idioma.ocupado = true; idioma.tentativas++;
+    try {
+      if (await escolhePortugues()) return fimTroca(true);
+      // abre Mais opções > Configurações > Legendas
+      const mais = acha('button[aria-label]', /mais opções|more options/i); if (!mais) return fimTroca(false);
+      mais.click(); await espera(700);
+      const conf = acha('[role="menuitem"],li', /configurações|settings/i); if (!conf) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return fimTroca(false); }
+      conf.click(); await espera(1200);
+      const dlg = [...document.querySelectorAll('[role="dialog"]')].filter(visivel).pop() || document;
+      const aba = acha('[role="tab"],button', /^\s*(legendas|captions)\b/i, dlg); if (aba) { aba.click(); await espera(700); }
+      const ok = await escolhePortugues(dlg);
+      const fechar = acha('button[aria-label]', /fechar|close/i, dlg); if (fechar) fechar.click(); else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      fimTroca(ok);
+    } catch (e) { fimTroca(false); }
+  }
+  function fimTroca(ok) {
+    idioma.ocupado = false;
+    if (ok) { idioma.estado = 'trocado'; idioma.desde = R ? R.falas.length : 0; aviso('lang', ''); if (R) R.idiomaTrocado = agora(); }
+    else if (idioma.tentativas >= 2) { idioma.estado = 'falhou'; aviso('lang', 'As legendas estão saindo em outro idioma. No Meet: ⋮ › Configurações › Legendas › Português.'); }
+  }
+  function cuidaIdioma() {
+    const r = leIdioma();
+    if (r === 'pt') { idioma.estado = 'pt'; aviso('lang', ''); return; }
+    if (r !== 'outro' || idioma.ocupado || idioma.estado === 'falhou') return;
+    if (idioma.estado === 'trocado' && R.falas.length - (idioma.desde || 0) < 6) return; // dá tempo de a troca fazer efeito
+    if (idioma.tentativas < 2) trocaIdioma();
+  }
+
+  // aviso discreto, só na sua tela, e só quando algo precisa de você
+  const AVISOS = {};
+  function aviso(k, txt) {
+    if ((AVISOS[k] || '') === txt) return; AVISOS[k] = txt;
+    const msg = Object.values(AVISOS).filter(Boolean)[0] || '';
+    let el = document.getElementById('mesa-notas-aviso');
+    if (!msg) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElement('div'); el.id = 'mesa-notas-aviso';
+      el.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#161616;color:#fff;font:500 13px/1.35 system-ui,sans-serif;padding:9px 12px 9px 14px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.35);display:flex;gap:10px;align-items:center;max-width:520px';
+      el.innerHTML = '<span></span><button style="all:unset;cursor:pointer;opacity:.6;font-size:16px;padding:0 4px" aria-label="Fechar">×</button>';
+      el.querySelector('button').onclick = () => el.remove();
+      document.body.appendChild(el);
+    }
+    el.querySelector('span').textContent = 'Notas do Meet · ' + msg;
   }
   // junta o texto novo com o antigo quando o Meet corta o começo de uma fala longa
   function junta(velho, novo) {
@@ -72,17 +146,17 @@
     if (final) limpo.fim = R.fim = R.fim || agora();
     chrome.storage.local.get(['reunioes'], d => { const rs = d.reunioes || {}; if (!limpo.falas.length && !limpo.chat.length && !rs[limpo.id]) return; rs[limpo.id] = limpo; chrome.storage.local.set({ reunioes: rs }); });
   }
-  function termina() { if (!R) return; salva(true); R = null; mapa = new WeakMap(); tentouLigar = 0; }
+  function termina() { if (!R) return; salva(true); R = null; mapa = new WeakMap(); tentouLigar = 0; semLeg = 0; idioma = { estado: '', tentativas: 0, ocupado: false }; aviso('leg', ''); aviso('lang', ''); }
 
   function ciclo() {
     if (!R) { if (codigo() && naChamada()) comeca(); else return; }
     if (!codigo() || !naChamada()) return termina();
-    ligaLegendas(); leLegendas(); leChat();
+    ligaLegendas(); leLegendas(); leChat(); cuidaIdioma();
   }
   new MutationObserver(() => { if (tmr) return; tmr = setTimeout(() => { tmr = 0; try { ciclo(); } catch (e) { } }, 400); }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   setInterval(() => { try { ciclo(); } catch (e) { } }, 2000);
   setInterval(() => salva(), 4000);
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button[aria-label]'); if (b && RX_SAIR.test(b.getAttribute('aria-label'))) setTimeout(termina, 300); }, true);
   addEventListener('pagehide', () => termina());
-  chrome.runtime.onMessage.addListener((m, s, resp) => { if (m && m.tipo === 'status') resp({ gravando: !!R, codigo: R && R.codigo, falas: R ? R.falas.length : 0, chat: R ? R.chat.length : 0, legendas: !!regiao() }); });
+  chrome.runtime.onMessage.addListener((m, s, resp) => { if (m && m.tipo === 'status') resp({ gravando: !!R, codigo: R && R.codigo, falas: R ? R.falas.length : 0, chat: R ? R.chat.length : 0, legendas: !!regiao(), idioma: idioma.estado }); });
 })();

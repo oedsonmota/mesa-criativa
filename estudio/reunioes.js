@@ -14,6 +14,8 @@ async function importaReunioes(silencio) {
     let n = 0;
     for (const r of novas) {
       const full = await ext({ tipo: 'pegar', id: r.id }); const x = full && full.reuniao; if (!x) continue;
+      const md = (S.user && S.user.user_metadata) || {}; const eu = (md.full_name || md.name || '').trim().split(/\s+/)[0];
+      if (eu) { (x.falas || []).forEach(f => { if (f.nome === 'Você') f.nome = eu; }); (x.chat || []).forEach(c => { if (c.nome === 'Você') c.nome = eu; }); }
       const pessoas = [...new Set((x.falas || []).map(f => f.nome))];
       const it = await criaItem({ user_id: S.user.id, tipo: 'reuniao', titulo: x.titulo || x.codigo, data: x.inicio.slice(0, 10), hora: new Date(x.inicio).toTimeString().slice(0, 5), status: 'nova', dados: { extId: x.id, codigo: x.codigo, inicio: x.inicio, fim: x.fim, pessoas, falas: x.falas || [], chat: x.chat || [] } });
       if (it) { n++; await ext({ tipo: 'importada', ids: [x.id] }); }
@@ -37,7 +39,7 @@ VIEWS.reunioes = () => {
   ${EXT_OK === false || EXT_OK === null && !rs.length ? instala : ''}
   ${rs.length ? `<div class="rn-l">${rs.map((r, i) => { const d = r.dados || {}; const c = r.cliente_id ? cli(r.cliente_id) : null; return `<a class="card rn-c rise" style="animation-delay:${i * .03}s" href="#/reuniao/${r.id}"><div class="rn-d"><b>${new Date(d.inicio || r.created_at).toLocaleDateString('pt-BR', { day: '2-digit' })}</b><span>${new Date(d.inicio || r.created_at).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</span></div><div class="rn-t"><b>${esc(r.titulo)}</b><span>${[horaTxt(d.inicio), durTxt(d.inicio, d.fim), `${(d.falas || []).length} falas`, (d.chat || []).length ? `${d.chat.length} no chat` : '', c ? esc(c.nome) : ''].filter(Boolean).join(' · ')}</span></div><div class="rn-p">${(d.pessoas || []).slice(0, 4).map(p => `<i style="background:${corPessoa(p)}" title="${esc(p)}">${esc(p[0] || '?')}</i>`).join('')}</div>${r.status === 'nova' ? '<span class="rn-nova">Nova</span>' : ''}</a>`; }).join('')}</div>`
     : EXT_OK ? `<div class="card vz">Nenhuma reunião ainda. Entre numa chamada do Google Meet: a extensão começa a guardar sozinha e a transcrição chega aqui quando você sair.</div>` : ''}
-  ${EXT_OK && rs.length ? `<details class="rn-aj"><summary>Como funciona</summary><p class="small mut">A extensão liga as legendas automáticas do Meet só na sua tela e copia o texto, com o nome de quem falou. No popup dela dá para esconder as legendas e colocar o seu nome no lugar de "Você". Para o português sair certo, deixe as legendas do Meet em Português.</p></details>` : ''}`;
+  ${EXT_OK && rs.length ? `<details class="rn-aj"><summary>Como funciona</summary><p class="small mut">A extensão liga as legendas automáticas do Meet só na sua tela e copia o texto, com o nome de quem falou. Elas ficam escondidas, ninguém vê nada. Se a legenda sair em outro idioma, a extensão troca para português sozinha, e religa a legenda se ela desligar. Quando você sai da chamada, a reunião aparece aqui.</p></details>` : ''}`;
 };
 
 VIEWS.reuniao = () => {
