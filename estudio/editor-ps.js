@@ -62,7 +62,7 @@ VIEWS.tela = () => {
   <div class="ps-ob" id="psob"></div>
   <div class="ps-body">
     <div class="ps-tools" id="pstools"></div>
-    <div class="ps-centro"><div class="ps-doc"><span class="ps-doct"><input class="fx-nome" id="fxnome" value="${esc(c.titulo)}"><span class="ps-docz">@ <b id="zlbl">100%</b></span><span class="saved" id="saved">Salvo</span></span></div>
+    <div class="ps-centro"><div class="ps-doc"><span class="ps-doct"><input class="fx-nome" id="fxnome" value="${esc(c.titulo)}"><span class="ps-docz">@ <b id="zlbl">100%</b></span><span class="saved" id="saved">Salvo</span><a class="ps-docx" href="#/canvas" title="Fechar o arquivo (volta para a lista)">${fxi('<path d="M6 6l12 12M18 6 6 18"/>')}</a></span></div>
       <div class="fx-stage" id="fxstage"><canvas id="fxc"></canvas><div class="fx-load" id="fxload">Abrindo o editor...</div><div class="fx-dica" id="fxdica"></div><div class="fx-tip" id="fxtip"></div></div></div>
     <div class="ps-dock" id="psdock"><div class="ps-dockr" id="psdockr" title="Arraste para mudar a largura"></div></div>
   </div>

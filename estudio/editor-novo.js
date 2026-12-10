@@ -168,6 +168,46 @@ function nvCompara(id) {
   document.body.appendChild(d); const f = () => d.remove(); d.querySelector('[data-f]').onclick = f; d.onpointerdown = e => { if (e.target === d) f(); }; document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { f(); document.removeEventListener('keydown', k, true); } }, true);
 }
 
+
+/* ================= fotos fora do design (leve para abrir e salvar) ================= */
+const NV_LIMITE = 60000; const nvSubindo = new WeakSet(); const nvUrlCache = new Map();
+async function nvSobeDataUrl(src, nome) {
+  if (nvUrlCache.has(src)) return nvUrlCache.get(src);
+  if (!S.user || !sb.storage) return null;
+  const blob = await (await fetch(src)).blob(); const ext = /png/.test(blob.type) ? 'png' : /webp/.test(blob.type) ? 'webp' : /gif/.test(blob.type) ? 'gif' : 'jpg';
+  const arq = `${S.user.id}/imagens/${Date.now()}-${nvId()}.${ext}`;
+  const { error } = await sb.storage.from('mesa').upload(arq, blob, { contentType: blob.type || 'image/png', upsert: false }); if (error) { console.warn('upload', error); return null; }
+  const url = sb.storage.from('mesa').getPublicUrl(arq).data.publicUrl; nvUrlCache.set(src, url); return url;
+}
+async function nvExterna(o) {
+  if (!ED || o.type !== 'image' || o.__cv || nvSubindo.has(o)) return false;
+  const el = o._originalElement || o._element; const src = (el && el.src) || ''; if (!src.startsWith('data:') || src.length < NV_LIMITE) return false;
+  nvSubindo.add(o);
+  try {
+    const url = await nvSobeDataUrl(src, o.nome); if (!url) return false;
+    const im = new Image(); im.crossOrigin = 'anonymous'; await new Promise((ok, er) => { im.onload = ok; im.onerror = er; im.src = url; });
+    if (!ED || o.__cv || (o._originalElement || o._element) !== el && o._originalElement !== el) return false;
+    o.setElement(im, { width: o.width, height: o.height }); o._originalElement = im; o.crossOrigin = 'anonymous';
+    if (o.filters && o.filters.length) o.applyFilters(); o.dirty = true; return true;
+  } catch (e) { console.warn('externa', e); return false; } finally { nvSubindo.delete(o); }
+}
+async function nvExternaJSON(j) {
+  let mudou = false; const anda = async lista => { for (const o of lista || []) { if (o.type === 'image' && typeof o.src === 'string' && o.src.startsWith('data:') && o.src.length >= NV_LIMITE) { const url = await nvSobeDataUrl(o.src, o.nome); if (url) { o.src = url; o.crossOrigin = 'anonymous'; mudou = true; } } if (o.objects) await anda(o.objects); if (o.clipPath && o.clipPath.objects) await anda(o.clipPath.objects); } };
+  if (j && j.objects) await anda(j.objects); return mudou;
+}
+let nvExtT = 0, nvExtRodando = false;
+function nvExternaTudo() {
+  clearTimeout(nvExtT); nvExtT = setTimeout(async () => {
+    if (!ED || nvExtRodando) return; nvExtRodando = true; const ed = ED; let mudou = false;
+    try {
+      const imgs = ed.canvas.getObjects().flatMap(o => o.type === 'group' ? o.getObjects() : [o]).filter(o => o.type === 'image');
+      for (const o of imgs) { if (ED !== ed) break; if (await nvExterna(o)) mudou = true; }
+      if (ED === ed && !ed.__migrou) { ed.__migrou = true; for (let i = 0; i < ed.paginas.length; i++) { if (i === ed.pag) continue; if (await nvExternaJSON(ed.paginas[i].fabric)) mudou = true; } const vf = ed.it.dados.versoesFab || {}; for (const k in vf) if (await nvExternaJSON(vf[k])) mudou = true; }
+      if (ED === ed && mudou) { ed.canvas.requestRenderAll(); ed.hist = [JSON.stringify(fxJSON())]; ed.fut = []; if (ed.nomes) ed.nomes.set(ed.hist[0], 'Abrir'); fxSalvaAgora(); }
+    } finally { nvExtRodando = false; }
+  }, 1500);
+}
+
 /* ================= ligações com o resto do editor ================= */
 (() => {
   // menus
@@ -181,7 +221,7 @@ function nvCompara(id) {
     return m;
   };
   // histórico: sincroniza componentes depois de cada mudança
-  const h0 = fxHist; fxHist = function (inicial) { const r = h0.apply(this, arguments); if (!inicial && ED && !ED.syncando) setTimeout(nvCompSync, 0); return r; };
+  const h0 = fxHist; fxHist = function (inicial) { const r = h0.apply(this, arguments); if (!inicial && ED && !ED.syncando) setTimeout(nvCompSync, 0); if (ED) nvExternaTudo(); return r; };
   // páginas: guarda as versões e mostra o status de aprovação
   const g0 = fxPaginasGrava; fxPaginasGrava = function () { const r = g0.apply(this, arguments); return r.map((x, i) => ({ ...x, versoes: ED.paginas[i].versoes || [] })); };
   const p0 = fxPaginas; fxPaginas = function () { p0.apply(this, arguments); if (!ED) return; $$('[data-pg]').forEach(r => { const st = nvStatus(+r.dataset.pg); if (!st) return; const s = document.createElement('em'); s.className = 'nv-st ' + (st.ok ? 'ok' : 'aj'); s.textContent = st.ok ? 'Aprovada' : 'Ajuste'; s.title = st.ok ? `Aprovada por ${st.nome}` : `${st.nome}: ${st.txt}`; r.appendChild(s); }); };

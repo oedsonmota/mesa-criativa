@@ -95,7 +95,7 @@ DEPOIS.push(() => {
   const it = item(S.id); if (!it) return;
   if (ED && ED.id === it.id && document.contains(ED.el)) return;
   if (ED) fxFecha();
-  fxCarrega().then(() => fxAbre(it)).catch(e => { const l = $('#fxload'); if (l) l.textContent = 'Não consegui abrir o editor: ' + e.message; });
+  fxCarrega().then(() => completaItem(it)).then(() => { if (S.view === 'tela' && S.id === it.id) fxAbre(it); }).catch(e => { const l = $('#fxload'); if (l) l.textContent = 'Não consegui abrir o editor: ' + e.message; });
 });
 
 function fxFecha() {

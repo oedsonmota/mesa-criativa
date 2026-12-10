@@ -31,9 +31,14 @@ async function criaItem(o) {
 const tSalva = {};
 function salvaItem(it, agora) {
   clearTimeout(tSalva[it.id]);
-  const vai = async () => { const { id, user_id, token, created_at, ...resto } = it; resto.updated_at = it.updated_at = new Date().toISOString(); const { error } = await sb.from('est_itens').update(resto).eq('id', id); const s = $('#saved'); if (s) s.textContent = error ? 'Não salvou' : 'Salvo'; if (error) toast('Não salvou: ' + erro(error)); };
+  const vai = async () => { const { id, user_id, token, created_at, ...resto } = it; Object.keys(resto).forEach(k => { if (k.startsWith('__')) delete resto[k]; }); if (it.__leve) delete resto.dados; resto.updated_at = it.updated_at = new Date().toISOString(); const { error } = await sb.from('est_itens').update(resto).eq('id', id); const s = $('#saved'); if (s) s.textContent = error ? 'Não salvou' : 'Salvo'; if (error) toast('Não salvou: ' + erro(error)); };
   const s = $('#saved'); if (s) s.textContent = 'Salvando...';
   if (agora) return vai(); tSalva[it.id] = setTimeout(vai, 700);
+}
+async function completaItem(it) {
+  if (!it || !it.__leve) return it;
+  const { data, error } = await sb.from('est_itens').select('dados').eq('id', it.id).single(); if (error) throw error;
+  it.dados = data.dados || {}; delete it.__leve; return it;
 }
 async function apagaItem(id) { const { error } = await sb.from('est_itens').delete().eq('id', id); if (error) return toast(erro(error)); S.itens = S.itens.filter(i => i.id !== id); }
 const addDias = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
@@ -385,7 +390,7 @@ Object.assign(A, {
   novoMembro: () => modal(`<h2>Adicionar pessoa</h2><p class="sub">Freela ou parceiro que trabalha com você.</p><label class="f"><span>Nome</span><input class="in" name="nome" required autofocus></label><div class="two"><label class="f"><span>Função</span><input class="in" name="funcao" placeholder="Ex.: Motion designer"></label><label class="f"><span>E-mail</span><input class="in" type="email" name="email"></label></div><div class="acts"><button class="btn" data-x>Cancelar</button><button class="btn pri">Adicionar</button></div>`, async d => { if (await criaItem({ tipo: 'membro', titulo: d.nome, dados: { funcao: d.funcao, email: d.email } })) { fecha(); render(); } }),
   apagaMembro: async el => { if (!confirm('Tirar esta pessoa da equipe?')) return; await apagaItem(el.dataset.id); render(); },
   matNovo: async el => { const P = proj(S.id); const t = el.dataset.t; const base = { cliente_id: P.cliente_id, projeto_id: P.id }; if (t === 'tarefa') return modalTarefa(null, base); if (t === 'documento') return modalNovoDoc(base); if (t === 'quadro') { const q = await criaItem({ tipo: 'quadro', titulo: 'Moodboard · ' + P.titulo, dados: { cards: [] }, ...base }); if (q) ir('quadro/' + q.id); return; } const u = prompt('Cole o link do arquivo:'); if (u) { await criaItem({ tipo: 'arquivo', titulo: prompt('Nome do arquivo:', 'Arquivo') || 'Arquivo', dados: { url: u }, ...base }); render(); } },
-  exporta: () => { const blob = new Blob([JSON.stringify({ estudio: S.studio, clientes: S.clientes, projetos: S.projetos, cobrancas: S.cobrancas, itens: S.itens }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mesa-criativa-dados.json'; a.click(); }
+  exporta: async () => { toast('Juntando tudo...'); for (const x of S.itens.filter(i => i.__leve)) { try { await completaItem(x); } catch (e) { } } const blob = new Blob([JSON.stringify({ estudio: S.studio, clientes: S.clientes, projetos: S.projetos, cobrancas: S.cobrancas, itens: S.itens }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mesa-criativa-dados.json'; a.click(); }
 });
 
 /* ---------- ligações depois de cada tela ---------- */
