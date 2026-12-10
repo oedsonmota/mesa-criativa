@@ -67,23 +67,23 @@ async function inicio() {
   if (location.hash.includes('type=recovery')) { RECUPERANDO = true; MODO = 'nova'; return telaEntrar(); }
   if (session) return depoisDeEntrar(); telaEntrar();
 }
-async function depoisDeEntrar() { if (RECUPERANDO) return; if (TOKEN) { const { data } = await sb.rpc('est_sala', { p_token: TOKEN }); if (data && data.logado) return location.replace('sala.html?t=' + encodeURIComponent(TOKEN)); } telaLista(); }
+async function depoisDeEntrar() { if (RECUPERANDO) return; const { data: { user: u } } = await sb.auth.getUser(); if (u && u.user_metadata && u.user_metadata.trocar_senha) { MODO = 'trocar'; return telaEntrar(); } if (TOKEN) { const { data } = await sb.rpc('est_sala', { p_token: TOKEN }); if (data && data.logado) return location.replace('sala.html?t=' + encodeURIComponent(TOKEN)); } telaLista(); }
 
 function telaEntrar() {
   const E = ESTUDIO; const nome = E && E.cliente ? (E.cliente.nome || '').split(' ')[0] : '';
-  const titulos = { entrar: ['Entrar', 'Use o e-mail que você passou para o estúdio.'], criar: ['Criar seu acesso', 'Use o mesmo e-mail que você passou para o estúdio e escolha uma senha.'], esqueci: ['Esqueci a senha', 'Mandamos um link para você criar uma senha nova.'], nova: ['Senha nova', 'Escolha a senha que você vai usar daqui em diante.'] };
+  const titulos = { entrar: ['Entrar', 'Use o e-mail que você passou para o estúdio.'], criar: ['Criar seu acesso', 'Use o mesmo e-mail que você passou para o estúdio e escolha uma senha.'], esqueci: ['Esqueci a senha', 'Mandamos um link para você criar uma senha nova.'], nova: ['Senha nova', 'Escolha a senha que você vai usar daqui em diante.'], trocar: ['Crie sua senha', 'Você entrou com a senha provisória. Agora escolha a sua, só você vai saber.'] };
   const [t, sub] = titulos[MODO];
   document.getElementById('app').innerHTML = `<div class="ent"><div class="lado"><div class="marca rise">${E ? (E.logo_url ? `<img src="${esc(E.logo_url)}" alt="${esc(E.nome)}">` : `<span class="m">${esc((E.nome || 'E')[0])}</span>`) + `<span>${esc(E.nome)}</span>` : '<span>Sua área de projetos</span>'}</div>
     <div class="rise" style="animation-delay:.06s"><h1>${E ? `${nome ? esc(nome) + ', o' : 'O'} projeto ${esc(E.titulo)} num lugar só.` : 'Seus projetos criativos num lugar só.'}</h1><p>Acompanhe cada etapa, converse com o estúdio e baixe os arquivos com seu login.</p>
     <ul><li><i>${ic('<path d="M4 12h4l3-8 4 16 3-8h2"/>')}</i>Etapas e progresso em tempo real</li><li><i>${ic('<path d="M4 5h16v11H9l-5 4z"/>')}</i>Conversa direta com quem está criando</li><li><i>${ic('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>')}</i>Arquivos finais organizados para baixar</li><li><i>${ic('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>')}</i>Pagamentos por Pix, sem sair daqui</li></ul></div>
     <div class="small mut rodape" style="position:relative">Feito na Mesa Criativa</div></div>
-  <div class="form"><form class="fbox rise" id="fe" style="animation-delay:.1s" novalidate><h2>${t}</h2><p class="sub">${sub}${MODO !== 'nova' && E && E.email ? ` <span style="color:var(--ink2)">(${esc(E.email)})</span>` : ''}</p>
+  <div class="form"><form class="fbox rise" id="fe" style="animation-delay:.1s" novalidate><h2>${t}</h2><p class="sub">${sub}${!['nova', 'trocar'].includes(MODO) && E && E.email ? ` <span style="color:var(--ink2)">(${esc(E.email)})</span>` : ''}</p>
     ${MODO === 'entrar' || MODO === 'criar' ? `<button type="button" class="gbtn" id="gg">${G}Continuar com Google</button><div class="ou">ou com e-mail</div>` : ''}
-    ${MODO !== 'nova' ? `<label class="f"><span>E-mail</span><input class="in" name="email" type="email" autocomplete="email" required></label>` : ''}
-    ${MODO !== 'esqueci' ? `<label class="f"><span>${MODO === 'entrar' ? 'Senha' : 'Senha (mínimo 8 caracteres)'}</span><div class="olho"><input class="in" name="senha" type="password" autocomplete="${MODO === 'entrar' ? 'current-password' : 'new-password'}" required minlength="${MODO === 'entrar' ? 1 : 8}"><button type="button" id="ver">mostrar</button></div></label>` : ''}
-    <button class="btn pri">${{ entrar: 'Entrar', criar: 'Criar acesso', esqueci: 'Mandar o link', nova: 'Salvar senha' }[MODO]}</button>
+    ${!['nova', 'trocar'].includes(MODO) ? `<label class="f"><span>E-mail</span><input class="in" name="email" type="email" autocomplete="email" required></label>` : ''}
+    ${MODO !== 'esqueci' ? `<label class="f"><span>${MODO === 'entrar' ? 'Senha' : MODO === 'trocar' ? 'Sua senha (mínimo 8 caracteres)' : 'Senha (mínimo 8 caracteres)'}</span><div class="olho"><input class="in" name="senha" type="password" autocomplete="${MODO === 'entrar' ? 'current-password' : 'new-password'}" required minlength="${MODO === 'entrar' ? 1 : 8}"><button type="button" id="ver">mostrar</button></div></label>` : ''}
+    <button class="btn pri">${{ entrar: 'Entrar', criar: 'Criar acesso', esqueci: 'Mandar o link', nova: 'Salvar senha', trocar: 'Salvar e entrar' }[MODO]}</button>
     <div class="msg" id="msg"></div>
-    ${MODO !== 'nova' ? `<div class="links">${MODO === 'entrar' ? '<a data-m="criar">Primeiro acesso? Criar senha</a><a data-m="esqueci">Esqueci a senha</a>' : '<a data-m="entrar">Já tenho acesso</a>'}</div>` : ''}
+    ${!['nova', 'trocar'].includes(MODO) ? `<div class="links">${MODO === 'entrar' ? '<a data-m="criar">Primeiro acesso? Criar senha</a><a data-m="esqueci">Esqueci a senha</a>' : '<a data-m="entrar">Já tenho acesso</a>'}</div>` : ''}
   </form></div></div>`;
   const f = document.getElementById('fe'); const msg = (t, ok) => { const m = document.getElementById('msg'); m.textContent = t; m.className = 'msg on ' + (ok ? 'ok' : 'erro'); };
   document.querySelectorAll('[data-m]').forEach(a => a.onclick = () => { MODO = a.dataset.m; telaEntrar(); });
@@ -99,8 +99,9 @@ function telaEntrar() {
       if (MODO === 'entrar') { const { error } = await sb.auth.signInWithPassword({ email: em, password: se }); if (error) throw error; return depoisDeEntrar(); }
       if (MODO === 'criar') { const { data, error } = await sb.auth.signUp({ email: em, password: se, options: { emailRedirectTo: volta() } }); if (error) throw error; if (data.session) return depoisDeEntrar(); if (data.user && !(data.user.identities || []).length) { MODO = 'entrar'; telaEntrar(); return document.getElementById('msg') && (document.getElementById('msg').textContent = 'Esse e-mail já tem acesso. Entre com sua senha ou use "Esqueci a senha".', document.getElementById('msg').className = 'msg on ok'); } msg('Pronto! Mandamos um e-mail para ' + em + '. Clique no link dele para confirmar e entrar.', true); }
       if (MODO === 'esqueci') { const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: volta() }); if (error) throw error; msg('Se esse e-mail tiver acesso, o link chega em instantes. Olhe também o spam.', true); }
+      if (MODO === 'trocar') { const { error } = await sb.auth.updateUser({ password: se, data: { trocar_senha: false } }); if (error) throw error; MODO = 'entrar'; toast('Senha criada. Bem-vindo!'); return depoisDeEntrar(); }
       if (MODO === 'nova') { const { error } = await sb.auth.updateUser({ password: se }); if (error) throw error; RECUPERANDO = false; history.replaceState(null, '', volta()); toast('Senha salva.'); return depoisDeEntrar(); }
-    } catch (x) { msg(/Invalid login/i.test(x.message) ? 'E-mail ou senha não conferem. Se é seu primeiro acesso, clique em "Criar senha".' : /Email not confirmed/i.test(x.message) ? 'Falta confirmar o e-mail: clique no link que mandamos.' : /rate limit|seconds/i.test(x.message) ? 'Muitas tentativas. Espere um minuto e tente de novo.' : erro(x)); }
+    } catch (x) { msg(/different from the old/i.test(x.message) ? 'Escolha uma senha diferente da provisória.' : /Invalid login/i.test(x.message) ? 'E-mail ou senha não conferem. Se é seu primeiro acesso, clique em "Criar senha".' : /Email not confirmed/i.test(x.message) ? 'Falta confirmar o e-mail: clique no link que mandamos.' : /rate limit|seconds/i.test(x.message) ? 'Muitas tentativas. Espere um minuto e tente de novo.' : erro(x)); }
     finally { b.disabled = false; b.textContent = txt; }
   };
 }
