@@ -321,12 +321,12 @@ function psPainelAmostras() {
 }
 function psHistorico() {
   const el = $('#ps-historico'); if (!el || !ED) return; const nm = j => (ED.nomes && ED.nomes.get(j)) || 'Alteração';
-  const passado = ED.hist.map((j, i) => `<button class="hi ${i === ED.hist.length - 1 ? 'on' : ''}" data-h="${i}">${fxi('<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="8"/>')}<span>${i === 0 ? 'Abrir' : esc(nm(j))}</span></button>`).join('');
-  const futuro = ED.fut.slice().reverse().map((j, i) => `<button class="hi fut" data-f="${i}">${fxi('<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="8"/>')}<span>${esc(nm(j))}</span></button>`).join('');
-  el.innerHTML = `<div class="hl">${passado}${futuro}</div>`;
+  const passado = ED.hist.map((j, i) => `<button class="ps-hi ${i === ED.hist.length - 1 ? 'on' : ''}" data-h="${i}">${fxi('<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="8"/>')}<span>${i === 0 ? 'Abrir' : esc(nm(j))}</span></button>`).join('');
+  const futuro = ED.fut.slice().reverse().map((j, i) => `<button class="ps-hi fut" data-f="${i}">${fxi('<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="8"/>')}<span>${esc(nm(j))}</span></button>`).join('');
+  el.innerHTML = `<div class="ps-hl">${passado}${futuro}</div>`;
   el.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { const i = +b.dataset.h; if (i === ED.hist.length - 1) return; const tira = ED.hist.splice(i + 1); ED.fut.push(...tira.reverse()); fxRestaura(ED.hist[i]); });
   el.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { const n = +b.dataset.f + 1; for (let k = 0; k < n; k++) ED.hist.push(ED.fut.pop()); fxRestaura(ED.hist[ED.hist.length - 1]); });
-  const on = el.querySelector('.hi.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+  const on = el.querySelector('.ps-hi.on'); if (on) on.scrollIntoView({ block: 'nearest' });
 }
 let psNavT = 0;
 function psNavegador(forca) {
