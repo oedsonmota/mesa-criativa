@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Mesa · Notas do Meet",
   "short_name": "Notas do Meet",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Guarda a transcrição e o chat das suas reuniões do Google Meet e manda para a Mesa Criativa. Sem robô na reunião e sem gravar áudio.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmJa3i6xHqRmH0GGnxZ+LgznsXIjjGTZZWMcRnz0ipuvQ4+r35PUbM0j0HrEFyoqvOhf803MtzQ8lXKUI7TlDgkI7vBBR+HhMfqrxQRK0A7Ce6v0KNEqViT2ode00UV80Vbb0HXIP7wbqumPuAqfbh3vCC1NuXcYtKTVHT4bEjVW5Ju7ubEBga8ixrJ9uUhd6Kh49oZZthKGwJQ+jQPfrklRwTQ5F52/NrIFNHL6KMa65U3b6xOH4f8jTI53l6nVOiQV2XdnOVhJG14aVguCjdNdDLgHfrglcWXz5PrkQndpV0cqO16VIN76vGRcnKtwIcC76BoxvBQcBzRA9QOIIEwIDAQAB",
   "icons": { "16": "icone16.png", "48": "icone48.png", "128": "icone128.png" },

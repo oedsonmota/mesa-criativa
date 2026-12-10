@@ -105,12 +105,22 @@
     }
     el.querySelector('span').textContent = 'Notas do Meet · ' + msg;
   }
-  // junta o texto novo com o antigo quando o Meet corta o começo de uma fala longa
+  // O Meet reescreve a fala enquanto a pessoa fala (corrige palavras, pontuação, maiúsculas) e, em falas longas,
+  // corta o começo da legenda. Cada bloco da tela é uma fala só: atualiza no lugar e, se o começo sumiu, costura pelas palavras.
+  const norm = w => w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
   function junta(velho, novo) {
-    if (!velho) return novo; if (novo.startsWith(velho.slice(0, Math.min(20, velho.length)))) return novo;
-    const ponta = novo.slice(0, Math.min(30, novo.length)); const i = velho.indexOf(ponta);
-    if (i > 0) return velho.slice(0, i) + novo;
-    return null;
+    if (!velho) return novo;
+    const V = velho.split(/\s+/), N = novo.split(/\s+/), vn = V.map(norm), nn = N.map(norm);
+    // o texto novo começa igual ao velho (só cresceu ou foi corrigido): fica o novo
+    if (nn[0] && nn[0] === vn[0] && N.length >= V.length * 0.6) return novo;
+    // o começo foi cortado: acha onde o novo encaixa no fim do velho (pelo menos 3 palavras iguais)
+    const k = Math.min(6, nn.length);
+    for (let a = Math.max(0, V.length - 80); a < V.length; a++) {
+      let m = 0; while (m < k && a + m < V.length && vn[a + m] === nn[m]) m++;
+      if (m >= Math.min(3, k) && (a + m === V.length || m === k)) return V.slice(0, a).concat(N).join(' ');
+    }
+    // nada em comum: o Meet reescreveu tudo; se ficou bem menor, guarda o que já tinha e continua
+    return N.length < V.length * 0.5 ? velho + ' ' + novo : novo;
   }
   function blocos(reg) {
     const set = new Set();
@@ -125,7 +135,7 @@
       let nome = linhas[0]; const texto = linhas.slice(1).join(' ').replace(/\s+/g, ' ').trim(); if (!texto) continue;
       if (/^(você|you)$/i.test(nome)) nome = cfg.meuNome || 'Você';
       let rec = mapa.get(b);
-      if (rec && rec.nome === nome) { const j = junta(rec.texto, texto); if (j === null) { rec = null; } else if (j !== rec.texto) { rec.texto = j; rec.t1 = agora(); sujo = true; } }
+      if (rec && rec.nome === nome) { const j = junta(rec.texto, texto); if (j !== rec.texto) { rec.texto = j; rec.t1 = agora(); sujo = true; } }
       else rec = null;
       if (!rec) { rec = { nome, texto, t0: agora(), t1: agora() }; mapa.set(b, rec); R.falas.push(rec); sujo = true; }
     }
