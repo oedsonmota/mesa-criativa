@@ -4,12 +4,27 @@ const EXT_ID = 'jallhejcfkkbgdkjhgnljaekmeihlmak';
 I.mic = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>';
 PAI.reuniao = 'reunioes';
 const ext = m => new Promise(ok => { try { if (!window.chrome || !chrome.runtime || !chrome.runtime.sendMessage) return ok(null); chrome.runtime.sendMessage(EXT_ID, m, r => { if (chrome.runtime.lastError) return ok(null); ok(r || null); }); } catch (e) { ok(null); } });
-let EXT_OK = null, IMPORTANDO = false;
+let EXT_OK = null, EXT_CONTA = false, IMPORTANDO = false;
+// busca na conta as reuniões que a extensão mandou
+async function atualizaReunioes() {
+  const { data, error } = await sb.from('est_itens').select('*').eq('tipo', 'reuniao'); if (error || !data) return;
+  let novas = 0, mudou = false;
+  for (const x of data) { const i = (S.itens || []).findIndex(y => y.id === x.id); if (i < 0) { S.itens.push(x); novas++; mudou = true; } else if (S.itens[i].updated_at !== x.updated_at && !(S.view === 'reuniao' && S.id === x.id && document.activeElement && document.activeElement.closest && document.activeElement.closest('.rn-cab'))) { S.itens[i] = x; mudou = true; } }
+  if (novas) toast(novas === 1 ? 'Uma reunião nova chegou.' : `${novas} reuniões novas chegaram.`);
+  if (mudou && ['reunioes', 'inicio', 'reuniao'].includes(S.view) && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) render();
+}
 
 async function importaReunioes(silencio) {
   if (IMPORTANDO) return; IMPORTANDO = true;
   try {
     const p = await ext({ tipo: 'ping' }); const antes = EXT_OK; EXT_OK = !!(p && p.ok); if (!EXT_OK) { if (antes !== EXT_OK && S.view === 'reunioes') render(); return; }
+    // liga a extensão à conta: a partir daí ela manda as reuniões direto para a Mesa, mesmo com a Mesa fechada
+    if (!p.conectada || p.user !== S.user.id) {
+      if (localStorage.getItem('mesa-rn-off') !== '1') { const { data: chave } = await sb.rpc('est_ext_nova_chave'); const md = S.user.user_metadata || {};
+        if (chave) { const r = await ext({ tipo: 'conectar', chave, user: S.user.id, nome: (md.full_name || md.name || '').trim().split(/\s+/)[0] }); if (r && r.ok) { p.conectada = true; p.user = S.user.id; } } }
+    }
+    EXT_CONTA = !!p.conectada;
+    if (EXT_CONTA) { await atualizaReunioes(); if (antes !== EXT_OK && S.view === 'reunioes') render(); return; }
     const l = await ext({ tipo: 'listar' }); const novas = ((l && l.reunioes) || []).filter(r => !r.importada && r.fim && !itens('reuniao').some(i => (i.dados || {}).extId === r.id));
     let n = 0;
     for (const r of novas) {
@@ -35,10 +50,10 @@ VIEWS.reunioes = () => {
   const rs = itens('reuniao').slice().sort((a, b) => ((b.dados || {}).inicio || '').localeCompare((a.dados || {}).inicio || ''));
   const instala = `<div class="card rn-inst"><div class="rn-ic">${ic('mic')}</div><div style="flex:1"><h3>Instale a extensão Notas do Meet</h3><p>Ela liga as legendas do Meet só na sua tela e guarda tudo o que cada pessoa fala e o chat. Ninguém na reunião vê, não entra robô e não grava áudio. Quando a reunião termina, a transcrição aparece aqui sozinha.</p>
     <ol><li><a class="lnkp" href="../extensao/mesa-notas.zip" download>Baixe a extensão</a> e abra o arquivo .zip (vira uma pasta).</li><li>No Chrome, abra <b>chrome://extensions</b> e ligue o <b>Modo do desenvolvedor</b>, no canto de cima.</li><li>Clique em <b>Carregar sem compactação</b> e escolha a pasta <b>mesa-notas</b>.</li><li>Volte aqui e recarregue a página.</li></ol></div></div>`;
-  return `<div class="head"><div><h1>Reuniões</h1><p>Transcrições do Google Meet com o nome de quem falou e o chat.</p></div>${EXT_OK ? `<span class="rn-ok">${ic('check')}Extensão ligada</span>` : ''}</div>
+  return `<div class="head"><div><h1>Reuniões</h1><p>Transcrições do Google Meet com o nome de quem falou e o chat.</p></div>${EXT_OK ? (EXT_CONTA ? `<div class="rn-st"><span class="rn-ok">${ic('check')}Ligada à sua conta</span><a data-a="rnDesliga">Desligar</a></div>` : `<div class="rn-st"><span class="rn-ok">${ic('check')}Extensão instalada</span><a data-a="rnLiga">Ligar à conta</a></div>`) : ''}</div>
   ${EXT_OK === false || EXT_OK === null && !rs.length ? instala : ''}
   ${rs.length ? `<div class="rn-l">${rs.map((r, i) => { const d = r.dados || {}; const c = r.cliente_id ? cli(r.cliente_id) : null; return `<a class="card rn-c rise" style="animation-delay:${i * .03}s" href="#/reuniao/${r.id}"><div class="rn-d"><b>${new Date(d.inicio || r.created_at).toLocaleDateString('pt-BR', { day: '2-digit' })}</b><span>${new Date(d.inicio || r.created_at).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</span></div><div class="rn-t"><b>${esc(r.titulo)}</b><span>${[horaTxt(d.inicio), durTxt(d.inicio, d.fim), `${(d.falas || []).length} falas`, (d.chat || []).length ? `${d.chat.length} no chat` : '', c ? esc(c.nome) : ''].filter(Boolean).join(' · ')}</span></div><div class="rn-p">${(d.pessoas || []).slice(0, 4).map(p => `<i style="background:${corPessoa(p)}" title="${esc(p)}">${esc(p[0] || '?')}</i>`).join('')}</div>${r.status === 'nova' ? '<span class="rn-nova">Nova</span>' : ''}</a>`; }).join('')}</div>`
-    : EXT_OK ? `<div class="card vz">Nenhuma reunião ainda. Entre numa chamada do Google Meet: a extensão começa a guardar sozinha e a transcrição chega aqui quando você sair.</div>` : ''}
+    : EXT_OK ? `<div class="card empty" style="padding:44px 24px;line-height:1.55"><b style="color:var(--tx,#fff);display:block;margin-bottom:6px;font-size:15px">Nenhuma reunião ainda</b>Entre numa chamada do Google Meet. A extensão guarda tudo sozinha e a transcrição aparece aqui.</div>` : ''}
   ${EXT_OK && rs.length ? `<details class="rn-aj"><summary>Como funciona</summary><p class="small mut">A extensão liga as legendas automáticas do Meet só na sua tela e copia o texto, com o nome de quem falou. Elas ficam escondidas, ninguém vê nada. Se a legenda sair em outro idioma, a extensão troca para português sozinha, e religa a legenda se ela desligar. Quando você sai da chamada, a reunião aparece aqui.</p></details>` : ''}`;
 };
 
@@ -85,3 +100,9 @@ DEPOIS.push(() => {
   const p = $('#rnProj'); if (p) p.onchange = () => { r.projeto_id = p.value || null; if (r.projeto_id && !r.cliente_id) r.cliente_id = proj(r.projeto_id).cliente_id; salvaItem(r); render(); };
   const b = $('#rnBus'); if (b) { b.oninput = () => { S.rnBusca = b.value; clearTimeout(window.__rb); window.__rb = setTimeout(() => { const pos = b.selectionStart; render(); const nb = $('#rnBus'); if (nb) { nb.focus(); nb.setSelectionRange(pos, pos); } }, 250); }; }
 });
+
+Object.assign(A, {
+  rnDesliga: async () => { if (!confirmaRn('Desligar a extensão da sua conta? As próximas reuniões ficam só no seu Chrome até você ligar de novo.')) return; await sb.rpc('est_ext_desligar'); await ext({ tipo: 'desconectar' }); localStorage.setItem('mesa-rn-off', '1'); EXT_CONTA = false; render(); toast('Extensão desligada da conta.'); },
+  rnLiga: async () => { localStorage.removeItem('mesa-rn-off'); await importaReunioes(true); render(); if (EXT_CONTA) toast('Pronto. As reuniões vão direto para a sua conta.'); }
+});
+function confirmaRn(t) { return window.confirm(t); }

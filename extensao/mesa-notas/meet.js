@@ -144,7 +144,7 @@
     if (!R || (!sujo && !final)) return; sujo = false;
     const limpo = { ...R, falas: R.falas.filter(f => f.texto && f.texto.length > 1).map(f => ({ ...f })), atualizado: agora() };
     if (final) limpo.fim = R.fim = R.fim || agora();
-    chrome.storage.local.get(['reunioes'], d => { const rs = d.reunioes || {}; if (!limpo.falas.length && !limpo.chat.length && !rs[limpo.id]) return; rs[limpo.id] = limpo; chrome.storage.local.set({ reunioes: rs }); });
+    chrome.storage.local.get(['reunioes'], d => { const rs = d.reunioes || {}; if (!limpo.falas.length && !limpo.chat.length && !rs[limpo.id]) return; rs[limpo.id] = Object.assign({}, rs[limpo.id], limpo); chrome.storage.local.set({ reunioes: rs }); });
   }
   function termina() { if (!R) return; salva(true); R = null; mapa = new WeakMap(); tentouLigar = 0; semLeg = 0; idioma = { estado: '', tentativas: 0, ocupado: false }; aviso('leg', ''); aviso('lang', ''); }
 
