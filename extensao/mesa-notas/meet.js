@@ -20,10 +20,19 @@
     let st = document.getElementById('mesa-notas-st'); if (!st) { st = document.createElement('style'); st.id = 'mesa-notas-st'; (document.head || document.documentElement).appendChild(st); }
     st.textContent = cfg.esconder ? '[role="region"][aria-label*="egenda"],[role="region"][aria-label*="aption"]{opacity:0 !important;pointer-events:none !important}' : '';
   }
+  // qual conta do Google está nesta reunião (para separar na Mesa)
+  let CONTA = '';
+  function contaDoMeet() {
+    if (CONTA) return CONTA;
+    const rx = /^[^\s@"()]+@[^\s@"()]+\.[a-z]{2,}$/i;
+    for (const sc of document.scripts) { const m = (sc.textContent || '').match(/"oPEP7c":"([^"]+)"/); if (m && rx.test(m[1])) return (CONTA = m[1].toLowerCase()); }
+    for (const el of document.querySelectorAll('[aria-label]')) { const m = el.getAttribute('aria-label').match(/(?:conta do google|google account)[^(]*\(([^)]+)\)/i); if (m && rx.test(m[1].trim())) return (CONTA = m[1].trim().toLowerCase()); }
+    return '';
+  }
   function comeca() {
     const cod = codigo(); if (!cod) return;
     const id = cod + '-' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
-    R = { id, codigo: cod, titulo: (document.title || '').replace(/^Meet\s*[-–:]\s*/i, '').trim() || cod, inicio: agora(), fim: null, falas: [], chat: [], versao: 1 };
+    R = { id, conta: contaDoMeet(), codigo: cod, titulo: (document.title || '').replace(/^Meet\s*[-–:]\s*/i, '').trim() || cod, inicio: agora(), fim: null, falas: [], chat: [], versao: 1 };
     sujo = true; salva();
   }
   // liga as legendas e religa se alguém desligar no meio da reunião
@@ -151,7 +160,7 @@
     });
   }
   function salva(final) {
-    if (!R || (!sujo && !final)) return; sujo = false;
+    if (!R || (!sujo && !final)) return; sujo = false; if (!R.conta) R.conta = contaDoMeet();
     const limpo = { ...R, falas: R.falas.filter(f => f.texto && f.texto.length > 1).map(f => ({ ...f })), atualizado: agora() };
     if (final) limpo.fim = R.fim = R.fim || agora();
     chrome.storage.local.get(['reunioes'], d => { const rs = d.reunioes || {}; if (!limpo.falas.length && !limpo.chat.length && !rs[limpo.id]) return; rs[limpo.id] = Object.assign({}, rs[limpo.id], limpo); chrome.storage.local.set({ reunioes: rs }); });

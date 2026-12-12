@@ -20,7 +20,7 @@ async function importaReunioes(silencio) {
     const p = await ext({ tipo: 'ping' }); const antes = EXT_OK; EXT_OK = !!(p && p.ok); if (!EXT_OK) { if (antes !== EXT_OK && S.view === 'reunioes') render(); return; }
     // liga a extensão à conta: a partir daí ela manda as reuniões direto para a Mesa, mesmo com a Mesa fechada
     if (!p.conectada || p.user !== S.user.id) {
-      if (localStorage.getItem('mesa-rn-off') !== '1') { const { data: chave } = await sb.rpc('est_ext_nova_chave'); const md = S.user.user_metadata || {};
+      if (localStorage.getItem('mesa-rn-off') !== '1') { const { data: chave } = await sb.rpc('est_ext_nova_chave', { p_nome: 'Este Chrome' }); const md = S.user.user_metadata || {};
         if (chave) { const r = await ext({ tipo: 'conectar', chave, user: S.user.id, nome: (md.full_name || md.name || '').trim().split(/\s+/)[0] }); if (r && r.ok) { p.conectada = true; p.user = S.user.id; } } }
     }
     EXT_CONTA = !!p.conectada;
@@ -46,14 +46,41 @@ const durTxt = (a, b) => { if (!a || !b) return ''; const m = Math.max(1, Math.r
 const horaTxt = t => t ? new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
 const corPessoa = n => { let h = 0; for (const ch of String(n)) h = (h * 31 + ch.charCodeAt(0)) % 360; return `hsl(${h} 55% 62%)`; };
 
+// ---------- separar por conta ----------
+// cada reunião sabe de qual e-mail do Google veio (quando a extensão consegue ler) e de qual Chrome (chave)
+let RN_CHAVES = null;
+async function rnChaves() { if (RN_CHAVES) return RN_CHAVES; try { const { data } = await sb.from('est_ext_chaves').select('id,nome,criada'); RN_CHAVES = data || []; } catch (e) { RN_CHAVES = []; } return RN_CHAVES; }
+const rnGrupo = r => { const d = r.dados || {}; return d.conta ? d.conta : d.origem ? 'o:' + d.origem : ''; };
+// nome e cor de cada conta: Gmail amarelo, GenioDesk laranja; dá para trocar em "Editar etiqueta"
+const RN_CORES = [['#F5C542', 'Amarelo'], ['#FF6A2B', 'Laranja'], ['#4F8BFF', 'Azul'], ['#3DD68C', 'Verde'], ['#A78BFA', 'Roxo'], ['#F472B6', 'Rosa'], ['#9CA3AF', 'Cinza']];
+const rnEtq = () => { try { return JSON.parse(localStorage.getItem('mesa-rn-contas') || '{}'); } catch (e) { return {}; } };
+function rnInfo(g) {
+  const e = rnEtq()[g || '-'];
+  let nome, cor;
+  if (!g) { nome = 'Sem conta'; cor = '#6B7280'; }
+  else if (g.startsWith('o:')) { const k = (RN_CHAVES || []).find(x => x.id === g.slice(2)); nome = k && k.nome && k.nome !== 'Este Chrome' && k.nome !== 'Outra conta' ? k.nome : 'Outro Chrome'; cor = '#9CA3AF'; }
+  else if (/@gmail\.com$/.test(g)) { nome = 'Gmail'; cor = '#F5C542'; }
+  else if (/geniodesk/i.test(g)) { nome = 'GenioDesk'; cor = '#FF6A2B'; }
+  else { const d = g.split('@')[1].split('.')[0]; nome = d.charAt(0).toUpperCase() + d.slice(1); cor = '#4F8BFF'; }
+  return { nome: (e && e.nome) || nome, cor: (e && e.cor) || cor, email: g && !g.startsWith('o:') ? g : '' };
+}
+const rnNome = g => rnInfo(g).nome;
+const rnCor = g => rnInfo(g).cor;
+
 VIEWS.reunioes = () => {
-  const rs = itens('reuniao').slice().sort((a, b) => ((b.dados || {}).inicio || '').localeCompare((a.dados || {}).inicio || ''));
+  if (RN_CHAVES === null) rnChaves().then(() => S.view === 'reunioes' && render());
+  const todas = itens('reuniao').slice().sort((a, b) => ((b.dados || {}).inicio || '').localeCompare((a.dados || {}).inicio || ''));
+  const grupos = [...new Set(todas.map(rnGrupo))].sort((a, b) => (a === '') - (b === '') || rnNome(a).localeCompare(rnNome(b)));
+  if (S.rnFiltro !== undefined && S.rnFiltro !== '*' && !grupos.includes(S.rnFiltro)) S.rnFiltro = '*';
+  const rs = !S.rnFiltro || S.rnFiltro === '*' ? todas : todas.filter(r => rnGrupo(r) === S.rnFiltro);
+  const chips = grupos.length > 1 ? `<div class="rn-ch"><a class="${!S.rnFiltro || S.rnFiltro === '*' ? 'on' : ''}" data-a="rnFil" data-v="*">Todas <span>${todas.length}</span></a>${grupos.map(g => `<a class="${S.rnFiltro === g ? 'on' : ''}" data-a="rnFil" data-v="${esc(g)}" title="${esc(rnInfo(g).email)}"><i style="background:${rnCor(g)}"></i>${esc(rnNome(g))} <span>${todas.filter(r => rnGrupo(r) === g).length}</span></a>`).join('')}${S.rnFiltro && S.rnFiltro !== '*' ? `<a data-a="rnRenomeia" class="rn-ren">${ic('pen')}Editar etiqueta</a>` : ''}</div>` : '';
   const instala = `<div class="card rn-inst"><div class="rn-ic">${ic('mic')}</div><div style="flex:1"><h3>Instale a extensão Notas do Meet</h3><p>Ela liga as legendas do Meet só na sua tela e guarda tudo o que cada pessoa fala e o chat. Ninguém na reunião vê, não entra robô e não grava áudio. Quando a reunião termina, a transcrição aparece aqui sozinha.</p>
     <ol><li><a class="lnkp" href="../extensao/mesa-notas.zip" download>Baixe a extensão</a> e abra o arquivo .zip (vira uma pasta).</li><li>No Chrome, abra <b>chrome://extensions</b> e ligue o <b>Modo do desenvolvedor</b>, no canto de cima.</li><li>Clique em <b>Carregar sem compactação</b> e escolha a pasta <b>mesa-notas</b>.</li><li>Volte aqui e recarregue a página.</li></ol></div></div>`;
   return `<div class="head"><div><h1>Reuniões</h1><p>Transcrições do Google Meet com o nome de quem falou e o chat.</p></div>${EXT_OK ? (EXT_CONTA ? `<div class="rn-st"><span class="rn-ok">${ic('check')}Ligada à sua conta</span><a data-a="rnOutro">Usar em outra conta</a><a data-a="rnDesliga">Desligar</a></div>` : `<div class="rn-st"><span class="rn-ok">${ic('check')}Extensão instalada</span><a data-a="rnLiga">Ligar à conta</a></div>`) : ''}</div>
   ${EXT_OK === false || EXT_OK === null && !rs.length ? instala : ''}
   ${EXT_OK === false ? `<div class="card rn-out"><div style="flex:1"><b>Usa o Meet em outra conta ou outro perfil do Chrome?</b><span>Ex.: o e-mail da empresa. Gere um link para ligar a extensão de lá a esta Mesa.</span></div><button class="btn sm" data-a="rnOutro">Gerar link</button></div>` : ''}
-  ${rs.length ? `<div class="rn-l">${rs.map((r, i) => { const d = r.dados || {}; const c = r.cliente_id ? cli(r.cliente_id) : null; return `<a class="card rn-c rise" style="animation-delay:${i * .03}s" href="#/reuniao/${r.id}"><div class="rn-d"><b>${new Date(d.inicio || r.created_at).toLocaleDateString('pt-BR', { day: '2-digit' })}</b><span>${new Date(d.inicio || r.created_at).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</span></div><div class="rn-t"><b>${esc(r.titulo)}</b><span>${[horaTxt(d.inicio), durTxt(d.inicio, d.fim), `${(d.falas || []).length} falas`, (d.chat || []).length ? `${d.chat.length} no chat` : '', c ? esc(c.nome) : ''].filter(Boolean).join(' · ')}</span></div><div class="rn-p">${(d.pessoas || []).slice(0, 4).map(p => `<i style="background:${corPessoa(p)}" title="${esc(p)}">${esc(p[0] || '?')}</i>`).join('')}</div>${r.status === 'nova' ? '<span class="rn-nova">Nova</span>' : ''}</a>`; }).join('')}</div>`
+  ${chips}
+  ${rs.length ? `<div class="rn-l">${rs.map((r, i) => { const d = r.dados || {}; const c = r.cliente_id ? cli(r.cliente_id) : null; return `<a class="card rn-c rise" style="animation-delay:${i * .03}s;--c:${rnCor(rnGrupo(r))}" href="#/reuniao/${r.id}"><div class="rn-d"><b>${new Date(d.inicio || r.created_at).toLocaleDateString('pt-BR', { day: '2-digit' })}</b><span>${new Date(d.inicio || r.created_at).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</span></div><div class="rn-t"><b>${esc(r.titulo)}</b><span>${grupos.length > 1 ? `<em class="rn-tg" style="--c:${rnCor(rnGrupo(r))}" title="${esc(rnInfo(rnGrupo(r)).email)}">${esc(rnNome(rnGrupo(r)))}</em>` : ''}${[horaTxt(d.inicio), durTxt(d.inicio, d.fim), `${(d.falas || []).length} falas`, (d.chat || []).length ? `${d.chat.length} no chat` : '', c ? esc(c.nome) : ''].filter(Boolean).join(' · ')}</span></div><div class="rn-p">${(d.pessoas || []).slice(0, 4).map(p => `<i style="background:${corPessoa(p)}" title="${esc(p)}">${esc(p[0] || '?')}</i>`).join('')}</div>${r.status === 'nova' ? '<span class="rn-nova">Nova</span>' : ''}</a>`; }).join('')}</div>`
     : EXT_OK ? `<div class="card empty" style="padding:44px 24px;line-height:1.55"><b style="color:var(--tx,#fff);display:block;margin-bottom:6px;font-size:15px">Nenhuma reunião ainda</b>Entre numa chamada do Google Meet. A extensão guarda tudo sozinha e a transcrição aparece aqui.</div>` : ''}
   ${EXT_OK && rs.length ? `<details class="rn-aj"><summary>Como funciona</summary><p class="small mut">A extensão liga as legendas automáticas do Meet só na sua tela e copia o texto, com o nome de quem falou. Elas ficam escondidas, ninguém vê nada. Se a legenda sair em outro idioma, a extensão troca para português sozinha, e religa a legenda se ela desligar. Quando você sai da chamada, a reunião aparece aqui.</p></details>` : ''}`;
 };
@@ -67,7 +94,7 @@ VIEWS.reuniao = () => {
   return `<div class="head"><div style="min-width:0;flex:1"><input class="rn-tit" id="rnTit" value="${esc(r.titulo)}"><p>${new Date(d.inicio || r.created_at).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' })} · ${horaTxt(d.inicio)}${d.fim ? ' às ' + horaTxt(d.fim) : ''} · ${durTxt(d.inicio, d.fim)}</p></div>
     <div class="row" style="align-self:center"><button class="btn" data-a="rnCopia">${ic('copy')}Copiar</button><button class="btn" data-a="rnBaixa">${ic('down')}Baixar .txt</button><button class="btn pri" data-a="rnAta">${ic('spark')}Fazer a ata</button></div></div>
   <div class="rn-meta"><div class="rn-pess">${(d.pessoas || []).map(p => `<span><i style="background:${corPessoa(p)}">${esc(p[0] || '?')}</i>${esc(p)}</span>`).join('')}</div>
-    <div class="row"><select class="in sm" id="rnCli"><option value="">Sem cliente</option>${S.clientes.map(c => `<option value="${c.id}" ${c.id === r.cliente_id ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select><select class="in sm" id="rnProj"><option value="">Sem projeto</option>${S.projetos.filter(p => !r.cliente_id || p.cliente_id === r.cliente_id).map(p => `<option value="${p.id}" ${p.id === r.projeto_id ? 'selected' : ''}>${esc(p.titulo)}</option>`).join('')}</select></div></div>
+    <div class="row"><select class="in sm" id="rnConta" title="Conta da reunião">${(() => { const g = rnGrupo(r); const gs = [...new Set(itens('reuniao').map(rnGrupo).filter(Boolean).concat(g ? [g] : []))]; return `<option value="">Sem conta</option>${gs.map(x => `<option value="${esc(x)}" ${x === g ? 'selected' : ''}>${esc(rnNome(x))}</option>`).join('')}<option value="+">Outro e-mail...</option>`; })()}</select><select class="in sm" id="rnCli"><option value="">Sem cliente</option>${S.clientes.map(c => `<option value="${c.id}" ${c.id === r.cliente_id ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select><select class="in sm" id="rnProj"><option value="">Sem projeto</option>${S.projetos.filter(p => !r.cliente_id || p.cliente_id === r.cliente_id).map(p => `<option value="${p.id}" ${p.id === r.projeto_id ? 'selected' : ''}>${esc(p.titulo)}</option>`).join('')}</select></div></div>
   ${d.ata ? `<div class="card rn-ata"><div class="sec-t" style="display:flex;justify-content:space-between">Ata<button class="btn ghost sm" data-a="rnCopiaAta">${ic('copy')}Copiar ata</button></div><div class="rn-ata-t">${esc(d.ata)}</div></div>` : ''}
   <div class="tabs"><a class="${aba === 'fala' ? 'on' : ''}" data-a="rnAba" data-v="fala">Transcrição <span class="mut">${(d.falas || []).length}</span></a><a class="${aba === 'chat' ? 'on' : ''}" data-a="rnAba" data-v="chat">Chat <span class="mut">${(d.chat || []).length}</span></a><span style="flex:1"></span><input class="in sm rn-bus" id="rnBus" placeholder="Buscar na reunião" value="${esc(S.rnBusca || '')}"></div>
   <div class="card rn-tx">${aba === 'fala' ? (falas.length ? falas.map(f => `<div class="rn-f"><div class="rn-fh"><i style="background:${corPessoa(f.nome)}"></i><b>${esc(f.nome)}</b><span>${horaTxt(f.t0)}</span></div><p>${marca(f.texto)}</p></div>`).join('') : `<p class="mut">${q ? 'Nada com essa palavra.' : 'Sem falas registradas. Confira se as legendas do Meet estavam ligadas.'}</p>`)
@@ -110,7 +137,7 @@ function confirmaRn(t) { return window.confirm(t); }
 
 // liga a extensão de outro perfil do Chrome (ex.: o e-mail da empresa) a esta mesma conta da Mesa
 A.rnOutro = async () => {
-  const { data: chave, error } = await sb.rpc('est_ext_nova_chave'); if (error || !chave) return toast(error ? erro(error) : 'Não consegui gerar o link.');
+  const { data: chave, error } = await sb.rpc('est_ext_nova_chave', { p_nome: 'Outra conta' }); if (error || !chave) return toast(error ? erro(error) : 'Não consegui gerar o link.');
   const md = S.user.user_metadata || {}; const nome = (md.full_name || md.name || '').trim().split(/\s+/)[0];
   const link = new URL('conectar.html', location.href).href + '#' + new URLSearchParams({ k: chave, u: S.user.id, n: nome }).toString();
   modal(`<h2>Usar em outra conta</h2><p class="sub">Para as reuniões que você faz com outro e-mail, como o da empresa, caírem aqui nesta Mesa.</p>
@@ -120,3 +147,26 @@ A.rnOutro = async () => {
     <div class="acts"><button class="btn pri" data-x>Fechar</button></div>`, () => fecha());
   $('#rnCp').onclick = async () => { await copiar(link); toast('Link copiado.'); };
 };
+
+A.rnRenomeia = () => {
+  const g = S.rnFiltro; if (!g || g === '*') return; const inf = rnInfo(g);
+  modal(`<h2>Etiqueta da conta</h2><p class="sub">${inf.email ? esc(inf.email) : 'Reuniões gravadas por esse Chrome'}</p>
+    <label class="f"><span>Nome</span><input class="in" name="nome" value="${esc(inf.nome)}" maxlength="40" required autofocus></label>
+    <div class="f"><span class="pc-lb">Cor</span><div class="pc-cores">${RN_CORES.map(([c, n]) => `<label title="${n}" style="cursor:pointer"><input type="radio" name="cor" value="${c}" ${c.toLowerCase() === inf.cor.toLowerCase() ? 'checked' : ''} hidden><i class="rn-sw" style="background:${c}"></i></label>`).join('')}</div></div>
+    <div class="acts"><button class="btn" data-x>Cancelar</button><button class="btn pri">Salvar</button></div>`, async d => {
+    const e = rnEtq(); e[g] = { nome: String(d.nome || '').trim().slice(0, 40) || inf.nome, cor: d.cor || inf.cor }; localStorage.setItem('mesa-rn-contas', JSON.stringify(e));
+    if (g.startsWith('o:')) { try { await sb.from('est_ext_chaves').update({ nome: e[g].nome }).eq('id', g.slice(2)); } catch (x) { } const k = (RN_CHAVES || []).find(x => x.id === g.slice(2)); if (k) k.nome = e[g].nome; }
+    fecha(); render(); toast('Etiqueta salva.');
+  });
+};
+A.rnFil = el => { S.rnFiltro = el.dataset.v; render(); };
+DEPOIS.push(() => {
+  const sc = $('#rnConta'); if (!sc || S.view !== 'reuniao') return;
+  sc.onchange = async () => {
+    const r = item(S.id); if (!r) return; let v = sc.value;
+    if (v === '+') { v = (prompt('E-mail da conta desta reunião:') || '').trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { render(); return toast('Confira o e-mail.'); } }
+    r.dados = Object.assign({}, r.dados);
+    if (!v) { delete r.dados.conta; delete r.dados.origem; } else if (v.startsWith('o:')) { delete r.dados.conta; r.dados.origem = v.slice(2); } else r.dados.conta = v;
+    await salvaItem(r); render(); toast('Conta da reunião atualizada.');
+  };
+});

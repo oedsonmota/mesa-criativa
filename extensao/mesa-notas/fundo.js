@@ -36,7 +36,7 @@ async function envia() {
     for (const r of Object.values(rs)) {
       if (r.enviado === r.atualizado && (r.importada || !r.fim)) continue;
       if (!r.fim && r.enviadoEm && Date.now() - r.enviadoEm < 55000) continue; // durante a chamada, no máximo 1 vez por minuto
-      const corpo = { id: r.id, codigo: r.codigo, titulo: r.titulo, inicio: r.inicio, fim: r.fim, falas: r.falas || [], chat: r.chat || [] };
+      const corpo = { id: r.id, conta: r.conta || '', codigo: r.codigo, titulo: r.titulo, inicio: r.inicio, fim: r.fim, falas: r.falas || [], chat: r.chat || [] };
       const res = await fetch(SB_URL + '/rest/v1/rpc/est_ext_salvar', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_chave: c.chave, p_r: corpo }) });
       if (res.ok) { r.enviado = r.atualizado; r.enviadoEm = Date.now(); if (r.fim) r.importada = true; mudou = true; }
       else if (res.status === 400 && /chave/.test(await res.text())) { await chrome.storage.local.remove('conta'); break; } // desligada na Mesa
