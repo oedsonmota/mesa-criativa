@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Proposta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+body{margin:0;background:#1A1A1A;font-family:Geist,system-ui,sans-serif;color:#EDEDED;-webkit-font-smoothing:antialiased}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 20px;background:rgba(20,20,20,.9);backdrop-filter:blur(12px);border-bottom:1px solid #262626}
+.bar b{font-weight:500;font-size:14px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 15px;border-radius:99px;border:1px solid #333;background:transparent;color:#EDEDED;font:500 13.5px Geist,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.bt.pri{background:#EDEDED;color:#0B0B0B;border-color:#EDEDED}
+.wrap{padding:32px 16px 60px}
+.msg{max-width:440px;margin:18vh auto;text-align:center;color:#9A9A9A}
+@media print{.bar{display:none}.wrap{padding:0}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="bar noprint"><b id="tit">Proposta</b><a class="bt" id="vol" href="javascript:history.back()">Voltar</a><button class="bt pri" onclick="print()">Baixar PDF</button></div>
+<div class="wrap" id="w"><div class="msg">Carregando a proposta...</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="comum.js"></script>
+<script src="proposta-visual.js"></script>
+<script>
+const { sb } = SEDE;
+(async () => {
+  const q = new URLSearchParams(location.search); const w = document.getElementById('w');
+  const falha = t => { w.innerHTML = `<div class="msg">${t}</div>`; };
+  let P, C, E, link = '';
+  try {
+    if (q.get('t')) {
+      const { data } = await sb.rpc('est_sala', { p_token: q.get('t') });
+      if (!data || data.bloqueado) return falha('Proposta não encontrada.');
+      P = data.projeto; C = data.cliente || {}; E = data.estudio || {}; link = new URL('sala.html?t=' + encodeURIComponent(q.get('t')), location.href).href;
+    } else if (q.get('id')) {
+      const { data: { session } } = await sb.auth.getSession(); if (!session) return falha('Entre na Mesa para ver a prévia.');
+      const { data: p } = await sb.from('est_projetos').select('*').eq('id', q.get('id')).single(); if (!p) return falha('Proposta não encontrada.');
+      P = p; if (q.get('est')) { try { P = Object.assign({}, P, { proposta: Object.assign({}, P.proposta, { estilo: JSON.parse(q.get('est')) }) }); } catch (e) { } }
+      const [{ data: c }, { data: s }] = await Promise.all([sb.from('est_clientes').select('nome,empresa').eq('id', p.cliente_id).maybeSingle(), sb.from('est_studios').select('nome,cor,logo_url,email,whatsapp').eq('user_id', session.user.id).single()]);
+      C = c || {}; E = s || {}; if (p.token && p.status !== 'rascunho') link = new URL('sala.html?t=' + encodeURIComponent(p.token), location.href).href;
+    } else return falha('Link incompleto.');
+  } catch (e) { return falha('Não consegui abrir a proposta. Confira a internet.'); }
+  document.title = `${P.titulo} · ${E.nome || 'Proposta'}`; document.getElementById('tit').textContent = P.titulo;
+  document.head.insertAdjacentHTML('beforeend', PV.fontesLink() + `<style>${PV.css(PV.padrao((P.proposta || {}).estilo, E))}</style>`);
+  w.innerHTML = PV.html({ P, C, E, link, assinatura: true });
+  const ajusta = () => { if (!matchMedia('print').matches) PV.encaixa(w); };
+  ajusta(); addEventListener('resize', ajusta);
+  addEventListener('beforeprint', () => w.querySelectorAll('.pv').forEach(p => p.style.zoom = 1)); addEventListener('afterprint', ajusta);
+  if (q.get('imprimir')) { await document.fonts.ready; await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))); setTimeout(() => print(), 300); }
+})();
+</script>
+</body>
+</html>

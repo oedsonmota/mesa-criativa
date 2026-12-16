@@ -96,6 +96,7 @@ section.blk,.blk-s{scroll-margin-top:120px}
 .tl2 .tx{flex:1;min-width:0;padding-top:3px}.tl2 .tx b{font-weight:500;font-size:15px}.tl2 .tx span{display:block;font-size:13px;color:var(--mut);margin-top:2px}.tl2 .e.and .tx span{color:var(--ac);font-weight:500}.tl2 .e.and .tx b{font-size:16px}
 .bloq{max-width:520px;margin:12vh auto 0;text-align:center}.bloq .ic{width:56px;height:56px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;margin:0 auto 18px;color:var(--mut)}.bloq h1{font-size:26px;font-weight:500;letter-spacing:-.03em;margin:0 0 10px}.bloq p{color:var(--mut);margin:0 0 22px}
 details.pix summary{list-style:none;cursor:pointer;display:inline-flex}details.pix summary::-webkit-details-marker{display:none}details.pix[open] summary{display:none}
+section.blk,.pvw{}.pvw .pv-pg{box-shadow:0 10px 40px rgba(0,0,0,.45)}
 @media (max-width:600px){.top .logo>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}.top .pdf{display:none}.top .zap .tx{display:none}.top .zap{width:30px;padding:0}.arqs{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:720px){.hero2{grid-template-columns:1fr;gap:18px}.snav{top:58px}.pixbox{grid-template-columns:1fr}.pixbox .qr{margin:0 auto}.top{margin-bottom:24px}}
 @media (max-width:600px){#fac .two{grid-template-columns:1fr!important}}
@@ -106,6 +107,7 @@ details.pix summary{list-style:none;cursor:pointer;display:inline-flex}details.p
 <div class="wrap" id="app"><div class="center">Abrindo a sala...</div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
+<script src="proposta-visual.js"></script>
 <script src="comum.js?v=1796912844"></script>
 <script>
 const { MARCA, APP, sb, esc, brl, dataBR, hoje, linhas, zap, pix, qrSvg, copiar, toast, erro } = SEDE;
@@ -146,8 +148,9 @@ function render() {
   ${pr.obs ? `<p class="small mut" style="margin:12px 0 0;white-space:pre-line">${esc(pr.obs)}</p>` : ''}</div>`;
 
   let corpo = '';
+  const visual = window.PV && innerWidth >= 760 ? (document.getElementById('pvcss') || document.head.insertAdjacentHTML('beforeend', PV.fontesLink() + '<style id="pvcss"></style>'), document.getElementById('pvcss').textContent = PV.css(PV.padrao(pr.estilo, E)), `<div class="blk pvw" id="pvw">${PV.html({ P, C, E })}</div><div class="noprint" style="display:flex;justify-content:center;margin:-6px 0 8px"><a class="btn" href="proposta.html?t=${encodeURIComponent(TOKEN)}&imprimir=1" target="_blank">Baixar a proposta em PDF</a></div>`) : proposta + (window.PV ? `<div class="noprint" style="display:flex;justify-content:center;margin:4px 0 8px"><a class="btn" href="proposta.html?t=${encodeURIComponent(TOKEN)}&imprimir=1" target="_blank">Baixar a proposta em PDF</a></div>` : '');
   if (aberta) {
-    corpo = `${proposta}
+    corpo = `${visual}
     <div class="blk noprint" id="aceitar"><h2>${vencida ? 'Proposta vencida' : 'Vamos começar?'}</h2>
     ${vencida ? `<div class="card"><p style="margin:0 0 14px">Esta proposta valia até ${dataBR(P.validade)}. Fale com ${esc(E.nome)} para renovar.</p>${zapE ? `<a class="btn zap" href="${zapE}" target="_blank">${zapIc}Falar no WhatsApp</a>` : ''}</div>` : `
     <form class="card aceite" id="fac">
@@ -259,6 +262,7 @@ function marca(m) {
     <div style="display:flex;gap:8px;flex-wrap:wrap">${m.logo ? `<a class="btn sm" href="${esc(m.logo)}" target="_blank" rel="noopener">Baixar logo</a>` : ''}${m.pasta ? `<a class="btn sm" href="${esc(m.pasta)}" target="_blank" rel="noopener">Pasta com os arquivos</a>` : ''}</div></div></div>`;
 }
 function liga() {
+  const pw = document.getElementById('pvw'); if (pw && window.PV) { PV.encaixa(pw); if (!window.__pvr) { window.__pvr = 1; addEventListener('resize', () => { const x = document.getElementById('pvw'); if (x) PV.encaixa(x); }); } }
   if (D.logado && !viu) { viu = true; registra('viu'); }
   document.querySelectorAll('[data-arq]').forEach(a => a.addEventListener('click', () => registra('baixou', a.dataset.arq)));
   const top = document.querySelector('.top'); const nav = document.getElementById('snav');
